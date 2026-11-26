@@ -32,6 +32,12 @@ As gravações usam transação serializável: dois lançamentos simultâneos n�
 
 A passagem entre status é manual e não tem fluxo obrigatório. Um apontamento pode ser criado ou importado já como Faturado.
 
+### Lançamento pelo colaborador e aprovação em lote
+
+- Contas com o perfil Colaborador lançam as próprias horas em **Minhas horas** (sempre como Pendente, só nos projetos em que estão na equipe na data) e só editam ou excluem enquanto estão Pendentes ([seguranca.md](seguranca.md)).
+- Gestores e administradores revisam as Pendentes na tela **Aprovação de horas**: filtram por colaborador, projeto, período ou descrição e aprovam as linhas marcadas ou todas as do filtro (até 5.000 por vez).
+- A aprovação em lote só muda o status de Pendente para Aprovado, numa única transação. O que já não estava Pendente (aprovado ou excluído por outra pessoa no meio do caminho) fica como estava e aparece como ignorado. Cada aprovação gera uma linha no histórico de apontamentos com o usuário que aprovou.
+
 ### Composição preservada ao faturar
 
 Quando um apontamento passa a Faturado, o banco de dados calcula e grava a composição do custo naquela data (`custoConsolidado`):
@@ -68,6 +74,13 @@ GET    /api/apontamentos/:id
 POST   /api/apontamentos       colaboradorId, projetoId, tarefaId, data, horas, status, descricao
 PUT    /api/apontamentos/:id   campos parciais
 DELETE /api/apontamentos/:id   exclui (recusado se Faturado)
+POST   /api/apontamentos/aprovacao   { ids: [...] } ou { filtro: { busca, colaboradorId, projetoId, dataInicio, dataFim } }
+                                    aprova as Pendentes; responde { aprovados, ignorados }
+GET    /api/minhas-horas       ?pagina=&porPagina=&status=&projetoId=&dataInicio=&dataFim=  (horas da própria conta)
+GET    /api/minhas-horas/projetos  projetos da equipe da conta, com as tarefas ativas
+POST   /api/minhas-horas       projetoId, tarefaId, data, horas, descricao (sempre Pendente)
+PUT    /api/minhas-horas/:id   campos parciais; só Pendentes da própria conta
+DELETE /api/minhas-horas/:id   só Pendentes da própria conta
 ```
 
 A busca procura na descrição. Conflitos de faturamento respondem 409 com a orientação para o usuário, sem expor mensagens internas do banco.

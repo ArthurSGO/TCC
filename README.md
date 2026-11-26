@@ -500,6 +500,21 @@ POST   /apontamentos
 GET    /apontamentos/:id
 PUT    /apontamentos/:id
 DELETE /apontamentos/:id
+POST   /apontamentos/aprovacao   aprovação em lote (ids marcados ou filtro)
+```
+
+Minhas horas (horas da conta logada) e usuários (só Administrador):
+
+```txt
+GET    /minhas-horas
+GET    /minhas-horas/projetos
+POST   /minhas-horas
+PUT    /minhas-horas/:id
+DELETE /minhas-horas/:id
+GET    /usuarios
+POST   /usuarios               cria a conta e envia o convite
+PUT    /usuarios/:id           perfil, vínculo com colaborador, status
+POST   /usuarios/:id/convite   novo link para criar a senha
 ```
 
 Tarefas e sprints:
