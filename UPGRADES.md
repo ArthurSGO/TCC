@@ -1,0 +1,42 @@
+# Melhorias planejadas
+
+Lista de melhorias do sistema depois da entrega do TCC, em ordem de prioridade dentro de cada grupo.
+Marque `[x]` quando o item estiver concluído e integrado na `develop`.
+
+## 1. Segurança
+
+- [x] **CORS restrito ao front.** `cors()` em `backend/src/app.js` aceita qualquer origem; limitar a `FRONTEND_URL`.
+- [x] **Erros 500 sem detalhes internos.** `tratamentoErros.js` devolve `error.message` e `stack` de erros inesperados, e o `NODE_ENV` padrão é `development`. Em produção, responder só uma mensagem genérica e registrar o erro no log.
+- [x] **`JWT_SECRET` obrigatório.** A API sobe sem o segredo e o `.env.example` sugere `"dev-secret"`. Recusar subir sem segredo (e com segredo fraco em produção).
+- [ ] **Cabeçalhos de segurança HTTP** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` etc.).
+- [ ] **Salário e valor/hora visíveis para qualquer usuário logado** — resolvido junto com perfis (item 2).
+
+## 2. Produto
+
+- [ ] **Perfis e tela de usuários.** Hoje as contas só são criadas pelo seed ou pelo terminal. Mínimo: admin, gestor e colaborador, com cada usuário ligado ao seu cadastro de colaborador.
+- [ ] **Colaborador lançando as próprias horas**, com envio para aprovação, lembretes e fechamento do mês (o fluxo Pendente → Aprovado → Faturado já existe).
+- [ ] **Configurações da empresa:** fuso (`America/Sao_Paulo` e `-03:00` fixos no código), moeda e remetente dos e-mails (`MAIL_FROM` padrão ainda diz "CODE BI").
+- [ ] **Listas editáveis:** cargos, níveis e departamentos estão fixos em `backend/src/schemas/opcoesCadastro.js`.
+- [ ] **Avisos por e-mail:** horas aprovadas/rejeitadas e lembrete semanal de lançamento.
+- [ ] **Integração com ClickUp ou Jira** (tarefas e sprints já têm os campos `origem` e `externalId`).
+
+## 3. Desempenho
+
+- [ ] **Índices por data nos apontamentos:** `(projetoId, data)` e `(colaboradorId, data)`, já que dashboard e relatórios filtram por período.
+- [ ] **Paginação nas listagens:** há dezenas de consultas `findMany` sem limite.
+- [ ] **Telas carregadas sob demanda:** o bundle principal tem ~580 kB e o dos gráficos ~385 kB; usar `React.lazy` nas rotas.
+
+## 4. Código
+
+- [ ] **Dividir telas e serviços grandes:** `CadastroPage.jsx` (~1600 linhas), `PremiacaoPage.jsx` (~1450), `RelatoriosPage.jsx` (~1200), `importacaoApontamentosService.js` (~1250).
+- [ ] **Autenticação no mesmo padrão do resto** (controller → service → repository), em vez de lógica e Prisma direto em `autenticacaoRoutes.js`.
+- [ ] **Atualizar dependências:** Prisma 6 → 7, nodemailer 9 → 10, pdfkit 0.17 → 0.21.
+- [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
+- [ ] **Enxugar os comentários acadêmicos** (`[SEGURANCA]`, `[ROTA]` etc.).
+
+## 5. Infraestrutura
+
+- [ ] **Dockerfiles do backend e do frontend**, para `docker compose up` subir o sistema inteiro.
+- [ ] **`/health` conferindo o banco.**
+- [ ] **Log das requisições e desligamento organizado do servidor.**
+- [ ] **Publicação:** HTTPS, backup automático do banco e um destino de deploy (VPS, Render ou Fly).
