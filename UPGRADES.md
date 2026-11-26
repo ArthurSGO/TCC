@@ -10,7 +10,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **`JWT_SECRET` obrigatório.** A API sobe sem o segredo e o `.env.example` sugere `"dev-secret"`. Recusar subir sem segredo (e com segredo fraco em produção).
 - [x] **Cabeçalhos de segurança HTTP** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` etc.).
 - [x] **Perfil Financeiro:** só Administrador e Financeiro veem remuneração, vigências e valor/hora; o Gestor perdeu esse acesso.
-- [ ] **Custo por pessoa oculto do Gestor:** o custo de cada lançamento ainda permite deduzir o valor/hora (custo ÷ horas); mostrar ao Gestor só custos agregados por projeto resolveria.
+- [x] **Custo por pessoa oculto do Gestor:** o Gestor vê só custos agregados por projeto, cliente e equipe; o custo de cada lançamento e de cada pessoa sai das telas, da API e dos arquivos.
 
 ## 2. Produto
 

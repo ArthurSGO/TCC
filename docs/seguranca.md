@@ -37,7 +37,7 @@ Cada conta tem um perfil, conferido pela API em toda requisição (trocar o perf
 
 - O perfil Colaborador exige uma conta vinculada a um cadastro de colaborador (regra também no banco). Gestores e administradores podem ter o vínculo para lançar as próprias horas.
 - Em Minhas horas, o colaborador e o status vêm da conta (sempre Pendente); horas de outra pessoa respondem 404. Depois de aprovadas, a correção fica com o gestor.
-- Para o Gestor, o valor/hora sai de qualquer resposta JSON (campos `valorHora`, `valorHoraAplicado` e `itemTabela`) e da planilha de indicadores; o nível de remuneração continua aparecendo. Os custos (por projeto, pessoa e lançamento) continuam visíveis para acompanhar o orçamento, então o valor/hora de alguém pode ser deduzido dividindo o custo pelas horas.
+- Para o Gestor, sai de todas as respostas (JSON, planilha de indicadores e relatórios gerados em PDF/Excel) tudo o que leva ao valor/hora de alguém: o próprio valor/hora, o custo e o bônus de cada lançamento e de cada pessoa e, no dashboard de um colaborador, todos os custos, orçamento e assertividade. O nível de remuneração continua aparecendo, e os custos agregados por projeto, cliente e equipe continuam, para acompanhar o orçamento.
 - Ninguém tira o próprio acesso de administrador, e o sistema mantém ao menos um administrador ativo. Contas são inativadas, nunca excluídas.
 - As contas que já existiam antes dos perfis continuam como Administrador.
 
