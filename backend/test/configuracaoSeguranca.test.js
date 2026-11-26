@@ -81,3 +81,24 @@ test("respostas trazem cabeçalhos de segurança e não anunciam o Express", asy
     assert.equal(resposta.headers.get("x-powered-by"), null);
   });
 });
+
+test("/health/pronto informa se o banco responde", async () => {
+  const { default: prisma } = await import("../src/config/prisma.js");
+  const original = prisma.$queryRaw;
+  try {
+    await servidor(async (base) => {
+      prisma.$queryRaw = async () => [{ "?column?": 1 }];
+      const ok = await fetch(`${base}/api/health/pronto`);
+      assert.equal(ok.status, 200);
+      assert.deepEqual(await ok.json(), { status: "ok", banco: "ok" });
+      prisma.$queryRaw = async () => {
+        throw new Error("Can't reach database server");
+      };
+      const fora = await fetch(`${base}/api/health/pronto`);
+      assert.equal(fora.status, 503);
+      assert.deepEqual(await fora.json(), { status: "indisponivel", banco: "indisponivel" });
+    });
+  } finally {
+    prisma.$queryRaw = original;
+  }
+});

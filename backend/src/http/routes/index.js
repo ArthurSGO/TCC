@@ -7,6 +7,7 @@ import { premiacaoRoutes } from "./premiacaoRoutes.js";
 import { dashboardRoutes } from "./dashboardRoutes.js";
 import { tarefasRoutes, sprintsRoutes } from "./tarefasRoutes.js";
 import { Router } from "express";
+import prisma from "../../config/prisma.js";
 import { clientesRoutes } from "./clientesRoutes.js";
 import { colaboradoresRoutes } from "./colaboradoresRoutes.js";
 import { remuneracoesRoutes } from "./remuneracoesRoutes.js";
@@ -32,6 +33,17 @@ routes.get("/health", (request, response) => {
     status: "ok",
     service: "sistema-indicadores-api",
   });
+});
+
+// [ROTA] Pública: confere se a API consegue falar com o banco. Responde 503 quando o PostgreSQL
+// não responde; serve para monitoramento e para o healthcheck de contêineres.
+routes.get("/health/pronto", async (request, response) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    response.json({ status: "ok", banco: "ok" });
+  } catch {
+    response.status(503).json({ status: "indisponivel", banco: "indisponivel" });
+  }
 });
 
 // [ROTA] Pública: login, esqueci a senha e redefinição (http/routes/autenticacaoRoutes.js).
