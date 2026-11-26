@@ -11,6 +11,7 @@ import { projetosRepository } from "../repositories/projetosRepository.js";
 import { tarefasRepository } from "../repositories/tarefasRepository.js";
 import { financeDay, financeDate, todayFinanceDate } from "../utils/datasFinanceiras.js";
 import { LIMITE_APROVACAO_LOTE } from "../schemas/apontamentosSchemas.js";
+import { avisosService } from "./avisosService.js";
 
 async function ensureApontamentoExists(id, db) {
   const record = await apontamentosRepository.findById(id, db);
@@ -198,6 +199,7 @@ export const apontamentosService = {
         400,
         `O filtro encontrou mais de ${limite.toLocaleString("pt-BR")} horas pendentes. Restrinja o período, o projeto ou o colaborador e aprove em partes.`,
       );
+    avisosService.avisarHorasAprovadas(aprovados, usuario);
     return { aprovados: aprovados.length, ignorados: ids ? ids.length - aprovados.length : 0 };
   },
   list(filters) {
@@ -216,8 +218,10 @@ export const apontamentosService = {
     });
   },
   async update(id, data, usuario = null) {
-    return apontamentosRepository.transaction(async (db) => {
+    let statusAnterior;
+    const atualizado = await apontamentosRepository.transaction(async (db) => {
       const previous = await ensureApontamentoExists(id, db);
+      statusAnterior = previous.status;
       ensureEditavel(previous, data);
       await validate(data, previous, db);
       await validateDiaEHoras(data, previous, db);
@@ -255,6 +259,10 @@ export const apontamentosService = {
       );
       return updated;
     });
+    // Pendente que virou Aprovado: avisa o colaborador por e-mail (depois da gravação).
+    if (statusAnterior === "PENDENTE" && atualizado?.status === "APROVADO")
+      avisosService.avisarHorasAprovadas([atualizado], usuario);
+    return atualizado;
   },
   async remove(id, usuario = null) {
     return apontamentosRepository.transaction(async (db) => {

@@ -177,6 +177,7 @@ model Colaborador {
   tarefasResponsaveis TarefaResponsavel[]
   avaliacoesPremiacao         AvaliacaoPremiacao[]
   usuario                     Usuario?
+  lembretes                   LembreteEnvio[]
 
   @@map("colaboradores")
 }
@@ -546,4 +547,19 @@ model FechamentoMes {
   reabertoPor   Usuario?  @relation("ReaberturaAutor", fields: [reabertoPorId], references: [id], onDelete: SetNull)
 
   @@map("fechamentos_mes")
+}
+
+// [BANCO] Lembretes semanais de lançamento de horas já enviados: um por colaborador e semana
+// (semana = segunda-feira), para o envio automático e o manual nunca repetirem o mesmo aviso.
+model LembreteEnvio {
+  id            Int         @id @default(autoincrement())
+  semana        DateTime    @db.Date
+  colaboradorId Int
+  colaborador   Colaborador @relation(fields: [colaboradorId], references: [id], onDelete: Cascade)
+  email         String
+  horas         Decimal     @db.Decimal(6, 2)
+  enviadoEm     DateTime    @default(now())
+
+  @@unique([semana, colaboradorId])
+  @@map("lembretes_envios")
 }

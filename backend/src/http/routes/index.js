@@ -28,6 +28,7 @@ import { usuariosRoutes } from "./usuariosRoutes.js";
 import { minhasHorasRoutes } from "./minhasHorasRoutes.js";
 import { permitirPerfis } from "../middlewares/permitirPerfis.js";
 import { fechamentosRoutes } from "./fechamentosRoutes.js";
+import { lembretesRoutes } from "./lembretesRoutes.js";
 
 export const routes = Router();
 
@@ -88,3 +89,4 @@ routes.use("/premiacoes", premiacaoRoutes);
 routes.use("/relatorios", relatoriosRoutes);
 routes.use("/importacoes", importacoesRoutes);
 routes.use("/fechamentos", fechamentosRoutes);
+routes.use("/lembretes", lembretesRoutes);

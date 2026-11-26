@@ -138,6 +138,17 @@ try {
     colaborador: await createTestSession(client, colaborador, env.jwtSecret),
   };
 
+  // E-mails ficam numa lista em vez de sair pelo SMTP.
+  const { emailService } = await import("../src/services/emailService.js");
+  const emails = [];
+  emailService.enviar = async (mensagem) => {
+    emails.push(mensagem);
+  };
+  const esperarEmails = async (quantidade) => {
+    for (let tentativa = 0; tentativa < 50 && emails.length < quantidade; tentativa++)
+      await new Promise((resolve) => setTimeout(resolve, 20));
+    return emails;
+  };
   const server = app.listen(0, "127.0.0.1");
   await new Promise((resolve) => server.once("listening", resolve));
   const base = `http://127.0.0.1:${server.address().port}/api`;
@@ -310,6 +321,12 @@ try {
     });
     assert.equal(lote.status, 200);
     assert.deepEqual(lote.corpo, { aprovados: 2, ignorados: 2 });
+    // A Ana tem conta: recebe um único resumo das duas aprovações.
+    emails.length = 0;
+    await esperarEmails(1);
+    assert.equal(emails.length, 1);
+    assert.equal(emails[0].para, "ana-teste@example.local");
+    assert.match(emails[0].texto, /gestor-teste aprovou 2 lançamentos seus, somando 2,00 h/);
     const aprovacoes = await client.historicoApontamento.findMany({
       where: { apontamentoId: { in: [pendentes[0].id, pendentes[1].id] } },
     });
@@ -428,11 +445,30 @@ try {
     const reenvio = await chamar("admin", `/usuarios/${gestor.id}/convite`, "POST");
     assert.equal(reenvio.status, 200);
     assert.match(reenvio.corpo.link, /\/redefinir-senha\?token=/);
+
+    // Lembrete semanal: só quem tem conta ativa, está numa equipe de projeto ativo e não lançou
+    // horas na semana anterior (o Bruno; a conta da Ana foi inativada e a Carla não tem equipe).
+    assert.equal((await chamar("colaborador", "/lembretes/semana")).status, 401);
+    const previa = await chamar("gestor", "/lembretes/semana");
+    assert.equal(previa.status, 200);
+    assert.deepEqual(
+      previa.corpo.pessoas.map((pessoa) => [pessoa.nome, pessoa.horas, pessoa.enviadoEm]),
+      [["Bruno Souza", 0, null]],
+    );
+    emails.length = 0;
+    const envio = await chamar("gestor", "/lembretes/semana", "POST");
+    assert.equal(envio.status, 200);
+    assert.equal(envio.corpo.enviados, 1);
+    assert.equal(emails[0].para, "bruno@example.local");
+    assert.match(emails[0].texto, /você não lançou horas/);
+    const deNovo = await chamar("admin", "/lembretes/semana", "POST");
+    assert.deepEqual([deNovo.corpo.enviados, deNovo.corpo.jaEnviados], [0, 1]);
+    assert.ok((await chamar("gestor", "/lembretes/semana")).corpo.pessoas[0].enviadoEm);
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
   console.log(
-    "OK: perfis por rota, aprovação em lote (marcadas e por filtro, com histórico), vínculo obrigatório no banco, Minhas horas só do próprio colaborador e só pendentes, convite com senha criada pela pessoa, conflitos e travas do administrador.",
+    "OK: perfis por rota, aprovação em lote (marcadas e por filtro, com histórico e aviso por e-mail), lembrete semanal sem repetição, vínculo obrigatório no banco, Minhas horas só do próprio colaborador e só pendentes, convite com senha criada pela pessoa, conflitos e travas do administrador.",
   );
 } finally {
   await client?.$disconnect();

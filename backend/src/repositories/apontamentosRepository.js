@@ -82,7 +82,10 @@ export const apontamentosRepository = {
         data: { status: "APROVADO" },
       });
       await db.historicoApontamento.createMany({ data: registros.map(historico) });
-      return { excedeu: false, aprovados: ids };
+      return {
+        excedeu: false,
+        aprovados: registros.map(({ id, colaboradorId, horas }) => ({ id, colaboradorId, horas })),
+      };
     });
   },
 

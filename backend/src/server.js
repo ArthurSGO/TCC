@@ -6,6 +6,7 @@
 import { app } from "./app.js";
 import { env, problemaSegredoJwt } from "./config/env.js";
 import prisma from "./config/prisma.js";
+import { agendarLembretes } from "./services/avisosService.js";
 
 const problema = problemaSegredoJwt();
 if (problema) {
@@ -15,6 +16,7 @@ if (problema) {
 
 const server = app.listen(env.port, () => {
   console.log(`API do Sistema de Indicadores rodando em http://localhost:${env.port}`);
+  agendarLembretes();
 });
 
 // [INICIO] Desligamento organizado (Ctrl+C ou parada do contêiner): para de aceitar conexões,

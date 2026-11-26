@@ -63,6 +63,18 @@ export const env = {
     pass: process.env.SMTP_PASS || "",
     from: process.env.MAIL_FROM || "CODE BI <nao-responda@codebi.local>",
   },
+  // Avisos por e-mail (horas aprovadas e lembrete semanal). Desligados nos testes do node --test;
+  // EMAIL_AVISOS=false desliga os dois.
+  emailAvisos: process.env.EMAIL_AVISOS
+    ? process.env.EMAIL_AVISOS !== "false"
+    : !process.env.NODE_TEST_CONTEXT,
+  lembretes: {
+    // Envio automático às segundas, a partir desta hora (horário de Brasília).
+    automatico: process.env.LEMBRETE_AUTOMATICO !== "false",
+    hora: positiveInteger("LEMBRETE_HORA", 9),
+    // Meta semanal: com 0, avisa só quem não lançou nada; com 40, quem lançou menos de 40 h.
+    metaHoras: Number(process.env.LEMBRETE_META_HORAS ?? 0),
+  },
   authForgotLimit: {
     originLimit: positiveInteger("AUTH_FORGOT_ORIGIN_LIMIT", 20),
     identifierLimit: positiveInteger("AUTH_FORGOT_IDENTIFIER_LIMIT", 5),
