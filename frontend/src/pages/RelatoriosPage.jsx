@@ -35,6 +35,7 @@ export { BLOCOS } from "../config/blocosRelatorio.js";
 import { projectStatusLabel, projectStatusOptions } from "../config/opcoesProjeto.js";
 import { salvarArquivo } from "../utils/baixarArquivos.js";
 import { falhaDoArquivo, sucessoDoArquivo } from "../utils/relatorioArquivos.js";
+import { empresa } from "../config/empresa.js";
 
 const TIPOS_OCORRENCIA = {
   SEM_REMUNERACAO: "Sem valor/hora",
@@ -72,13 +73,13 @@ const formularioVazio = () => ({
 const number = (value) =>
   new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value);
 const money = (value) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: empresa.moeda }).format(value);
 const percent = (value) => (value == null ? "Indisponível" : `${number(value)}%`);
 const dataBr = (value) => value.slice(0, 10).split("-").reverse().join("/");
 const mesBr = (mes) => `${mes.slice(5, 7)}/${mes.slice(0, 4)}`;
 const dataHora = (value) =>
   new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
+    timeZone: empresa.fuso,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));

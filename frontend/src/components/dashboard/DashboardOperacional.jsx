@@ -7,11 +7,12 @@ import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { PaginacaoTabela, usePaginacao } from "../comum/PaginacaoTabela.jsx";
 import { TIPOS_PENDENCIA_CUSTO, linkDaPendencia } from "../../utils/pendencias.js";
+import { empresa } from "../../config/empresa.js";
 
 export const number = (value) =>
   Number(value ?? 0).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
 export const money = (value) =>
-  Number(value ?? 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  Number(value ?? 0).toLocaleString("pt-BR", { style: "currency", currency: empresa.moeda });
 export const percent = (value) => (value == null ? "Indisponível" : `${number(value)}%`);
 export const date = (value) =>
   value ? new Date(value).toLocaleDateString("pt-BR", { timeZone: "UTC" }) : "—";

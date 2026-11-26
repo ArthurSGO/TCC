@@ -2,6 +2,8 @@
  * Máscaras de exibição: CNPJ, CPF, CEP e telefone, enquanto o usuário digita e nas tabelas.
  */
 
+import { empresa } from "../config/empresa.js";
+
 export function formatCnpj(value) {
   return String(value || "")
     .toUpperCase()
@@ -48,7 +50,7 @@ export function formatMoeda(value) {
   return amount
     .toLocaleString("pt-BR", {
       style: "currency",
-      currency: "BRL",
+      currency: empresa.moeda,
     })
     .replace(/\u00a0/g, " ");
 }
@@ -60,7 +62,7 @@ export function formatMoedaValor(value) {
   return num
     .toLocaleString("pt-BR", {
       style: "currency",
-      currency: "BRL",
+      currency: empresa.moeda,
     })
     .replace(/\u00a0/g, " ");
 }

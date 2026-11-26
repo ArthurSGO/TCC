@@ -11,6 +11,7 @@ import { BotaoTema } from "../aparencia/TemaContext.jsx";
 import { ControleTamanhoTexto } from "../aparencia/ControleTamanhoTexto.jsx";
 import { newPasswordError } from "../autenticacao/senha.js";
 import { RequisitosSenha } from "../components/comum/RequisitosSenha.jsx";
+import { empresa } from "../config/empresa.js";
 
 const LINK_INVALIDO = "Este link já foi usado, expirou ou não é válido.";
 export const SENHA_ATUALIZADA = "Senha atualizada com sucesso";
@@ -111,7 +112,7 @@ export function RedefinirSenhaPage() {
           <div className="brand">
             <DatabaseZap size={32} />
             <div>
-              <strong>CODE BI</strong>
+              <strong>{empresa.nomeSistema}</strong>
               <span>Gestão de projetos</span>
             </div>
           </div>

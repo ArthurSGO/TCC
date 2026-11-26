@@ -4,6 +4,13 @@
  */
 
 import { dashboardService } from "./dashboardService.js";
+import {
+  NOME_SISTEMA,
+  SIMBOLO_MOEDA,
+  SLUG_SISTEMA,
+  dataHoraNoFuso,
+  hojeNoFuso,
+} from "../utils/empresa.js";
 import { round } from "./indicadoresOperacionais.js";
 import {
   FORMATOS,
@@ -79,7 +86,7 @@ function abaResumo(pasta, relatorio, geradoEm) {
   const { resumo, filtros = {}, nomesFiltros = {} } = relatorio;
   escreverTitulo(
     aba,
-    "CODE BI — Relatório de indicadores",
+    `${NOME_SISTEMA} — Relatório de indicadores`,
     `Gerado em ${geradoEm} (horário de Brasília)`,
   );
   aba.getCell("A3").value = "Uso interno: contém custos e valor/hora. Não enviar ao cliente.";
@@ -116,9 +123,9 @@ function abaResumo(pasta, relatorio, geradoEm) {
   item("Projetos ativos", resumo.projetosAtivos, FORMATOS.inteiro);
   item("Clientes atendidos", resumo.clientes, FORMATOS.inteiro);
   item("Horas trabalhadas", resumo.horas, FORMATOS.numero);
-  item("Custo total (R$)", resumo.custo, FORMATOS.moeda);
-  item("Custo base (R$)", resumo.custoBase, FORMATOS.moeda);
-  item("Bonificação (R$)", resumo.bonificacao, FORMATOS.moeda);
+  item(`Custo total (${SIMBOLO_MOEDA})`, resumo.custo, FORMATOS.moeda);
+  item(`Custo base (${SIMBOLO_MOEDA})`, resumo.custoBase, FORMATOS.moeda);
+  item(`Bonificação (${SIMBOLO_MOEDA})`, resumo.bonificacao, FORMATOS.moeda);
   item("Horas sem valor/hora", resumo.horasSemCusto, FORMATOS.numero);
   item("Assertividade média do orçamento", fracao(resumo.assertividade), FORMATOS.percentual);
   item("Projetos com assertividade calculada", resumo.projetosComAssertividade, FORMATOS.inteiro);
@@ -158,10 +165,30 @@ const colunasProjetos = [
   { titulo: "Projeto", chave: "nome", largura: 32 },
   { titulo: "Cliente", chave: "cliente", largura: 28 },
   { titulo: "Status", chave: "status", largura: 10 },
-  { titulo: "Orçamento (R$)", chave: "orcamento", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Custo total (R$)", chave: "custo", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Custo base (R$)", chave: "custoBase", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Bonificação (R$)", chave: "bonificacao", largura: 16, formato: FORMATOS.moeda },
+  {
+    titulo: `Orçamento (${SIMBOLO_MOEDA})`,
+    chave: "orcamento",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Custo total (${SIMBOLO_MOEDA})`,
+    chave: "custo",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Custo base (${SIMBOLO_MOEDA})`,
+    chave: "custoBase",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Bonificação (${SIMBOLO_MOEDA})`,
+    chave: "bonificacao",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
   { titulo: "Horas", chave: "horas", largura: 10, formato: FORMATOS.numero },
   { titulo: "Horas sem valor/hora", chave: "horasSemCusto", largura: 14, formato: FORMATOS.numero },
   {
@@ -190,9 +217,24 @@ const colunasClientes = [
   { titulo: "Cliente", chave: "nome", largura: 32 },
   { titulo: "Projetos", chave: "projetos", largura: 10 },
   { titulo: "Horas", chave: "horas", largura: 10, formato: FORMATOS.numero },
-  { titulo: "Custo total (R$)", chave: "custo", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Custo base (R$)", chave: "custoBase", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Bonificação (R$)", chave: "bonificacao", largura: 16, formato: FORMATOS.moeda },
+  {
+    titulo: `Custo total (${SIMBOLO_MOEDA})`,
+    chave: "custo",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Custo base (${SIMBOLO_MOEDA})`,
+    chave: "custoBase",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Bonificação (${SIMBOLO_MOEDA})`,
+    chave: "bonificacao",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
   { titulo: "Horas sem valor/hora", chave: "horasSemCusto", largura: 14, formato: FORMATOS.numero },
 ];
 
@@ -204,9 +246,24 @@ const colunasColaboradores = [
   { titulo: "Projetos", chave: "projetos", largura: 10 },
   { titulo: "Apontamentos", chave: "apontamentos", largura: 13 },
   { titulo: "Horas", chave: "horas", largura: 10, formato: FORMATOS.numero },
-  { titulo: "Custo base (R$)", chave: "custoBase", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Bonificação (R$)", chave: "bonificacao", largura: 16, formato: FORMATOS.moeda },
-  { titulo: "Custo total (R$)", chave: "custo", largura: 16, formato: FORMATOS.moeda },
+  {
+    titulo: `Custo base (${SIMBOLO_MOEDA})`,
+    chave: "custoBase",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Bonificação (${SIMBOLO_MOEDA})`,
+    chave: "bonificacao",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Custo total (${SIMBOLO_MOEDA})`,
+    chave: "custo",
+    largura: 16,
+    formato: FORMATOS.moeda,
+  },
   { titulo: "Horas sem valor/hora", chave: "horasSemCusto", largura: 14, formato: FORMATOS.numero },
 ];
 
@@ -222,12 +279,32 @@ const colunasApontamentos = [
   { titulo: "Cargo", chave: "cargo", largura: 20 },
   { titulo: "Papel no projeto", chave: "papel", largura: 16 },
   { titulo: "Nível", chave: "nivel", largura: 12 },
-  { titulo: "Valor/hora (R$)", chave: "valorHora", largura: 14, formato: FORMATOS.moeda },
+  {
+    titulo: `Valor/hora (${SIMBOLO_MOEDA})`,
+    chave: "valorHora",
+    largura: 14,
+    formato: FORMATOS.moeda,
+  },
   { titulo: "Horas", chave: "horas", largura: 9, formato: FORMATOS.numero },
-  { titulo: "Custo base (R$)", chave: "custoBase", largura: 15, formato: FORMATOS.moeda },
+  {
+    titulo: `Custo base (${SIMBOLO_MOEDA})`,
+    chave: "custoBase",
+    largura: 15,
+    formato: FORMATOS.moeda,
+  },
   { titulo: "Bonificação (%)", chave: "percentual", largura: 13, formato: FORMATOS.percentual },
-  { titulo: "Bonificação (R$)", chave: "bonificacao", largura: 15, formato: FORMATOS.moeda },
-  { titulo: "Custo total (R$)", chave: "custo", largura: 15, formato: FORMATOS.moeda },
+  {
+    titulo: `Bonificação (${SIMBOLO_MOEDA})`,
+    chave: "bonificacao",
+    largura: 15,
+    formato: FORMATOS.moeda,
+  },
+  {
+    titulo: `Custo total (${SIMBOLO_MOEDA})`,
+    chave: "custo",
+    largura: 15,
+    formato: FORMATOS.moeda,
+  },
   { titulo: "Status", chave: "status", largura: 11 },
   { titulo: "Descrição", chave: "descricao", largura: 40 },
   { titulo: "Sem valor/hora", chave: "semCusto", largura: 13 },
@@ -307,12 +384,7 @@ export async function montarPlanilhaIndicadores(relatorio, { geradoEm, ocultarSa
   return paraBuffer(pasta);
 }
 
-const formatarAgora = (agora) =>
-  new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
-    dateStyle: "short",
-    timeStyle: "short",
-  }).format(agora);
+const formatarAgora = (agora) => dataHoraNoFuso(agora);
 
 // Chamado pelo relatoriosController (GET /relatorios/indicadores.xlsx).
 export const relatoriosService = {
@@ -322,7 +394,6 @@ export const relatoriosService = {
       geradoEm: formatarAgora(agora),
       ocultarSalarios,
     });
-    const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
-    return { arquivo, nome: `indicadores-codebi-${hoje}.xlsx` };
+    return { arquivo, nome: `indicadores-${SLUG_SISTEMA}-${hojeNoFuso(agora)}.xlsx` };
   },
 };

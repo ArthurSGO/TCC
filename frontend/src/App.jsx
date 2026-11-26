@@ -31,6 +31,7 @@ import { TemaProvider, BotaoTema } from "./aparencia/TemaContext.jsx";
 import { EspacoAcoesPagina } from "./components/comum/AcoesPagina.jsx";
 import { ControleTamanhoTexto } from "./aparencia/ControleTamanhoTexto.jsx";
 import { podeVerSalarios, rotuloPerfil } from "./autenticacao/perfis.js";
+import { empresa } from "./config/empresa.js";
 
 // As telas internas são baixadas só quando abertas: quem abre o login não carrega os
 // gráficos, os relatórios e os cadastros de uma vez.
@@ -305,7 +306,7 @@ function ProtectedLayout() {
             <div className="brand">
               <DatabaseZap size={22} aria-hidden="true" />
               <div className="brand-copy">
-                <strong>CODE BI</strong>
+                <strong>{empresa.nomeSistema}</strong>
                 <span>Gestão de projetos</span>
               </div>
             </div>

@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, History, Search } from "lucide-react";
 import { api } from "../../api/conexao.js";
 import { date, number } from "../dashboard/DashboardOperacional.jsx";
 import { mensagemDeErro } from "../../utils/baixarArquivos.js";
+import { empresa } from "../../config/empresa.js";
 
 const POR_PAGINA = 10;
 const STATUS = {
@@ -17,7 +18,7 @@ const STATUS = {
 
 const dataHora = (value) =>
   new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
+    timeZone: empresa.fuso,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));

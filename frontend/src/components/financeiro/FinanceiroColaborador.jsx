@@ -16,12 +16,13 @@ import { todayBusinessDate as today } from "../../utils/datasEmpresa.js";
 import { dataBr } from "../../utils/pendencias.js";
 import { contemBusca } from "../../utils/textoBusca.js";
 import { formatMoeda, formatMoedaValor, parseMoeda } from "../../utils/formatosCadastro.js";
+import { empresa, simboloMoeda } from "../../config/empresa.js";
 
 const inputDate = (value) => (value ? String(value).slice(0, 10) : "");
 const formatDate = (value) =>
   value ? new Date(value).toLocaleDateString("pt-BR", { timeZone: "UTC" }) : "—";
 const currency = (value) =>
-  Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  Number(value).toLocaleString("pt-BR", { style: "currency", currency: empresa.moeda });
 const rateLabel = (item) => `${item.nivel} — ${currency(item.valorHora)}/h`;
 const nextDay = (value) =>
   new Date(new Date(`${value}T00:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
@@ -422,7 +423,7 @@ export function FinanceiroColaborador({ collaborator, onChanged, onClose, penden
             aria-describedby="finance-benefits-hint"
             type="text"
             inputMode="numeric"
-            placeholder="Ex.: R$ 500,00"
+            placeholder={`Ex.: ${simboloMoeda()} 500,00`}
             value={formData.beneficios}
             onChange={update}
             disabled={isInactive || loading || saving || Boolean(loadError)}

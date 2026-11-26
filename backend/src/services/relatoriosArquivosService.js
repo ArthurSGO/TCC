@@ -6,6 +6,7 @@
 
 import { podeVerSalarios } from "../http/middlewares/permitirPerfis.js";
 import PDFDocument from "pdfkit";
+import { NOME_SISTEMA, dataHoraNoFuso, formatarMoeda } from "../utils/empresa.js";
 import { relatoriosGeradosService } from "./relatoriosGeradosService.js";
 import { relatoriosGeradosRepository } from "../repositories/relatoriosGeradosRepository.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
@@ -57,22 +58,14 @@ const OCORRENCIAS = {
 };
 const AVISO = "Uso interno: contém custos e valor/hora. Não enviar ao cliente.";
 
-// O Intl separa "R$" do número com espaço sem quebra; a fonte padrão do PDF prefere o comum.
+// O Intl separa o símbolo da moeda do número com espaço sem quebra; a fonte padrão do PDF prefere o comum.
 const espacos = (texto) => texto.replace(/[\u00a0\u202f]/g, " ");
 const numero = (valor) =>
   espacos(new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(valor));
-const moeda = (valor) =>
-  espacos(new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(valor));
+const moeda = (valor) => espacos(formatarMoeda(valor));
 const percentual = (valor) => (valor == null ? "Indisponível" : `${numero(valor)}%`);
 const horas = (valor) => `${numero(valor)} h`;
-const dataHora = (valor) =>
-  espacos(
-    new Intl.DateTimeFormat("pt-BR", {
-      timeZone: "America/Sao_Paulo",
-      dateStyle: "short",
-      timeStyle: "short",
-    }).format(new Date(valor)),
-  );
+const dataHora = (valor) => espacos(dataHoraNoFuso(valor));
 
 export function textoPeriodo({ dataInicio, dataFim } = {}) {
   if (dataInicio && dataFim) return `${dataBr(dataInicio)} a ${dataBr(dataFim)}`;
@@ -460,7 +453,7 @@ export async function montarExcelRelatorio(relatorio) {
   });
   escreverTitulo(
     resumo,
-    `CODE BI — Relatório nº ${relatorio.id}`,
+    `${NOME_SISTEMA} — Relatório nº ${relatorio.id}`,
     "Cópia dos dados no momento da geração",
   );
   resumo.getCell("A3").value = AVISO;
@@ -631,8 +624,8 @@ export async function montarPdfRelatorio(relatorio, { compress = true } = {}) {
     bufferPages: true,
     compress,
     info: {
-      Title: `CODE BI — Relatório nº ${relatorio.id}`,
-      Author: "CODE BI",
+      Title: `${NOME_SISTEMA} — Relatório nº ${relatorio.id}`,
+      Author: NOME_SISTEMA,
       Subject: `Relatório nº ${relatorio.id}, versão ${relatorio.versao} do formato`,
     },
   });
@@ -718,7 +711,7 @@ export async function montarPdfRelatorio(relatorio, { compress = true } = {}) {
       .fontSize(8)
       .fillColor(CORES.suave)
       .text(
-        `CODE BI · Relatório nº ${relatorio.id} · ${AVISO} · Página ${indice + 1} de ${count}`,
+        `${NOME_SISTEMA} · Relatório nº ${relatorio.id} · ${AVISO} · Página ${indice + 1} de ${count}`,
         doc.page.margins.left,
         doc.page.height - 30,
         {

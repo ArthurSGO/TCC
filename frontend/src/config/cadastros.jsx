@@ -24,6 +24,7 @@ import {
   formatHorasValor,
   parseHoras,
 } from "../utils/formatosCadastro.js";
+import { empresa, simboloMoeda } from "../config/empresa.js";
 
 const statusOptions = [
   { label: "Ativo", value: "ATIVO" },
@@ -34,7 +35,7 @@ function currency(value) {
   const number = Number(value || 0);
   return number.toLocaleString("pt-BR", {
     style: "currency",
-    currency: "BRL",
+    currency: empresa.moeda,
   });
 }
 
@@ -394,7 +395,7 @@ export const resources = [
         format: formatMoeda,
         formatInitial: formatMoedaValor,
         parse: parseMoeda,
-        placeholder: "Ex.: R$ 60,00",
+        placeholder: `Ex.: ${simboloMoeda()} 60,00`,
         required: true,
         help: "Usado em novas vigências. Configurações financeiras existentes mantêm o valor/hora preservado.",
       },
@@ -458,7 +459,7 @@ export const resources = [
         format: formatMoeda,
         formatInitial: formatMoedaValor,
         parse: parseMoeda,
-        placeholder: "Ex.: R$ 5.000,00",
+        placeholder: `Ex.: ${simboloMoeda()} 5.000,00`,
         required: true,
       },
       { name: "dataInicio", label: "Data de início", type: "date", required: true },

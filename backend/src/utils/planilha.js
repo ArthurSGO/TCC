@@ -5,13 +5,14 @@
  */
 
 import ExcelJS from "exceljs";
+import { NOME_SISTEMA, SIMBOLO_MOEDA } from "./empresa.js";
 
 export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 // Códigos de formato do Excel. O Excel troca ponto e vírgula conforme o idioma do
 // computador, então "#,##0.00" aparece como 1.234,56 em português.
 export const FORMATOS = {
-  moeda: '"R$" #,##0.00',
+  moeda: `"${SIMBOLO_MOEDA}" #,##0.00`,
   numero: "#,##0.00",
   inteiro: "0",
   data: "dd/mm/yyyy",
@@ -23,7 +24,7 @@ const COR_TITULO = "FF1F4E5F";
 
 export function novaPasta() {
   const pasta = new ExcelJS.Workbook();
-  pasta.creator = "CODE BI";
+  pasta.creator = NOME_SISTEMA;
   pasta.created = new Date();
   return pasta;
 }

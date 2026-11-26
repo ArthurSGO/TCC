@@ -26,10 +26,45 @@ const positiveIntegerList = (name, fallback) => {
   return values;
 };
 
+// Fuso horário IANA (ex.: America/Sao_Paulo); um nome que o Node não conhece impede a API de subir.
+const fusoValido = (name, fallback) => {
+  const value = process.env[name]?.trim() || fallback;
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+  } catch {
+    throw new Error(`Configuração inválida: ${name}.`);
+  }
+  return value;
+};
+
+// Código de moeda ISO 4217 com três letras (ex.: BRL, USD, EUR).
+const moedaValida = (name, fallback) => {
+  const value = (process.env[name]?.trim() || fallback).toUpperCase();
+  if (!/^[A-Z]{3}$/.test(value)) throw new Error(`Configuração inválida: ${name}.`);
+  return value;
+};
+
+// O nome vai no remetente e no assunto dos e-mails: sem quebra de linha nem sinais
+// que mudariam o cabeçalho.
+const nomeValido = (name, fallback) => {
+  const value = process.env[name]?.trim() || fallback;
+  if (!/^[^\r\n<>"]{1,60}$/.test(value)) throw new Error(`Configuração inválida: ${name}.`);
+  return value;
+};
+
+// Dados da empresa da instalação: nome do sistema nos e-mails, PDFs e planilhas, fuso usado para
+// "hoje", lembretes e relatórios, e moeda dos custos.
+const empresa = {
+  nomeSistema: nomeValido("NOME_SISTEMA", "CODE BI"),
+  fuso: fusoValido("EMPRESA_FUSO", "America/Sao_Paulo"),
+  moeda: moedaValida("EMPRESA_MOEDA", "BRL"),
+};
+
 // Configuração usada pelo resto do backend (import { env } from "../config/env.js").
 export const env = {
   port: Number(process.env.PORT || 3333),
   nodeEnv: process.env.NODE_ENV || "development",
+  empresa,
   // Segredo que assina os tokens de sessão (JWT_SECRET). Nunca versionar o .env.
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiration: process.env.JWT_EXPIRATION || "1d",
@@ -61,7 +96,7 @@ export const env = {
     secure: process.env.SMTP_SECURE === "true",
     user: process.env.SMTP_USER || "",
     pass: process.env.SMTP_PASS || "",
-    from: process.env.MAIL_FROM || "CODE BI <nao-responda@codebi.local>",
+    from: process.env.MAIL_FROM || `${empresa.nomeSistema} <nao-responda@sistema.local>`,
   },
   // Avisos por e-mail (horas aprovadas e lembrete semanal). Desligados nos testes do node --test;
   // EMAIL_AVISOS=false desliga os dois.
@@ -69,7 +104,7 @@ export const env = {
     ? process.env.EMAIL_AVISOS !== "false"
     : !process.env.NODE_TEST_CONTEXT,
   lembretes: {
-    // Envio automático às segundas, a partir desta hora (horário de Brasília).
+    // Envio automático às segundas, a partir desta hora (no fuso da empresa).
     automatico: process.env.LEMBRETE_AUTOMATICO !== "false",
     hora: positiveInteger("LEMBRETE_HORA", 9),
     // Meta semanal: com 0, avisa só quem não lançou nada; com 40, quem lançou menos de 40 h.

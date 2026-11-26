@@ -9,6 +9,7 @@ import { DatabaseZap } from "lucide-react";
 import { api } from "../api/conexao.js";
 import { BotaoTema } from "../aparencia/TemaContext.jsx";
 import { ControleTamanhoTexto } from "../aparencia/ControleTamanhoTexto.jsx";
+import { empresa } from "../config/empresa.js";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -57,7 +58,7 @@ export function EsqueciSenhaPage() {
           <div className="brand">
             <DatabaseZap size={32} />
             <div>
-              <strong>CODE BI</strong>
+              <strong>{empresa.nomeSistema}</strong>
               <span>Gestão de projetos</span>
             </div>
           </div>

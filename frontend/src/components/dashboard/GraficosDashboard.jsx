@@ -31,16 +31,17 @@ import {
   principaisEOutros,
   ranking,
 } from "../../utils/dadosGraficos.js";
+import { empresa, simboloMoeda } from "../../config/empresa.js";
 
 const number = (value) =>
   new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value);
 const money = (value) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: empresa.moeda }).format(value);
 const compact = (value) =>
   new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(value);
 const horas = (value) => `${number(value)} h`;
 // Espaço sem quebra: o rótulo da barra não pode partir "R$" e o número em duas linhas.
-const reaisCurto = (value) => `R$\u00a0${compact(value)}`;
+const reaisCurto = (value) => `${simboloMoeda()}\u00a0${compact(value)}`;
 // Legenda na mesma ordem das barras (o padrão do gráfico é a ordem alfabética).
 const naOrdem =
   (...chaves) =>

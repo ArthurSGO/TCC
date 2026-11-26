@@ -16,6 +16,7 @@ import {
   forgetRememberedLogin,
 } from "../autenticacao/loginLembrado.js";
 import { segundosRestantes, tempoDeEspera } from "../autenticacao/tempoEspera.js";
+import { empresa } from "../config/empresa.js";
 
 // Formulário de acesso, "Lembrar meu usuário" e link Esqueci minha senha.
 export function LoginPage() {
@@ -85,7 +86,7 @@ export function LoginPage() {
           <div className="brand">
             <DatabaseZap size={32} />
             <div>
-              <strong>CODE BI</strong>
+              <strong>{empresa.nomeSistema}</strong>
               <span>Gestão de projetos</span>
             </div>
           </div>

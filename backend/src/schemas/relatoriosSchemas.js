@@ -5,6 +5,7 @@
  */
 
 import { z } from "zod";
+import { inicioDoDiaNoFuso } from "../utils/empresa.js";
 import { statusProjetoSchema } from "./statusProjetoSchema.js";
 
 // Ordem de exibição dos blocos na prévia e nas exportações.
@@ -127,11 +128,11 @@ export const relatorioCreateSchema = z
     message: "A data final não pode ser anterior à inicial.",
   });
 
-// Dias do histórico no horário de Brasília (sem horário de verão desde 2019).
+// Dias do histórico no fuso da empresa (EMPRESA_FUSO).
 const diaDeBrasilia = z
   .string()
   .date("Data inválida.")
-  .transform((value) => new Date(`${value}T00:00:00.000-03:00`));
+  .transform((value) => inicioDoDiaNoFuso(value));
 
 export const LIMITE_POR_PAGINA_HISTORICO = 50;
 export const relatorioListaSchema = z

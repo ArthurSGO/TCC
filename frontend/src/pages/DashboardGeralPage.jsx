@@ -37,6 +37,7 @@ import {
   projetosDisponiveis,
   sprintsDisponiveis,
 } from "../utils/filtrosDashboard.js";
+import { empresa } from "../config/empresa.js";
 
 // Gráficos carregados só quando aparecem, para a tela abrir mais rápido.
 const GraficosDashboard = lazy(() => import("../components/dashboard/GraficosDashboard.jsx"));
@@ -54,7 +55,7 @@ const emptyFilters = {
 const number = (value) =>
   new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(value);
 const money = (value) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: empresa.moeda }).format(value);
 const percent = (value) => (value == null ? "Indisponível" : `${number(value)}%`);
 const sections = [
   { key: "projetos", label: "Comparativo por projeto", icon: BarChart3 },

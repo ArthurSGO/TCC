@@ -12,6 +12,7 @@ import { env } from "../config/env.js";
 import { avisosRepository } from "../repositories/avisosRepository.js";
 import { emailService } from "./emailService.js";
 import { financeDay, todayFinanceDate } from "../utils/datasFinanceiras.js";
+import { NOME_SISTEMA, partesNoFuso } from "../utils/empresa.js";
 
 const DIA = 86400000;
 const horasBr = (valor) =>
@@ -51,7 +52,7 @@ function mensagemAprovacao(conta, resumo, aprovador) {
 <p><strong>${escapeHtml(aprovador)}</strong> aprovou ${lancamentos} seus, somando <strong>${horasBr(resumo.horas)} h</strong>.</p>
 <p>Horas aprovadas não podem mais ser alteradas por você; se algo estiver errado, fale com o gestor.</p>
 <p><a href="${escapeHtml(linkMinhasHoras())}">Ver em Minhas horas</a></p>`;
-  return { assunto: `Horas aprovadas: ${horasBr(resumo.horas)} h — CODE BI`, texto, html };
+  return { assunto: `Horas aprovadas: ${horasBr(resumo.horas)} h — ${NOME_SISTEMA}`, texto, html };
 }
 
 function mensagemLembrete(candidato, inicio, fim) {
@@ -62,16 +63,16 @@ function mensagemLembrete(candidato, inicio, fim) {
   const texto = [
     `Olá, ${candidato.nomeUsuario}.`,
     "",
-    `Na semana de ${periodo}, ${situacao} no CODE BI.`,
+    `Na semana de ${periodo}, ${situacao} no ${NOME_SISTEMA}.`,
     "Se trabalhou em algum projeto nesses dias, registre as horas para que entrem na aprovação e no fechamento do mês.",
     "",
     `Lançar em Minhas horas: ${linkMinhasHoras()}`,
   ].join("\n");
   const html = `<p>Olá, ${escapeHtml(candidato.nomeUsuario)}.</p>
-<p>Na semana de <strong>${periodo}</strong>, ${situacao} no CODE BI.</p>
+<p>Na semana de <strong>${periodo}</strong>, ${situacao} no ${NOME_SISTEMA}.</p>
 <p>Se trabalhou em algum projeto nesses dias, registre as horas para que entrem na aprovação e no fechamento do mês.</p>
 <p><a href="${escapeHtml(linkMinhasHoras())}">Lançar em Minhas horas</a></p>`;
-  return { assunto: `Lembrete: horas da semana de ${periodo} — CODE BI`, texto, html };
+  return { assunto: `Lembrete: horas da semana de ${periodo} — ${NOME_SISTEMA}`, texto, html };
 }
 
 export const avisosService = {
@@ -173,22 +174,13 @@ export const avisosService = {
 };
 
 // Envio automático: confere de hora em hora; às segundas, a partir de LEMBRETE_HORA
-// (Brasília), envia o lembrete da semana anterior. A tabela de envios evita repetir, inclusive com
+// (no fuso da empresa), envia o lembrete da semana anterior. A tabela de envios evita repetir, inclusive com
 // mais de uma instância da API rodando.
 export function agendarLembretes() {
   if (!env.emailAvisos || !env.lembretes.automatico) return null;
   const conferir = () => {
     const agora = new Date();
-    const partes = Object.fromEntries(
-      new Intl.DateTimeFormat("en-US", {
-        timeZone: "America/Sao_Paulo",
-        weekday: "short",
-        hour: "numeric",
-        hourCycle: "h23",
-      })
-        .formatToParts(agora)
-        .map((parte) => [parte.type, parte.value]),
-    );
+    const partes = partesNoFuso(agora);
     if (partes.weekday !== "Mon" || Number(partes.hour) < env.lembretes.hora) return;
     avisosService
       .enviarLembretes()

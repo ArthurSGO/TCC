@@ -17,12 +17,13 @@ import {
   YAxis,
 } from "recharts";
 import { larguraEixoValores } from "../../utils/dadosGraficos.js";
+import { empresa, simboloMoeda } from "../../config/empresa.js";
 
 const money = (value) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(value);
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: empresa.moeda }).format(value);
 const compact = (value) =>
   new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 }).format(value);
-const reais = (value) => `R$ ${compact(value)}`;
+const reais = (value) => `${simboloMoeda()} ${compact(value)}`;
 
 /** Custo de cada mês (base + bonificação) e custo acumulado, com a linha do orçamento. */
 export default function GraficoEvolucaoProjeto({ rows, budget, label }) {

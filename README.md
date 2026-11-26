@@ -182,23 +182,23 @@ Essa separação facilita manutenção, testes, troca de interface e evolução 
 
 As regras de cada módulo ficam na pasta `docs/`:
 
-| Documento                                                      | Conteúdo                                                                                                                       |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [docs/clientes.md](docs/clientes.md)                           | Clientes PF/PJ, validações e consultas de CNPJ e CEP                                                                           |
-| [docs/projetos.md](docs/projetos.md)                           | Tipos de contrato e estados dos projetos                                                                                       |
-| [docs/equipe-projetos.md](docs/equipe-projetos.md)             | Equipe inicial e quando as horas ficam liberadas                                                                               |
-| [docs/exclusao-projetos.md](docs/exclusao-projetos.md)         | Exclusão definitiva condicionada                                                                                               |
-| [docs/tarefas-sprints.md](docs/tarefas-sprints.md)             | Tarefas e sprints manuais                                                                                                      |
-| [docs/apontamentos.md](docs/apontamentos.md)                   | Apontamentos de horas e regras de faturamento                                                                                  |
-| [docs/composicao-financeira.md](docs/composicao-financeira.md) | Remuneração, vigências, papéis, bonificação e custo                                                                            |
-| [docs/indicadores.md](docs/indicadores.md)                     | Fórmulas dos indicadores e da auditoria                                                                                        |
-| [docs/filtros.md](docs/filtros.md)                             | Filtros dos dashboards e da exportação                                                                                         |
-| [docs/dashboards.md](docs/dashboards.md)                       | Visões dos dashboards, ranking de inconsistências, resumo por equipe e evolução do projeto                                     |
-| [docs/premiacao.md](docs/premiacao.md)                         | Avaliação de premiação Dev e PO/SM                                                                                             |
-| [docs/seguranca.md](docs/seguranca.md)                         | Login, sessões, limites e proteção dos dados                                                                                   |
-| [docs/login.md](docs/login.md)                                 | Lembrar usuário e recuperação de senha                                                                                         |
-| [docs/interface.md](docs/interface.md)                         | Menu, telas e elementos comuns                                                                                                 |
-| [docs/guia-do-codigo.md](docs/guia-do-codigo.md)               | Mapa do código: etiquetas dos comentários para busca (Ctrl+F), caminho de uma requisição, migrations e onde mostrar cada parte |
+| Documento                                                      | Conteúdo                                                                                   |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [docs/clientes.md](docs/clientes.md)                           | Clientes PF/PJ, validações e consultas de CNPJ e CEP                                       |
+| [docs/projetos.md](docs/projetos.md)                           | Tipos de contrato e estados dos projetos                                                   |
+| [docs/equipe-projetos.md](docs/equipe-projetos.md)             | Equipe inicial e quando as horas ficam liberadas                                           |
+| [docs/exclusao-projetos.md](docs/exclusao-projetos.md)         | Exclusão definitiva condicionada                                                           |
+| [docs/tarefas-sprints.md](docs/tarefas-sprints.md)             | Tarefas e sprints manuais                                                                  |
+| [docs/apontamentos.md](docs/apontamentos.md)                   | Apontamentos de horas e regras de faturamento                                              |
+| [docs/composicao-financeira.md](docs/composicao-financeira.md) | Remuneração, vigências, papéis, bonificação e custo                                        |
+| [docs/indicadores.md](docs/indicadores.md)                     | Fórmulas dos indicadores e da auditoria                                                    |
+| [docs/filtros.md](docs/filtros.md)                             | Filtros dos dashboards e da exportação                                                     |
+| [docs/dashboards.md](docs/dashboards.md)                       | Visões dos dashboards, ranking de inconsistências, resumo por equipe e evolução do projeto |
+| [docs/premiacao.md](docs/premiacao.md)                         | Avaliação de premiação Dev e PO/SM                                                         |
+| [docs/seguranca.md](docs/seguranca.md)                         | Login, sessões, limites e proteção dos dados                                               |
+| [docs/login.md](docs/login.md)                                 | Lembrar usuário e recuperação de senha                                                     |
+| [docs/interface.md](docs/interface.md)                         | Menu, telas e elementos comuns                                                             |
+| [docs/guia-do-codigo.md](docs/guia-do-codigo.md)               | Mapa do código: caminho de uma requisição, migrations e onde fica cada parte               |
 
 ---
 
@@ -631,6 +631,8 @@ FRONTEND_URL="http://localhost:5173"
 # Opcional: endereços do front aceitos pelo CORS (padrão: FRONTEND_URL)
 # CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 ```
+
+Empresa da instalação (opcionais): `NOME_SISTEMA` (padrão `CODE BI`, usado na tela, nos e-mails, nos PDFs e nas planilhas), `EMPRESA_FUSO` (fuso IANA, padrão `America/Sao_Paulo`, usado para "hoje", lembretes, relatórios e datas de geração) e `EMPRESA_MOEDA` (código ISO 4217, padrão `BRL`). O front lê esses valores em `GET /api/configuracoes` ao abrir. Um fuso ou moeda inválido impede a API de subir.
 
 Opcionais dos avisos por e-mail (ver [docs/apontamentos.md](docs/apontamentos.md)): `EMAIL_AVISOS=false` desliga o aviso de horas aprovadas e o lembrete semanal; `LEMBRETE_AUTOMATICO=false` deixa o lembrete só manual; `LEMBRETE_HORA` (padrão 9) e `LEMBRETE_META_HORAS` (padrão 0, avisa só quem não lançou nada).
 

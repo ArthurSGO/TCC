@@ -10,6 +10,7 @@ import { usuariosRepository } from "../repositories/usuariosRepository.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
 import { novaSenhaSchema } from "../schemas/senhaSchemas.js";
 import { emailService } from "./emailService.js";
+import { NOME_SISTEMA } from "../utils/empresa.js";
 
 // Recuperação de senha por link de uso único, válido por 30 minutos. O link chega por
 // e-mail quando o próprio usuário pede em "Esqueci minha senha"; quem administra o
@@ -45,7 +46,7 @@ function mensagemEmail(usuario, link) {
   const texto = [
     `Olá, ${usuario.nomeUsuario}.`,
     "",
-    "Recebemos um pedido para redefinir a senha da sua conta no CODE BI.",
+    `Recebemos um pedido para redefinir a senha da sua conta no ${NOME_SISTEMA}.`,
     `Para escolher uma nova senha, abra o link abaixo. Ele vale por ${VALIDADE_LINK_MINUTOS} minutos e só pode ser usado uma vez:`,
     "",
     link,
@@ -53,11 +54,11 @@ function mensagemEmail(usuario, link) {
     "Se você não fez esse pedido, ignore este e-mail: sua senha atual continua valendo.",
   ].join("\n");
   const html = `<p>Olá, ${escapeHtml(usuario.nomeUsuario)}.</p>
-<p>Recebemos um pedido para redefinir a senha da sua conta no CODE BI.</p>
+<p>Recebemos um pedido para redefinir a senha da sua conta no ${NOME_SISTEMA}.</p>
 <p>Para escolher uma nova senha, clique no link abaixo. Ele vale por ${VALIDADE_LINK_MINUTOS} minutos e só pode ser usado uma vez.</p>
 <p><a href="${escapeHtml(link)}">Redefinir minha senha</a></p>
 <p>Se você não fez esse pedido, ignore este e-mail: sua senha atual continua valendo.</p>`;
-  return { assunto: "Redefinição de senha — CODE BI", texto, html };
+  return { assunto: `Redefinição de senha — ${NOME_SISTEMA}`, texto, html };
 }
 
 // Convite de conta nova: o mesmo link de definir senha, com validade maior (72 horas).
@@ -66,7 +67,7 @@ function mensagemConvite(usuario, link) {
   const texto = [
     `Olá, ${usuario.nomeUsuario}.`,
     "",
-    "Você recebeu acesso ao CODE BI.",
+    `Você recebeu acesso ao ${NOME_SISTEMA}.`,
     `Para criar sua senha, abra o link abaixo. Ele vale por ${VALIDADE_CONVITE_HORAS} horas e só pode ser usado uma vez:`,
     "",
     link,
@@ -74,11 +75,11 @@ function mensagemConvite(usuario, link) {
     `Depois, entre com o usuário "${usuario.nomeUsuario}" ou com este e-mail.`,
   ].join("\n");
   const html = `<p>Olá, ${escapeHtml(usuario.nomeUsuario)}.</p>
-<p>Você recebeu acesso ao CODE BI.</p>
+<p>Você recebeu acesso ao ${NOME_SISTEMA}.</p>
 <p>Para criar sua senha, clique no link abaixo. Ele vale por ${VALIDADE_CONVITE_HORAS} horas e só pode ser usado uma vez.</p>
 <p><a href="${escapeHtml(link)}">Criar minha senha</a></p>
 <p>Depois, entre com o usuário <strong>${escapeHtml(usuario.nomeUsuario)}</strong> ou com este e-mail.</p>`;
-  return { assunto: "Seu acesso ao CODE BI", texto, html };
+  return { assunto: `Seu acesso ao ${NOME_SISTEMA}`, texto, html };
 }
 
 // Escapa o nome do usuário antes de colocá-lo no HTML do e-mail.

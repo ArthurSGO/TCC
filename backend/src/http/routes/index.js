@@ -30,6 +30,7 @@ import { permitirPerfis, PERFIS_SALARIOS } from "../middlewares/permitirPerfis.j
 import { ocultarSalarios } from "../middlewares/ocultarSalarios.js";
 import { fechamentosRoutes } from "./fechamentosRoutes.js";
 import { lembretesRoutes } from "./lembretesRoutes.js";
+import { env } from "../../config/env.js";
 
 export const routes = Router();
 
@@ -50,6 +51,12 @@ routes.get("/health/pronto", async (request, response) => {
   } catch {
     response.status(503).json({ status: "indisponivel", banco: "indisponivel" });
   }
+});
+
+// Pública: nome do sistema, fuso e moeda da empresa (EMPRESA_* no .env). O front lê antes
+// de abrir, inclusive na tela de login; nenhum dado sensível.
+routes.get("/configuracoes", (request, response) => {
+  response.json(env.empresa);
 });
 
 // Pública: login, esqueci a senha e redefinição (http/routes/autenticacaoRoutes.js).

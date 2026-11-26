@@ -15,6 +15,7 @@ import { AbasRelatorios } from "../components/relatorios/AbasRelatorios.jsx";
 import { BLOCOS } from "../config/blocosRelatorio.js";
 import { mensagemDeErro, salvarArquivo } from "../utils/baixarArquivos.js";
 import { falhaDoArquivo, sucessoDoArquivo } from "../utils/relatorioArquivos.js";
+import { empresa } from "../config/empresa.js";
 
 const POR_PAGINA = 20;
 const filtrosVazios = { projetoId: "", geradoDe: "", geradoAte: "", meus: false };
@@ -25,7 +26,7 @@ const semFiltros = (filtros) =>
 const dataBr = (value) => value.slice(0, 10).split("-").reverse().join("/");
 const dataHora = (value) =>
   new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
+    timeZone: empresa.fuso,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));

@@ -6,6 +6,7 @@
 import { z } from "zod";
 import { optionalStatusSchema, paginationQuerySchema } from "./comunsSchemas.js";
 import { niveisRemuneracao } from "./opcoesCadastro.js";
+import { formatarMoeda } from "../utils/empresa.js";
 
 // As colunas bonificacao e tipoBonificacao continuam no banco como legado, mas não
 // são mais aceitas pela API: a bonificação usada nos custos é definida por papel no
@@ -17,7 +18,7 @@ export const remuneracaoCreateSchema = z.object({
   valorHora: z.coerce
     .number()
     .finite()
-    .min(0.01, "Valor hora deve ser de pelo menos R$ 0,01.")
+    .min(0.01, `Valor hora deve ser de pelo menos ${formatarMoeda(0.01)}.`)
     .max(99999999.99)
     .multipleOf(0.01, "Use no máximo duas casas decimais."),
   status: optionalStatusSchema,

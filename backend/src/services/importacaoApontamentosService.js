@@ -9,6 +9,7 @@ import { apontamentosRepository } from "../repositories/apontamentosRepository.j
 import { importacaoApontamentosRepository as repositorio } from "../repositories/importacaoApontamentosRepository.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
 import { financeDay, todayFinanceDate } from "../utils/datasFinanceiras.js";
+import { NOME_SISTEMA } from "../utils/empresa.js";
 import {
   FORMATOS,
   dataBr,
@@ -537,7 +538,7 @@ const ABA_LISTAS = "Listas";
 // Abas que nunca têm apontamentos ("Instruções" é a do modelo antigo).
 const ABAS_DE_APOIO = [ABA_COMO_USAR, "Instruções", ABA_LISTAS];
 
-// Cores do CODE BI (as mesmas variáveis do front, em ARGB).
+// Cores do sistema (as mesmas variáveis do front, em ARGB).
 const COR = {
   marca: "FF007F73",
   marcaEscura: "FF00675D",
@@ -647,7 +648,7 @@ function abaComoUsar(pasta, hoje) {
   faixa(
     aba,
     2,
-    "CODE BI  ·  Importar horas pelo Excel",
+    `${NOME_SISTEMA}  ·  Importar horas pelo Excel`,
     {
       font: fonte({ bold: true, size: 20, color: { argb: COR.branco } }),
       fill: solido(COR.marca),
@@ -671,7 +672,7 @@ function abaComoUsar(pasta, hoje) {
   [
     "Preencha a aba **Apontamentos** a partir da linha 2: uma linha por pessoa, dia e projeto.",
     "Clique na **setinha** de cada célula para escolher e-mail, projeto, tarefa e status. As opções vêm do sistema.",
-    "No CODE BI, abra **Importar horas** e escolha este arquivo. Nada é gravado antes de você conferir.",
+    `No ${NOME_SISTEMA}, abra **Importar horas** e escolha este arquivo. Nada é gravado antes de você conferir.`,
     "Viu algum erro? Corrija a linha indicada e envie de novo. Tudo certo? Clique em **Importar**.",
   ].forEach((texto, indice) => item(aba, 6 + indice, indice + 1, texto));
 
@@ -728,7 +729,7 @@ function abaComoUsar(pasta, hoje) {
   faixa(
     aba,
     22,
-    `Modelo gerado pelo CODE BI em ${dataBr(hoje)}. As listas trazem os cadastros ativos nesse dia: se algo mudar, baixe o modelo de novo.`,
+    `Modelo gerado pelo ${NOME_SISTEMA} em ${dataBr(hoje)}. As listas trazem os cadastros ativos nesse dia: se algo mudar, baixe o modelo de novo.`,
     {
       font: fonte({ size: 9, italic: true, color: { argb: COR.cinza } }),
       alignment: { vertical: "bottom", wrapText: true },
@@ -842,8 +843,7 @@ async function abaListas(pasta, listas) {
   aviso.alignment = { vertical: "middle", indent: 1 };
   aba.mergeCells("J2:J4");
   const explicacao = aba.getCell("J2");
-  explicacao.value =
-    "As setinhas da aba Apontamentos usam estas listas. Para incluir alguém, um projeto ou uma tarefa, cadastre no CODE BI e baixe o modelo de novo.";
+  explicacao.value = `As setinhas da aba Apontamentos usam estas listas. Para incluir alguém, um projeto ou uma tarefa, cadastre no ${NOME_SISTEMA} e baixe o modelo de novo.`;
   explicacao.font = fonte({ size: 10, color: { argb: COR.cinza } });
   explicacao.alignment = { vertical: "top", wrapText: true, indent: 1 };
   // Protegida sem senha: evita apagar uma lista sem querer; quem precisar pode desproteger.
@@ -1041,7 +1041,7 @@ function resumoLateral(aba) {
   aba.mergeCells("I8:J11");
   const nota = aba.getCell("I8");
   nota.value = rico(
-    "**Célula vermelha** = falta preencher ou o valor não é aceito. O CODE BI confere tudo de novo antes de gravar.",
+    `**Célula vermelha** = falta preencher ou o valor não é aceito. O ${NOME_SISTEMA} confere tudo de novo antes de gravar.`,
     fonte({ size: 10, color: { argb: COR.cinza } }),
   );
   nota.alignment = { vertical: "top", wrapText: true };
@@ -1076,7 +1076,7 @@ function abaApontamentos(pasta, listas) {
 // cadastros ativos.
 export async function montarModelo(cadastros, { hoje = financeDay(todayFinanceDate()) } = {}) {
   const pasta = novaPasta();
-  pasta.title = "CODE BI — Modelo de importação de horas";
+  pasta.title = `${NOME_SISTEMA} — Modelo de importação de horas`;
   // Sem valores guardados nas fórmulas: o Excel calcula o resumo ao abrir.
   pasta.calcProperties.fullCalcOnLoad = true;
   const listas = prepararListas(cadastros);
