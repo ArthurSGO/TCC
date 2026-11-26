@@ -648,3 +648,10 @@ a.secondary-button {
 .texto-auto::placeholder {
   color: var(--muted);
 }
+
+/* Aviso enquanto a tela aberta pelo menu é baixada (React.lazy em App.jsx). */
+.page-loading {
+  margin: 0;
+  padding: 1.5rem 0;
+  color: var(--muted);
+}

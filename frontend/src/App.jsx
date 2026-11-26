@@ -3,13 +3,7 @@
  * o layout autenticado (menu lateral, barra superior e conteúdo).
  */
 
-import { PremiacaoPage } from "./pages/PremiacaoPage.jsx";
-import { DashboardEntidadePage } from "./pages/DashboardEntidadePage.jsx";
-import { TarefasPage } from "./pages/TarefasPage.jsx";
-import { ImportacaoPage } from "./pages/ImportacaoPage.jsx";
-import { RelatoriosPage } from "./pages/RelatoriosPage.jsx";
-import { RelatoriosHistoricoPage } from "./pages/RelatoriosHistoricoPage.jsx";
-import React, { useState } from "react";
+import React, { Suspense, lazy, useState } from "react";
 import { NavLink, Navigate, Route, Routes, Outlet, useLocation } from "react-router-dom";
 import {
   ChartNoAxesCombined,
@@ -25,8 +19,6 @@ import {
   FileChartColumn,
 } from "lucide-react";
 import { resources } from "./config/cadastros.jsx";
-import { CadastroPage } from "./pages/CadastroPage.jsx";
-import { DashboardGeralPage } from "./pages/DashboardGeralPage.jsx";
 import { AutenticacaoProvider, useAutenticacao } from "./autenticacao/AutenticacaoContext.jsx";
 import { LoginPage } from "./pages/LoginPage.jsx";
 import { RedefinirSenhaPage } from "./pages/RedefinirSenhaPage.jsx";
@@ -34,6 +26,28 @@ import { EsqueciSenhaPage } from "./pages/EsqueciSenhaPage.jsx";
 import { TemaProvider, BotaoTema } from "./aparencia/TemaContext.jsx";
 import { EspacoAcoesPagina } from "./components/comum/AcoesPagina.jsx";
 import { ControleTamanhoTexto } from "./aparencia/ControleTamanhoTexto.jsx";
+
+// [DESEMPENHO] As telas internas são baixadas só quando abertas: quem abre o login não carrega os
+// gráficos, os relatórios e os cadastros de uma vez.
+const pagina = (carregar, nome) =>
+  lazy(() => carregar().then((modulo) => ({ default: modulo[nome] })));
+const DashboardGeralPage = pagina(
+  () => import("./pages/DashboardGeralPage.jsx"),
+  "DashboardGeralPage",
+);
+const DashboardEntidadePage = pagina(
+  () => import("./pages/DashboardEntidadePage.jsx"),
+  "DashboardEntidadePage",
+);
+const PremiacaoPage = pagina(() => import("./pages/PremiacaoPage.jsx"), "PremiacaoPage");
+const TarefasPage = pagina(() => import("./pages/TarefasPage.jsx"), "TarefasPage");
+const ImportacaoPage = pagina(() => import("./pages/ImportacaoPage.jsx"), "ImportacaoPage");
+const RelatoriosPage = pagina(() => import("./pages/RelatoriosPage.jsx"), "RelatoriosPage");
+const RelatoriosHistoricoPage = pagina(
+  () => import("./pages/RelatoriosHistoricoPage.jsx"),
+  "RelatoriosHistoricoPage",
+);
+const CadastroPage = pagina(() => import("./pages/CadastroPage.jsx"), "CadastroPage");
 
 // Link do menu para um cadastro definido em config/cadastros.jsx.
 const resourceLink = (key) => {
@@ -257,7 +271,16 @@ function ProtectedLayout() {
         </header>
         <div className="main-content">
           <EspacoAcoesPagina.Provider value={actionsSlot}>
-            <Outlet />
+            {/* O menu e a barra continuam na tela enquanto a próxima tela é baixada. */}
+            <Suspense
+              fallback={
+                <p className="page-loading" role="status">
+                  Carregando…
+                </p>
+              }
+            >
+              <Outlet />
+            </Suspense>
           </EspacoAcoesPagina.Provider>
         </div>
       </main>
