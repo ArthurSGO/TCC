@@ -178,12 +178,13 @@ export const apontamentosRepository = {
     return db.historicoApontamento.create({ data });
   },
 
-  // Lista o histórico de apontamentos modificados e excluídos com filtros.
-  findHistory(
-    { situacao, busca, colaboradorId, projetoId, dataInicio, dataFim } = {},
+  // Lista o histórico de apontamentos modificados e excluídos com filtros. Com "pagina",
+  // devolve { itens, total, pagina, porPagina }, como o findAll.
+  async findHistory(
+    { situacao, busca, colaboradorId, projetoId, dataInicio, dataFim, pagina, porPagina = 20 } = {},
     db = prisma,
   ) {
-    return db.historicoApontamento.findMany({
+    const consulta = {
       where: {
         ...(situacao ? { situacao } : {}),
         ...(colaboradorId ? { colaboradorId } : {}),
@@ -211,6 +212,16 @@ export const apontamentosRepository = {
         usuario: { select: { nomeUsuario: true } },
       },
       orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    });
+    };
+    if (!pagina) return db.historicoApontamento.findMany(consulta);
+    const [total, itens] = await Promise.all([
+      db.historicoApontamento.count({ where: consulta.where }),
+      db.historicoApontamento.findMany({
+        ...consulta,
+        skip: (pagina - 1) * porPagina,
+        take: porPagina,
+      }),
+    ]);
+    return { itens, total, pagina, porPagina };
   },
 };

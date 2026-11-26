@@ -43,6 +43,10 @@ O período considera a data dos apontamentos. Com período, equipe, colaborador 
 
 Até 50 projetos por consulta. Códigos inválidos, período invertido e sprint de outro projeto respondem 400 com a mensagem do problema.
 
+Nos dashboards de projeto e de colaborador, `pagina` (a partir de 1) e `porPagina` (1 a 100, padrão 20) devolvem só uma página da lista `apontamentos`, com `apontamentosPaginacao: { total, pagina, porPagina }`. Os totais, as pessoas e a evolução continuam calculados com todas as horas do recorte. Sem `pagina`, a lista vem inteira.
+
+`GET /api/apontamentos/historico` aceita os mesmos `pagina` e `porPagina` e, com eles, responde `{ itens, total, pagina, porPagina }`, como a listagem de apontamentos.
+
 Exemplo: `GET /api/dashboard?projetoIds=10,12&colaboradorId=5&statusProjeto=ATIVO`.
 
 `GET /api/dashboard/opcoes` devolve clientes, equipes, projetos (com cliente e status), colaboradores e sprints (com o projeto), usados para montar os controles.

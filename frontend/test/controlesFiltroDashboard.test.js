@@ -250,7 +250,7 @@ test("o dashboard do colaborador usa o mesmo recorte de vários projetos", async
     const pedido = chamadas
       .filter((item) => item.url.startsWith("/dashboard/colaboradores"))
       .at(-1);
-    assert.deepEqual(pedido.params, { projetoIds: "10,11" });
+    assert.deepEqual(pedido.params, { projetoIds: "10,11", pagina: 1, porPagina: 20 });
     assert.deepEqual(
       [...raiz.querySelectorAll(".dashboard-tags li")].map((item) => item.textContent.trim()),
       ["Projetos: Portal, Mobile"],

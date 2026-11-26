@@ -102,3 +102,23 @@ test("individual dashboards separate personal costs from shared task context and
     bonificacoesPapeisRepository.findAll = originalBonuses;
   }
 });
+
+test("dashboard individual pagina só a lista de apontamentos", async () => {
+  const { paginarApontamentos } = await import("../src/services/dashboardService.js");
+  const dashboard = {
+    resumo: { horas: 45 },
+    apontamentos: Array.from({ length: 45 }, (_, indice) => ({ id: indice + 1 })),
+  };
+  assert.equal(paginarApontamentos(dashboard, {}), dashboard);
+  const segunda = paginarApontamentos(dashboard, { pagina: 2, porPagina: 20 });
+  assert.deepEqual(
+    segunda.apontamentos.map((item) => item.id),
+    Array.from({ length: 20 }, (_, indice) => indice + 21),
+  );
+  assert.deepEqual(segunda.apontamentosPaginacao, { total: 45, pagina: 2, porPagina: 20 });
+  assert.equal(segunda.resumo.horas, 45);
+  // Página além da última volta para a última.
+  const alem = paginarApontamentos(dashboard, { pagina: 9, porPagina: 20 });
+  assert.equal(alem.apontamentosPaginacao.pagina, 3);
+  assert.equal(alem.apontamentos.length, 5);
+});

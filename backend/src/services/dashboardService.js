@@ -299,6 +299,20 @@ async function conferirRecorte(filters) {
     throw new ErroHttp(400, "A sprint escolhida não pertence aos projetos selecionados.");
 }
 
+// Deixa só uma página da lista de apontamentos do dashboard individual. Os totais, as
+// pessoas e a evolução continuam calculados com todas as horas do recorte.
+export function paginarApontamentos(dashboard, { pagina, porPagina = 20 } = {}) {
+  if (!pagina) return dashboard;
+  const total = dashboard.apontamentos.length;
+  const ultima = Math.max(1, Math.ceil(total / porPagina));
+  const atual = Math.min(pagina, ultima);
+  return {
+    ...dashboard,
+    apontamentos: dashboard.apontamentos.slice((atual - 1) * porPagina, atual * porPagina),
+    apontamentosPaginacao: { total, pagina: atual, porPagina },
+  };
+}
+
 export const dashboardService = {
   // Dashboard Geral com os filtros da tela.
   async get(filters) {

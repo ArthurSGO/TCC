@@ -11,7 +11,11 @@ import { api } from "../api/conexao.js";
 import { useAutenticacao } from "../autenticacao/AutenticacaoContext.jsx";
 import { podeVerSalarios } from "../autenticacao/perfis.js";
 import { AcoesPagina } from "../components/comum/AcoesPagina.jsx";
-import { PaginacaoTabela, usePaginacao } from "../components/comum/PaginacaoTabela.jsx";
+import {
+  ITENS_POR_PAGINA,
+  PaginacaoTabela,
+  usePaginacao,
+} from "../components/comum/PaginacaoTabela.jsx";
 import { AjudaDashboard } from "../components/dashboard/AjudaDashboard.jsx";
 import { entryStatusLabel, projectStatusLabel } from "../config/opcoesProjeto.js";
 import { SelecaoComBusca } from "../components/comum/SelecaoComBusca.jsx";
@@ -52,13 +56,14 @@ export function DashboardEntidadePage({ type }) {
   const request = useRef(0);
   const appliedRef = useRef(emptyFilters);
   const load = useCallback(
-    async (next = appliedRef.current) => {
+    async (next = appliedRef.current, pagina = 1) => {
       const sequence = ++request.current;
       setLoading(true);
       setError("");
       try {
+        // A lista de apontamentos vem paginada do servidor; os totais usam o recorte inteiro.
         const response = await api.get(`/dashboard/${type}/${id}`, {
-          params: parametrosDoRecorte(next),
+          params: { ...parametrosDoRecorte(next), pagina, porPagina: ITENS_POR_PAGINA },
         });
         if (sequence !== request.current) return;
         setData(response.data);
@@ -104,7 +109,17 @@ export function DashboardEntidadePage({ type }) {
     };
   }, [load, id, type]);
   const summary = data?.resumo;
-  const paginacaoApontamentos = usePaginacao(data?.apontamentos);
+  const paginaServidor = data?.apontamentosPaginacao;
+  const totalApontamentos = paginaServidor?.total ?? data?.apontamentos?.length ?? 0;
+  const paginacaoApontamentos = {
+    pagina: paginaServidor?.pagina ?? 1,
+    totalPaginas: Math.max(1, Math.ceil(totalApontamentos / ITENS_POR_PAGINA)),
+    totalItens: totalApontamentos,
+    inicio: totalApontamentos ? ((paginaServidor?.pagina ?? 1) - 1) * ITENS_POR_PAGINA + 1 : 0,
+    fim: ((paginaServidor?.pagina ?? 1) - 1) * ITENS_POR_PAGINA + (data?.apontamentos?.length ?? 0),
+    itensPaginados: data?.apontamentos ?? [],
+    setPagina: (pagina) => load(appliedRef.current, pagina),
+  };
   const paginacaoProjetosIndiv = usePaginacao(data?.projetos);
   const paginacaoColaboradoresProj = usePaginacao(data?.colaboradores);
   const paginacaoEquipe = usePaginacao(data?.equipe);

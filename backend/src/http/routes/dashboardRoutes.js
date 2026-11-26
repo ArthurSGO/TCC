@@ -5,18 +5,20 @@
 
 import { Router } from "express";
 import { tratarAssincrono } from "../../utils/tratarAssincrono.js";
-import { dashboardQuerySchema } from "../../schemas/dashboardSchemas.js";
-import { dashboardService } from "../../services/dashboardService.js";
+import { dashboardQuerySchema, paginaDashboardSchema } from "../../schemas/dashboardSchemas.js";
+import { dashboardService, paginarApontamentos } from "../../services/dashboardService.js";
 import { lerId } from "../../utils/lerId.js";
 
 export const dashboardRoutes = Router();
 dashboardRoutes.get(
   "/projetos/:id",
   tratarAssincrono(async (request, response) => {
+    const filtros = dashboardQuerySchema.parse(request.query);
+    const pagina = paginaDashboardSchema.parse(request.query);
     response.json(
-      await dashboardService.project(
-        lerId(request.params.id),
-        dashboardQuerySchema.parse(request.query),
+      paginarApontamentos(
+        await dashboardService.project(lerId(request.params.id), filtros),
+        pagina,
       ),
     );
   }),
@@ -24,10 +26,12 @@ dashboardRoutes.get(
 dashboardRoutes.get(
   "/colaboradores/:id",
   tratarAssincrono(async (request, response) => {
+    const filtros = dashboardQuerySchema.parse(request.query);
+    const pagina = paginaDashboardSchema.parse(request.query);
     response.json(
-      await dashboardService.collaborator(
-        lerId(request.params.id),
-        dashboardQuerySchema.parse(request.query),
+      paginarApontamentos(
+        await dashboardService.collaborator(lerId(request.params.id), filtros),
+        pagina,
       ),
     );
   }),

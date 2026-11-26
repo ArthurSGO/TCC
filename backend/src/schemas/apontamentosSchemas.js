@@ -41,7 +41,10 @@ export const apontamentoUpdateSchema = apontamentoCreateSchema
   .extend({ status: statusApontamentoSchema.optional() })
   .refine((data) => Object.keys(data).length > 0, "Informe ao menos um campo para atualizar.");
 
+// Com "pagina", o histórico devolve só aquela página e o total, como a listagem de apontamentos.
 export const historicoApontamentoQuerySchema = paginationQuerySchema.extend({
+  pagina: z.coerce.number().int().min(1).optional(),
+  porPagina: z.coerce.number().int().min(1).max(LIMITE_POR_PAGINA_APONTAMENTOS).optional(),
   situacao: z.enum(["MODIFICADO", "EXCLUIDO"]).optional(),
   colaboradorId: z.coerce.number().int().positive().optional(),
   projetoId: z.coerce.number().int().positive().optional(),

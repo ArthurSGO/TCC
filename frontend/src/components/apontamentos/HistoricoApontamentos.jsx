@@ -7,8 +7,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { api } from "../../api/conexao.js";
-import { PaginacaoTabela, usePaginacao } from "../comum/PaginacaoTabela.jsx";
+import { ITENS_POR_PAGINA, PaginacaoTabela } from "../comum/PaginacaoTabela.jsx";
 import { SelecaoComBusca } from "../comum/SelecaoComBusca.jsx";
+import { empresa } from "../../config/empresa.js";
 
 const ROTULO_STATUS = {
   PENDENTE: "Pendente",
@@ -33,7 +34,7 @@ const dataBr = (value) => {
 const dataHora = (value) => {
   if (!value) return "—";
   return new Intl.DateTimeFormat("pt-BR", {
-    timeZone: "America/Sao_Paulo",
+    timeZone: empresa.fuso,
     dateStyle: "short",
     timeStyle: "short",
   }).format(new Date(value));
@@ -98,7 +99,8 @@ const filtrosIniciais = {
 export function HistoricoApontamentos({ colaboradores = [], projetos = [], refreshSignal = 0 }) {
   const [filters, setFilters] = useState(filtrosIniciais);
   const [items, setItems] = useState([]);
-  const paginacao = usePaginacao(items);
+  const [total, setTotal] = useState(0);
+  const [pagina, setPagina] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const requestId = useRef(0);
@@ -110,6 +112,8 @@ export function HistoricoApontamentos({ colaboradores = [], projetos = [], refre
     try {
       const { data } = await api.get("/apontamentos/historico", {
         params: {
+          pagina,
+          porPagina: ITENS_POR_PAGINA,
           situacao: filters.situacao || undefined,
           busca: filters.busca.trim() || undefined,
           colaboradorId: filters.colaboradorId || undefined,
@@ -119,7 +123,8 @@ export function HistoricoApontamentos({ colaboradores = [], projetos = [], refre
         },
       });
       if (current === requestId.current) {
-        setItems(Array.isArray(data) ? data : []);
+        setItems(Array.isArray(data?.itens) ? data.itens : []);
+        setTotal(Number(data?.total) || 0);
       }
     } catch (err) {
       if (current === requestId.current) {
@@ -134,11 +139,19 @@ export function HistoricoApontamentos({ colaboradores = [], projetos = [], refre
         setLoading(false);
       }
     }
+  }, [filters, pagina]);
+
+  // Filtro novo: volta para a primeira página.
+  useEffect(() => {
+    setPagina(1);
   }, [filters]);
 
   useEffect(() => {
     carregar();
   }, [carregar, refreshSignal]);
+
+  const totalPaginas = Math.max(1, Math.ceil(total / ITENS_POR_PAGINA));
+  const inicio = total ? (pagina - 1) * ITENS_POR_PAGINA + 1 : 0;
 
   const temFiltro = Boolean(
     filters.situacao ||
@@ -266,7 +279,7 @@ export function HistoricoApontamentos({ colaboradores = [], projetos = [], refre
                   </td>
                 </tr>
               ) : (
-                paginacao.itensPaginados.map((item) => {
+                items.map((item) => {
                   const mudancas = descreverMudancas(item);
                   const excluido = item.situacao === "EXCLUIDO";
                   return (
@@ -313,12 +326,12 @@ export function HistoricoApontamentos({ colaboradores = [], projetos = [], refre
           </table>
         </div>
         <PaginacaoTabela
-          pagina={paginacao.pagina}
-          totalPaginas={paginacao.totalPaginas}
-          totalItens={paginacao.totalItens}
-          inicio={paginacao.inicio}
-          fim={paginacao.fim}
-          onPageChange={paginacao.setPagina}
+          pagina={pagina}
+          totalPaginas={totalPaginas}
+          totalItens={total}
+          inicio={inicio}
+          fim={inicio ? inicio + items.length - 1 : 0}
+          onPageChange={setPagina}
           rotulo="Páginas do histórico de apontamentos"
         />
       </div>

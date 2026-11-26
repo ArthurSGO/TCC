@@ -57,3 +57,11 @@ export const dashboardQuerySchema = z
     );
     return ids.length ? { ...resto, projetoIds: ids } : resto;
   });
+
+// Página da lista de apontamentos dos dashboards de projeto e de colaborador. Sem "pagina", a
+// resposta traz a lista inteira (uso interno e testes); a tela sempre pede uma página.
+export const LIMITE_POR_PAGINA_DASHBOARD = 100;
+export const paginaDashboardSchema = z.object({
+  pagina: z.coerce.number().int().min(1).optional(),
+  porPagina: z.coerce.number().int().min(1).max(LIMITE_POR_PAGINA_DASHBOARD).default(20),
+});
