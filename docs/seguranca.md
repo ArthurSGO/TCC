@@ -62,6 +62,7 @@ A API não confia no cabeçalho `X-Forwarded-For`: atrás de um proxy reverso, t
 
 ## Dados e serviços externos
 
+- Todas as respostas trazem cabeçalhos de proteção (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Content-Security-Policy` restritiva e, em produção, `Strict-Transport-Security`) e não anunciam o Express (`X-Powered-By`).
 - O CORS só libera os endereços do front: `CORS_ORIGINS` (lista separada por vírgula) ou, sem ela, `FRONTEND_URL`. Outros sites não conseguem chamar a API pelo navegador.
 - As consultas de CNPJ (ReceitaWS) e de CEP (ViaCEP) saem do backend e enviam apenas o documento ou o CEP consultado.
 - A planilha exportada contém custos internos e valor/hora e é marcada como de uso interno.

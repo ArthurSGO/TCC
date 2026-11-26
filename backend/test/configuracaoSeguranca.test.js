@@ -70,3 +70,14 @@ test("erro de regra de negócio mantém status e mensagem", () => {
   assert.equal(status, 422);
   assert.deepEqual(body, { message: "Período inválido.", details: { campo: "data" } });
 });
+
+test("respostas trazem cabeçalhos de segurança e não anunciam o Express", async () => {
+  await servidor(async (base) => {
+    const resposta = await fetch(`${base}/api/health`);
+    assert.equal(resposta.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(resposta.headers.get("x-frame-options"), "DENY");
+    assert.equal(resposta.headers.get("referrer-policy"), "no-referrer");
+    assert.match(resposta.headers.get("content-security-policy"), /frame-ancestors 'none'/);
+    assert.equal(resposta.headers.get("x-powered-by"), null);
+  });
+});

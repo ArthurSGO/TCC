@@ -13,6 +13,24 @@ import { env } from "./config/env.js";
 
 export const app = express();
 
+// [SEGURANCA] Não anuncia que a API roda em Express.
+app.disable("x-powered-by");
+// [SEGURANCA] Cabeçalhos de proteção em todas as respostas: o navegador não adivinha o tipo do
+// conteúdo, não exibe a API dentro de iframes nem envia o endereço de origem para outros sites. A
+// API só devolve JSON e arquivos, então nenhum script ou estilo dela precisa ser executado.
+app.use((request, response, next) => {
+  response.set({
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "no-referrer",
+    "Content-Security-Policy": "default-src 'none'; frame-ancestors 'none'",
+    "Cross-Origin-Resource-Policy": "same-site",
+  });
+  if (env.nodeEnv === "production")
+    response.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  next();
+});
+
 // O front lê o nome do arquivo baixado (planilhas) pelo Content-Disposition.
 // [SEGURANCA] CORS só para os endereços do front (CORS_ORIGINS ou FRONTEND_URL); outros sites não
 // conseguem chamar a API pelo navegador. Expõe Content-Disposition para o navegador ler o nome dos
