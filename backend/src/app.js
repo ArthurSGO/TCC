@@ -15,6 +15,8 @@ export const app = express();
 
 // Não anuncia que a API roda em Express.
 app.disable("x-powered-by");
+// Atrás de um proxy (Caddy na publicação), o IP de quem acessa vem do X-Forwarded-For.
+if (env.trustProxy) app.set("trust proxy", env.trustProxy);
 // Cabeçalhos de proteção em todas as respostas: o navegador não adivinha o tipo do
 // conteúdo, não exibe a API dentro de iframes nem envia o endereço de origem para outros sites. A
 // API só devolve JSON e arquivos, então nenhum script ou estilo dela precisa ser executado.

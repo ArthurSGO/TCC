@@ -3,6 +3,7 @@
 import prisma from "../src/config/prisma.js";
 import { env } from "../src/config/env.js";
 import { senhaService, VALIDADE_LINK_MINUTOS } from "../src/services/senhaService.js";
+import { dataHoraNoFuso } from "../src/utils/empresa.js";
 
 const login = process.argv.slice(2).find((arg) => arg !== "--");
 if (!login) {
@@ -14,7 +15,7 @@ try {
   const { usuario, expiraEm, link } = await senhaService.gerarLink(login, {
     frontendUrl: env.frontendUrl,
   });
-  const ate = expiraEm.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  const ate = dataHoraNoFuso(expiraEm);
   console.log(
     `Link de redefinição para "${usuario}" (uso único, vale ${VALIDADE_LINK_MINUTOS} min, até ${ate}):`,
   );

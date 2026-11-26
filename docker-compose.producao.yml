@@ -1,0 +1,100 @@
+# Publicação em um servidor próprio (VPS) com HTTPS automático e backup diário do banco.
+# Passo a passo em docs/publicacao.md. No servidor, com o .env.producao preenchido:
+#   docker compose -f docker-compose.producao.yml --env-file .env.producao up -d --build
+#
+# Só o Caddy fica exposto (portas 80 e 443). Ele obtém e renova o certificado HTTPS do domínio,
+# entrega o front e repassa /api para a API, no mesmo endereço. O banco não tem porta publicada.
+name: sistema-indicadores
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sistema_indicadores}
+      POSTGRES_USER: ${POSTGRES_USER:-sistema}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no .env.producao}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-sistema}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sistema_indicadores}
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET no .env.producao}
+      FRONTEND_URL: https://${DOMINIO:?Defina DOMINIO no .env.producao}
+      # A API fica atrás do Caddy: o IP de quem acessa vem no cabeçalho do proxy.
+      TRUST_PROXY: 1
+      NOME_SISTEMA: ${NOME_SISTEMA:-CODE BI}
+      EMPRESA_FUSO: ${EMPRESA_FUSO:-America/Sao_Paulo}
+      EMPRESA_MOEDA: ${EMPRESA_MOEDA:-BRL}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
+      EMAIL_AVISOS: ${EMAIL_AVISOS:-true}
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Mesmo endereço do site: o Caddy repassa /api para a API.
+        VITE_API_URL: /api
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2.8.4-alpine
+    restart: unless-stopped
+    depends_on:
+      - web
+      - api
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMINIO: ${DOMINIO}
+      EMAIL_HTTPS: ${EMAIL_HTTPS:?Defina EMAIL_HTTPS no .env.producao}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+  # Backup do banco: um ao subir e outro por dia na BACKUP_HORA, na pasta ./backups do servidor.
+  backup:
+    image: postgres:16
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-sistema}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-sistema_indicadores}
+      TZ: ${EMPRESA_FUSO:-America/Sao_Paulo}
+      BACKUP_HORA: ${BACKUP_HORA:-03}
+      BACKUP_DIAS: ${BACKUP_DIAS:-14}
+    volumes:
+      - ./backups:/backups
+      - ./deploy/backup.sh:/backup.sh:ro
+    entrypoint: ["sh", "/backup.sh"]
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

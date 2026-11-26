@@ -45,4 +45,4 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Dockerfiles do backend e do frontend**, para `docker compose up` subir o sistema inteiro.
 - [x] **`/health/pronto` conferindo o banco.**
 - [x] **Log das requisições e desligamento organizado do servidor.**
-- [ ] **Publicação:** HTTPS, backup automático do banco e um destino de deploy (VPS, Render ou Fly).
+- [x] **Publicação:** `docker-compose.producao.yml` para um servidor próprio (VPS) com HTTPS automático (Caddy), backup diário do banco, `TRUST_PROXY` e o script `admin:criar` para o primeiro administrador ([docs/publicacao.md](docs/publicacao.md)). Falta escolher o servidor e o domínio.

@@ -12,6 +12,10 @@ yarn-error.log*
 .env.local
 .env.*.local
 !.env.example
+.env.producao
+
+# ---------- Backups do banco (publicação) ----------
+backups/
 
 # ---------- Prisma ----------
 prisma/*.db

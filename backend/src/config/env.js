@@ -26,6 +26,14 @@ const positiveIntegerList = (name, fallback) => {
   return values;
 };
 
+// TRUST_PROXY: número de proxies (0 a 10).
+const proxiesConfiaveis = (valor) => {
+  const numero = Number(valor);
+  if (!Number.isInteger(numero) || numero < 0 || numero > 10)
+    throw new Error("Configuração inválida: TRUST_PROXY.");
+  return numero;
+};
+
 // Fuso horário IANA (ex.: America/Sao_Paulo); um nome que o Node não conhece impede a API de subir.
 const fusoValido = (name, fallback) => {
   const value = process.env[name]?.trim() || fallback;
@@ -74,6 +82,9 @@ export const env = {
     ? process.env.LOG_REQUISICOES !== "false"
     : !process.env.NODE_TEST_CONTEXT,
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
+  // Quantos proxies confiáveis ficam na frente da API (ex.: 1 atrás do Caddy na publicação). Com
+  // isso o IP de quem acessa vem do X-Forwarded-For e os limites de tentativas valem por pessoa.
+  trustProxy: process.env.TRUST_PROXY ? proxiesConfiaveis(process.env.TRUST_PROXY) : false,
   // Endereços do front que podem chamar a API pelo navegador (CORS). Lista separada por
   // vírgula em CORS_ORIGINS; sem ela, vale só o FRONTEND_URL.
   corsOrigins: (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || "http://localhost:5173")

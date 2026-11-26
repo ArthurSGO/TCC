@@ -199,6 +199,7 @@ As regras de cada módulo ficam na pasta `docs/`:
 | [docs/login.md](docs/login.md)                                 | Lembrar usuário e recuperação de senha                                                     |
 | [docs/interface.md](docs/interface.md)                         | Menu, telas e elementos comuns                                                             |
 | [docs/guia-do-codigo.md](docs/guia-do-codigo.md)               | Mapa do código: caminho de uma requisição, migrations e onde fica cada parte               |
+| [docs/publicacao.md](docs/publicacao.md)                       | Publicação num servidor com HTTPS, backup diário e primeiro administrador                  |
 
 ---
 

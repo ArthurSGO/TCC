@@ -1,0 +1,22 @@
+# Caddy na frente do sistema (docker-compose.producao.yml): certificado HTTPS automático para o
+# DOMINIO (Let's Encrypt, avisos no EMAIL_HTTPS), /api para a API e o resto para o front.
+{
+	email {$EMAIL_HTTPS}
+}
+
+{$DOMINIO} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		-Server
+	}
+
+	handle /api/* {
+		reverse_proxy api:3333
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
