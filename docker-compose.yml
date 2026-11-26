@@ -10,6 +10,11 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d sistema_indicadores"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
   # Caixa de e-mail local para desenvolvimento e demonstração: recebe as mensagens
   # do sistema (porta SMTP 1025) e as mostra em http://localhost:8025. Nada sai para a internet.
@@ -19,6 +24,39 @@ services:
     ports:
       - "1025:1025"
       - "8025:8025"
+
+  # Sistema completo em contêineres (API + front). Só sobe com o perfil "sistema":
+  #   docker compose --profile sistema up -d --build
+  # Sem o perfil, `docker compose up -d` continua subindo só o banco e o Mailpit.
+  api:
+    profiles: ["sistema"]
+    build: ./backend
+    container_name: sistema_indicadores_api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/sistema_indicadores
+      # Troque em qualquer instalação fora da sua máquina (mínimo de 32 caracteres).
+      JWT_SECRET: ${JWT_SECRET:-segredo-local-do-docker-troque-antes-de-publicar}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+    ports:
+      - "3333:3333"
+
+  web:
+    profiles: ["sistema"]
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL: ${VITE_API_URL:-http://localhost:3333/api}
+    container_name: sistema_indicadores_web
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8080:80"
 
 volumes:
   postgres_data:

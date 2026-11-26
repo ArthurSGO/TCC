@@ -114,6 +114,19 @@ Se aparecer "Banco de dados indisponível": confira se o Docker Desktop está ab
 Se a API responder "Rota não encontrada" em http://localhost:3333: acesse as rotas com /api, por exemplo /api/clientes.
 ```
 
+### Alternativa: sistema completo no Docker
+
+Sem instalar Node nem pnpm, o Docker sobe banco, Mailpit, API e front de uma vez:
+
+```bash
+docker compose --profile sistema up -d --build
+```
+
+- Front: http://localhost:8080 · API: http://localhost:3333/api · e-mails: http://localhost:8025
+- A API aplica as migrações pendentes ao iniciar. Para popular um banco vazio com os dados de demonstração: `docker compose exec api pnpm run seed`.
+- Fora da sua máquina, defina `JWT_SECRET` (mínimo de 32 caracteres) e, se os endereços mudarem, `FRONTEND_URL` e `VITE_API_URL` antes de subir.
+- Para parar só a API e o front: `docker compose --profile sistema stop api web`. Sem `--profile sistema`, `docker compose up -d` continua subindo só o banco e o Mailpit.
+
 ---
 
 ## Visão Geral
