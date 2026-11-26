@@ -290,8 +290,11 @@ model ApontamentoHora {
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
 
-  @@index([colaboradorId])
-  @@index([projetoId])
+  // Dashboard, relatórios e premiação filtram por período; os índices com data também servem às
+  // consultas só por projeto ou por colaborador.
+  @@index([data])
+  @@index([projetoId, data])
+  @@index([colaboradorId, data])
   @@index([tarefaId, projetoId])
   @@map("apontamentos_horas")
 }
