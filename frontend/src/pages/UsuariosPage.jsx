@@ -13,26 +13,7 @@ import { EtiquetaStatus } from "../components/comum/EtiquetaStatus.jsx";
 import { PaginacaoTabela, usePaginacao } from "../components/comum/PaginacaoTabela.jsx";
 import { SelecaoComBusca } from "../components/comum/SelecaoComBusca.jsx";
 import { contemBusca } from "../utils/textoBusca.js";
-
-export const PERFIS = [
-  {
-    value: "ADMINISTRADOR",
-    label: "Administrador",
-    descricao: "Acesso a tudo, inclusive a esta tela de usuários.",
-  },
-  {
-    value: "GESTOR",
-    label: "Gestor",
-    descricao: "Acesso a tudo, menos à gestão de usuários.",
-  },
-  {
-    value: "COLABORADOR",
-    label: "Colaborador",
-    descricao: "Só lança e consulta as próprias horas em Minhas horas.",
-  },
-];
-export const rotuloPerfil = (perfil) =>
-  PERFIS.find((item) => item.value === perfil)?.label ?? perfil;
+import { PERFIS, rotuloPerfil } from "../autenticacao/perfis.js";
 
 const FORM_VAZIO = { nomeUsuario: "", email: "", perfil: "GESTOR", colaboradorId: "" };
 const erroDa = (error, padrao) => error.response?.data?.message || padrao;

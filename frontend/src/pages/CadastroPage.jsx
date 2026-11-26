@@ -16,6 +16,8 @@ import {
 import { HistoricoApontamentos } from "../components/apontamentos/HistoricoApontamentos.jsx";
 import { Link, useSearchParams } from "react-router-dom";
 import React from "react";
+import { useAutenticacao } from "../autenticacao/AutenticacaoContext.jsx";
+import { podeVerSalarios } from "../autenticacao/perfis.js";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import {
   Building2,
@@ -119,6 +121,10 @@ function buildPayload(fields, formData, isEditing, originalRecord) {
 
 // [TELA] Componente da tela; config = item de cadastros.jsx do cadastro aberto.
 export function CadastroPage({ config }) {
+  const user = useAutenticacao()?.user;
+  // [SEGURANCA] O financeiro do colaborador (vigências e valor/hora) só para Administrador e
+  // Financeiro; o Gestor vê o cadastro sem ele.
+  const gerenciaFinanceiro = Boolean(config.financeManager) && podeVerSalarios(user);
   const requestScope = useEscopoRequisicao(config);
   const [deletingProject, setDeletingProject] = useState(null);
   const [confirmingRecord, setConfirmingRecord] = useState(null);
@@ -272,7 +278,7 @@ export function CadastroPage({ config }) {
       }
       setRecords(data);
       setSelectedRecord((current) => {
-        if (!current || (!config.teamManager && !config.financeManager)) {
+        if (!current || (!config.teamManager && !gerenciaFinanceiro)) {
           return current;
         }
 
@@ -287,7 +293,7 @@ export function CadastroPage({ config }) {
   }, [
     config.endpoint,
     config.teamManager,
-    config.financeManager,
+    gerenciaFinanceiro,
     config.paginacaoServidor,
     currentFilters,
     paginaServidorAtual,
@@ -1035,7 +1041,7 @@ export function CadastroPage({ config }) {
   useEffect(() => {
     const action = query.has("editar")
       ? "editar"
-      : config.financeManager && query.has("financeiro")
+      : gerenciaFinanceiro && query.has("financeiro")
         ? "financeiro"
         : config.teamManager && query.has("equipe")
           ? "equipe"
@@ -1099,7 +1105,7 @@ export function CadastroPage({ config }) {
                   </p>
                 </section>
               )}
-              {config.financeManager && (
+              {gerenciaFinanceiro && (
                 <section>
                   <h3>Configuração financeira</h3>
                   <p>
@@ -1482,7 +1488,7 @@ export function CadastroPage({ config }) {
                                 <UsersRound size={17} />
                               </button>
                             ) : null}
-                            {config.financeManager ? (
+                            {gerenciaFinanceiro ? (
                               <button
                                 type="button"
                                 className="icon-button"
@@ -1615,7 +1621,7 @@ export function CadastroPage({ config }) {
           />
         ) : null}
 
-        {config.financeManager && selectedRecord ? (
+        {gerenciaFinanceiro && selectedRecord ? (
           <FinanceiroColaborador
             key={selectedRecord.id}
             collaborator={selectedRecord}

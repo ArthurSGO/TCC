@@ -8,6 +8,8 @@ import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from 
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Filter, RotateCcw } from "lucide-react";
 import { api } from "../api/conexao.js";
+import { useAutenticacao } from "../autenticacao/AutenticacaoContext.jsx";
+import { podeVerSalarios } from "../autenticacao/perfis.js";
 import { AcoesPagina } from "../components/comum/AcoesPagina.jsx";
 import { PaginacaoTabela, usePaginacao } from "../components/comum/PaginacaoTabela.jsx";
 import { AjudaDashboard } from "../components/dashboard/AjudaDashboard.jsx";
@@ -32,6 +34,8 @@ import {
 const emptyFilters = { dataInicio: "", dataFim: "", projetoIds: [], sprintId: "" };
 // [TELA] type = "projetos" ou "colaboradores".
 export function DashboardEntidadePage({ type }) {
+  const user = useAutenticacao()?.user;
+  const verSalarios = podeVerSalarios(user);
   const { id } = useParams();
   const navigate = useNavigate();
   const individual = type === "colaboradores";
@@ -416,7 +420,7 @@ export function DashboardEntidadePage({ type }) {
                         <th>Tarefa</th>
                         <th>Horas</th>
                         <th>Papel</th>
-                        <th>Valor/hora</th>
+                        {verSalarios && <th>Valor/hora</th>}
                         <th>Bônus</th>
                         <th>Custo base</th>
                         <th>Bonificação</th>
@@ -427,7 +431,7 @@ export function DashboardEntidadePage({ type }) {
                     <tbody>
                       {!data.apontamentos.length ? (
                         <tr>
-                          <td colSpan={12} className="empty-cell">
+                          <td colSpan={verSalarios ? 12 : 11} className="empty-cell">
                             Sem apontamentos no recorte.
                           </td>
                         </tr>
@@ -446,9 +450,11 @@ export function DashboardEntidadePage({ type }) {
                             <td title={row.tarefa || "Sem tarefa"}>{row.tarefa || "Sem tarefa"}</td>
                             <td>{number(row.horas)} h</td>
                             <td title={row.papel || "Sem vínculo"}>{row.papel || "Sem vínculo"}</td>
-                            <td>
-                              {row.valorHora == null ? "Sem remuneração" : money(row.valorHora)}
-                            </td>
+                            {verSalarios && (
+                              <td>
+                                {row.valorHora == null ? "Sem remuneração" : money(row.valorHora)}
+                              </td>
+                            )}
                             <td>{number(row.percentual)}%</td>
                             <td>{money(row.custoBase)}</td>
                             <td>{money(row.bonificacao)}</td>

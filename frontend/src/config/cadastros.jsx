@@ -60,10 +60,12 @@ function activeTeamCount(item) {
 function currentRemuneration(item) {
   const [activeConfig] = item.configuracoesFinanceiras || [];
 
-  if (!activeConfig?.itemTabela) {
+  if (!activeConfig?.nivelAplicado) {
     return "-";
   }
 
+  // Para o Gestor a API não manda o valor/hora: mostra só o nível.
+  if (activeConfig.valorHoraAplicado === undefined) return activeConfig.nivelAplicado;
   return `${activeConfig.nivelAplicado} - ${currency(activeConfig.valorHoraAplicado)}/h`;
 }
 

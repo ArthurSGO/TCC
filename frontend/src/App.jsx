@@ -30,6 +30,7 @@ import { EsqueciSenhaPage } from "./pages/EsqueciSenhaPage.jsx";
 import { TemaProvider, BotaoTema } from "./aparencia/TemaContext.jsx";
 import { EspacoAcoesPagina } from "./components/comum/AcoesPagina.jsx";
 import { ControleTamanhoTexto } from "./aparencia/ControleTamanhoTexto.jsx";
+import { podeVerSalarios, rotuloPerfil } from "./autenticacao/perfis.js";
 
 // [DESEMPENHO] As telas internas são baixadas só quando abertas: quem abre o login não carrega os
 // gráficos, os relatórios e os cadastros de uma vez.
@@ -70,11 +71,6 @@ const resourceLink = (key) => {
 };
 
 const MINHAS_HORAS = { to: "/minhas-horas", label: "Minhas horas", icon: Clock3 };
-const PERFIL_ROTULO = {
-  ADMINISTRADOR: "Administrador",
-  GESTOR: "Gestor",
-  COLABORADOR: "Colaborador",
-};
 
 /** Menu lateral em três grupos, na ordem descrita no documento (história 2.4). */
 const NAV_GROUPS = [
@@ -109,11 +105,13 @@ const NAV_GROUPS = [
 // perfil de novo em cada rota.
 function gruposDoMenu(user) {
   if (user.perfil === "COLABORADOR") return [{ title: "Operação", links: [MINHAS_HORAS] }];
-  const grupos = NAV_GROUPS.map((grupo) =>
-    grupo.title === "Operação" && user.colaboradorId
-      ? { ...grupo, links: [MINHAS_HORAS, ...grupo.links] }
-      : grupo,
-  );
+  const grupos = NAV_GROUPS.map((grupo) => {
+    let links = grupo.links;
+    // Gestor não vê a tabela de remuneração.
+    if (!podeVerSalarios(user)) links = links.filter((link) => link.to !== "/remuneracoes");
+    if (grupo.title === "Operação" && user.colaboradorId) links = [MINHAS_HORAS, ...links];
+    return { ...grupo, links };
+  });
   if (user.perfil === "ADMINISTRADOR")
     grupos.push({
       title: "Administração",
@@ -191,7 +189,7 @@ function AppRoutes() {
         {/* Telas de gestão: Administrador e Gestor. */}
         <Route
           element={
-            <SomentePerfis perfis={["ADMINISTRADOR", "GESTOR"]}>
+            <SomentePerfis perfis={["ADMINISTRADOR", "GESTOR", "FINANCEIRO"]}>
               <Outlet />
             </SomentePerfis>
           }
@@ -223,7 +221,15 @@ function AppRoutes() {
             <Route
               key={resource.key}
               path={`/${resource.key}`}
-              element={<CadastroPage key={resource.key} config={resource} />}
+              element={
+                resource.key === "remuneracoes" ? (
+                  <SomentePerfis perfis={["ADMINISTRADOR", "FINANCEIRO"]}>
+                    <CadastroPage key={resource.key} config={resource} />
+                  </SomentePerfis>
+                ) : (
+                  <CadastroPage key={resource.key} config={resource} />
+                )
+              }
             />
           ))}
         </Route>
@@ -333,8 +339,8 @@ function ProtectedLayout() {
           <span className="session-name" title={auth.user.nomeUsuario}>
             {auth.user.nomeUsuario.charAt(0).toLocaleUpperCase("pt-BR") +
               auth.user.nomeUsuario.slice(1)}
-            {PERFIL_ROTULO[auth.user.perfil] && (
-              <small className="session-role">{PERFIL_ROTULO[auth.user.perfil]}</small>
+            {auth.user.perfil && (
+              <small className="session-role">{rotuloPerfil(auth.user.perfil)}</small>
             )}
           </span>
           <button
