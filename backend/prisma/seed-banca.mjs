@@ -9,7 +9,7 @@
  *
  * Só aceita PostgreSQL local. Com dados no schema configurado, recusa a execução sem
  * --apagar-tudo; com essa opção, recria os dados desse schema. Logins fictícios:
- * admin / Admin123@ e admin2 / Admin123@.
+ * admin / Admin123@ e admin2 / Admin123@ (Administrador) e colaborador / Admin123@ (Colaborador).
  * O seed menor de demonstração, usado nos testes, continua em pnpm run seed:demo.
  */
 
@@ -789,6 +789,18 @@ async function main() {
     })),
   );
   await inserir("projetoColaborador", equipe);
+  // Conta do perfil Colaborador, ligada ao primeiro colaborador (está na equipe de projetos ativos):
+  // entra direto em Minhas horas.
+  await inserir("usuario", [
+    {
+      id: 3,
+      nomeUsuario: "colaborador",
+      email: "colaborador@sistema.local",
+      senhaHash,
+      perfil: "COLABORADOR",
+      colaboradorId: pessoas[0].id,
+    },
+  ]);
   await inserir("sprint", sprints);
   await inserir(
     "tarefa",

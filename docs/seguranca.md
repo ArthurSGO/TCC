@@ -4,7 +4,8 @@
 
 - O login aceita nome de usuário ou e-mail e a senha. A conta precisa estar ativa.
 - As senhas são guardadas só como hash bcrypt. Usuário inexistente, senha errada e conta inativa recebem a mesma mensagem ("Usuário ou senha inválidos."), e a comparação de senha é feita mesmo quando o usuário não existe, para não revelar quais contas existem.
-- As contas vêm do seed (`admin` e `admin2`, ambas com senha fictícia `Admin123@` no seed principal; no seed mínimo `seed:demo`, a senha inicial continua `admin123`). A segunda conta serve para continuar a demonstração enquanto a primeira está bloqueada por tentativas. Não há tela de cadastro de usuários.
+- O seed principal cria `admin` e `admin2` (Administrador) e `colaborador` (Colaborador), todas com senha fictícia `Admin123@`; no seed mínimo `seed:demo`, a senha inicial continua `admin123`. A segunda conta de administrador serve para continuar a demonstração enquanto a primeira está bloqueada por tentativas.
+- Novas contas são criadas pelo Administrador na tela **Usuários**. A conta nasce com uma senha aleatória que ninguém conhece, e a pessoa recebe por e-mail um convite para criar a própria senha (link de uso único, válido por 72 horas). O link também aparece para o administrador repassar caso o e-mail não chegue; gerar outro invalida o anterior.
 - A opção "Lembrar meu usuário" guarda só o identificador no navegador ([login.md](login.md)).
 
 ## Sessões
@@ -23,7 +24,20 @@ No navegador, o token fica no `sessionStorage`: sobrevive a recargas da aba, mas
 
 Somente `GET /api/health`, `GET /api/health/pronto`, `POST /api/auth/login`, `POST /api/auth/esqueci-senha`, `POST /api/auth/redefinir-senha/validar` e `POST /api/auth/redefinir-senha` são públicas. Todas as demais exigem `Authorization: Bearer <token>`, inclusive opções de cadastro, consultas de CNPJ/CEP, relatórios e importações. No front, as páginas internas redirecionam para o login e voltam à página pedida depois da autenticação.
 
-Não existem perfis ou permissões por função: qualquer conta ativa acessa e altera todos os módulos.
+## Perfis
+
+Cada conta tem um perfil, conferido pela API em toda requisição (trocar o perfil vale na hora, sem novo login):
+
+| Perfil        | Acesso                                                                                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administrador | Tudo, inclusive a gestão de usuários (`/api/usuarios`).                                                                                                                     |
+| Gestor        | Tudo, menos a gestão de usuários.                                                                                                                                           |
+| Colaborador   | Só **Minhas horas** (`/api/minhas-horas`): lança, edita e exclui as próprias horas pendentes, nos projetos em que está na equipe na data. Qualquer outra rota responde 403. |
+
+- O perfil Colaborador exige uma conta vinculada a um cadastro de colaborador (regra também no banco). Gestores e administradores podem ter o vínculo para lançar as próprias horas.
+- Em Minhas horas, o colaborador e o status vêm da conta (sempre Pendente); horas de outra pessoa respondem 404. Depois de aprovadas, a correção fica com o gestor.
+- Ninguém tira o próprio acesso de administrador, e o sistema mantém ao menos um administrador ativo. Contas são inativadas, nunca excluídas.
+- As contas que já existiam antes dos perfis continuam como Administrador.
 
 ## Limite de tentativas
 
