@@ -366,7 +366,7 @@ function Rosca({ titulo, subtitulo, categorias, valorDe, formatar, centro }) {
               <span className="chart-swatch" style={{ background: item.cor }} />
               <span className="chart-legend-name">{item.nome}</span>
               <span className="chart-legend-value">
-                {formatar(item.valor)} <small>{number(item.percentual)}%</small>
+                <span>{formatar(item.valor)}</span> <small>{number(item.percentual)}%</small>
               </span>
             </li>
           ))}

@@ -158,6 +158,16 @@
   border-radius: 0;
   background: transparent;
 }
+/* Depois de abrir, a lista das seleções com busca pode sair do quadro dos filtros. O corte
+   (overflow: hidden) só vale durante a animação de abrir e fechar. */
+.dashboard-filter-reveal.is-open > .client-form-inner {
+  animation: filtros-sem-corte 0s 240ms forwards;
+}
+@keyframes filtros-sem-corte {
+  to {
+    overflow: visible;
+  }
+}
 .dashboard-indicators {
   margin-top: 0.5rem;
 }
@@ -501,6 +511,7 @@
 }
 .chart-donut-plot {
   position: relative;
+  container-type: inline-size;
 }
 .chart-donut-center {
   position: absolute;
@@ -510,9 +521,11 @@
   text-align: center;
   pointer-events: none;
 }
+/* O total diminui junto com a rosca para não encostar no anel (ex.: "32.377,5 h"). */
 .chart-donut-center strong {
-  font-size: 1.25rem;
+  font-size: clamp(0.9375rem, 10.5cqi, 1.25rem);
   color: var(--text);
+  white-space: nowrap;
 }
 .chart-donut-center span {
   color: var(--muted);
@@ -535,16 +548,27 @@
 .chart-legend-name {
   color: var(--text-secondary);
 }
+/* Valor em cima e percentual embaixo, sempre: o valor nunca quebra (ex.: "6.028,5 h"). */
 .chart-legend-value {
+  display: grid;
+  justify-items: end;
   color: var(--text);
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+  line-height: 1.3;
   text-align: right;
 }
+.chart-legend-value > span {
+  white-space: nowrap;
+}
 .chart-legend-value small {
-  margin-left: 4px;
   color: var(--muted);
   font-weight: 600;
+  white-space: nowrap;
+}
+/* A dica da rosca fica por cima do total escrito no centro. */
+.chart-donut-plot .recharts-tooltip-wrapper {
+  z-index: 2;
 }
 @media (max-width: 520px) {
   .chart-donut {
