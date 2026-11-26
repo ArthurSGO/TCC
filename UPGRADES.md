@@ -9,7 +9,8 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Erros 500 sem detalhes internos.** `tratamentoErros.js` devolve `error.message` e `stack` de erros inesperados, e o `NODE_ENV` padrão é `development`. Em produção, responder só uma mensagem genérica e registrar o erro no log.
 - [x] **`JWT_SECRET` obrigatório.** A API sobe sem o segredo e o `.env.example` sugere `"dev-secret"`. Recusar subir sem segredo (e com segredo fraco em produção).
 - [x] **Cabeçalhos de segurança HTTP** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` etc.).
-- [ ] **Salário e valor/hora visíveis para qualquer gestor:** hoje o Gestor vê remuneração e financeiro do colaborador; um perfil Financeiro (ou esconder esses dados do Gestor) resolveria.
+- [x] **Perfil Financeiro:** só Administrador e Financeiro veem remuneração, vigências e valor/hora; o Gestor perdeu esse acesso.
+- [ ] **Custo por pessoa oculto do Gestor:** o custo de cada lançamento ainda permite deduzir o valor/hora (custo ÷ horas); mostrar ao Gestor só custos agregados por projeto resolveria.
 
 ## 2. Produto
 

@@ -68,7 +68,7 @@ http://localhost:5173
 
 ### Login e proteção de acesso
 
-Após executar o seed principal, use usuário `admin` (ou e-mail `admin@sistema.local`) e senha fictícia `Admin123@`. O seed também cria `admin2` (`admin2@sistema.local`, mesma senha), útil para demonstrar o bloqueio por tentativas numa conta e seguir usando a outra, e `colaborador` (`colaborador@sistema.local`, mesma senha), com o perfil Colaborador, que só lança e consulta as próprias horas. Sem `--apagar-tudo`, executar o seed novamente recusa a operação e preserva os dados existentes. O seed mínimo `seed:demo` mantém a senha antiga `admin123` e não redefine contas existentes.
+Após executar o seed principal, use usuário `admin` (ou e-mail `admin@sistema.local`) e senha fictícia `Admin123@`. O seed também cria `admin2` (`admin2@sistema.local`, mesma senha), útil para demonstrar o bloqueio por tentativas numa conta e seguir usando a outra, e um login por perfil, todos com a mesma senha: `financeiro` (Financeiro), `gestor` (Gestor, sem acesso a remuneração e valor/hora) e `colaborador` (Colaborador, que só lança e consulta as próprias horas). Sem `--apagar-tudo`, executar o seed novamente recusa a operação e preserva os dados existentes. O seed mínimo `seed:demo` mantém a senha antiga `admin123` e não redefine contas existentes.
 
 As páginas internas exigem login, inclusive ao abrir o endereço diretamente. A sessão é validada pela API antes de exibir o sistema e permanece na mesma aba durante recargas, até expirar ou clicar em **Sair**. Não há tela de cadastro de usuários: as contas vêm do seed. Sessões, limites de tentativas e regras de senha estão em [docs/seguranca.md](docs/seguranca.md).
 
@@ -820,7 +820,7 @@ pnpm run seed
 apontamentos. Inclui regras e avaliações de premiação, histórico de importações,
 histórico de apontamentos e 22 relatórios gerados. Os dados são fictícios, com datas
 fixas de janeiro de 2025 a novembro de 2026; o histórico financeiro de um colaborador
-começa em 2015. Os acessos são `admin` e `admin2` (Administrador) e `colaborador` (Colaborador), todos com senha fictícia `Admin123@`.
+começa em 2015. Os acessos são `admin` e `admin2` (Administrador), `financeiro` (Financeiro), `gestor` (Gestor) e `colaborador` (Colaborador), todos com senha fictícia `Admin123@`.
 
 O seed só aceita PostgreSQL local e atua no schema indicado por `DATABASE_URL`
 (`public` por padrão). Se qualquer tabela desse schema já tiver registros, ele

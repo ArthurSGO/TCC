@@ -4,7 +4,7 @@
 
 - O login aceita nome de usuário ou e-mail e a senha. A conta precisa estar ativa.
 - As senhas são guardadas só como hash bcrypt. Usuário inexistente, senha errada e conta inativa recebem a mesma mensagem ("Usuário ou senha inválidos."), e a comparação de senha é feita mesmo quando o usuário não existe, para não revelar quais contas existem.
-- O seed principal cria `admin` e `admin2` (Administrador) e `colaborador` (Colaborador), todas com senha fictícia `Admin123@`; no seed mínimo `seed:demo`, a senha inicial continua `admin123`. A segunda conta de administrador serve para continuar a demonstração enquanto a primeira está bloqueada por tentativas.
+- O seed principal cria `admin` e `admin2` (Administrador), `financeiro` (Financeiro), `gestor` (Gestor) e `colaborador` (Colaborador), todas com senha fictícia `Admin123@`; no seed mínimo `seed:demo`, a senha inicial continua `admin123`. A segunda conta de administrador serve para continuar a demonstração enquanto a primeira está bloqueada por tentativas.
 - Novas contas são criadas pelo Administrador na tela **Usuários**. A conta nasce com uma senha aleatória que ninguém conhece, e a pessoa recebe por e-mail um convite para criar a própria senha (link de uso único, válido por 72 horas). O link também aparece para o administrador repassar caso o e-mail não chegue; gerar outro invalida o anterior.
 - A opção "Lembrar meu usuário" guarda só o identificador no navegador ([login.md](login.md)).
 
@@ -28,14 +28,16 @@ Somente `GET /api/health`, `GET /api/health/pronto`, `POST /api/auth/login`, `PO
 
 Cada conta tem um perfil, conferido pela API em toda requisição (trocar o perfil vale na hora, sem novo login):
 
-| Perfil        | Acesso                                                                                                                                                                      |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Administrador | Tudo, inclusive a gestão de usuários (`/api/usuarios`).                                                                                                                     |
-| Gestor        | Tudo, menos a gestão de usuários.                                                                                                                                           |
-| Colaborador   | Só **Minhas horas** (`/api/minhas-horas`): lança, edita e exclui as próprias horas pendentes, nos projetos em que está na equipe na data. Qualquer outra rota responde 403. |
+| Perfil        | Acesso                                                                                                                                                                                                                                    |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Administrador | Tudo, inclusive a gestão de usuários (`/api/usuarios`).                                                                                                                                                                                   |
+| Financeiro    | Tudo, inclusive remuneração e valor/hora, menos a gestão de usuários.                                                                                                                                                                     |
+| Gestor        | Projetos, horas, aprovação, fechamento, dashboards e relatórios, sem dados salariais: não acessa Remuneração (`/api/remuneracoes`, `/api/bonificacoes-papeis`) nem o financeiro do colaborador, e o valor/hora sai de todas as respostas. |
+| Colaborador   | Só **Minhas horas** (`/api/minhas-horas`): lança, edita e exclui as próprias horas pendentes, nos projetos em que está na equipe na data. Qualquer outra rota responde 403.                                                               |
 
 - O perfil Colaborador exige uma conta vinculada a um cadastro de colaborador (regra também no banco). Gestores e administradores podem ter o vínculo para lançar as próprias horas.
 - Em Minhas horas, o colaborador e o status vêm da conta (sempre Pendente); horas de outra pessoa respondem 404. Depois de aprovadas, a correção fica com o gestor.
+- Para o Gestor, o valor/hora sai de qualquer resposta JSON (campos `valorHora`, `valorHoraAplicado` e `itemTabela`) e da planilha de indicadores; o nível de remuneração continua aparecendo. Os custos (por projeto, pessoa e lançamento) continuam visíveis para acompanhar o orçamento, então o valor/hora de alguém pode ser deduzido dividindo o custo pelas horas.
 - Ninguém tira o próprio acesso de administrador, e o sistema mantém ao menos um administrador ativo. Contas são inativadas, nunca excluídas.
 - As contas que já existiam antes dos perfis continuam como Administrador.
 

@@ -9,7 +9,8 @@
  *
  * Só aceita PostgreSQL local. Com dados no schema configurado, recusa a execução sem
  * --apagar-tudo; com essa opção, recria os dados desse schema. Logins fictícios:
- * admin / Admin123@ e admin2 / Admin123@ (Administrador) e colaborador / Admin123@ (Colaborador).
+ * admin e admin2 (Administrador), financeiro (Financeiro), gestor (Gestor) e colaborador
+ * (Colaborador), todos com a senha Admin123@.
  * O seed menor de demonstração, usado nos testes, continua em pnpm run seed:demo.
  */
 
@@ -325,6 +326,15 @@ async function main() {
   await inserir("usuario", [
     { id: 1, nomeUsuario: "admin", email: "admin@sistema.local", senhaHash },
     { id: 2, nomeUsuario: "admin2", email: "admin2@sistema.local", senhaHash },
+    // Um login por perfil, para demonstrar o que cada um vê.
+    { id: 4, nomeUsuario: "gestor", email: "gestor@sistema.local", senhaHash, perfil: "GESTOR" },
+    {
+      id: 5,
+      nomeUsuario: "financeiro",
+      email: "financeiro@sistema.local",
+      senhaHash,
+      perfil: "FINANCEIRO",
+    },
   ]);
   const admin = { id: 1, nomeUsuario: "admin" };
 
