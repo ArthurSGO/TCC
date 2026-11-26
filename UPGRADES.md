@@ -30,14 +30,16 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 
 - [ ] **Dividir telas e serviços grandes:** `CadastroPage.jsx` (~1600 linhas), `PremiacaoPage.jsx` (~1450), `RelatoriosPage.jsx` (~1200), `importacaoApontamentosService.js` (~1250).
 - [ ] **Autenticação no mesmo padrão do resto** (controller → service → repository), em vez de lógica e Prisma direto em `autenticacaoRoutes.js`.
-- [ ] **Atualizar dependências:** Prisma 6 → 7, nodemailer 9 → 10, pdfkit 0.17 → 0.21.
+- [x] **Atualizar dependências:** nodemailer 9 → 10, pdfkit 0.17 → 0.21 e as versões compatíveis de todas as outras.
+- [ ] **Prisma 6 → 7** (muda a conexão com o banco para adaptadores e a configuração do client).
+- [ ] **Imagem da API menor:** hoje tem ~1,3 GB porque leva as dependências de desenvolvimento (a CLI do Prisma é usada nas migrações ao iniciar).
 - [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
 - [x] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
 - [ ] **Enxugar os comentários acadêmicos** (`[SEGURANCA]`, `[ROTA]` etc.).
 
 ## 5. Infraestrutura
 
-- [ ] **Dockerfiles do backend e do frontend**, para `docker compose up` subir o sistema inteiro.
+- [x] **Dockerfiles do backend e do frontend**, para `docker compose up` subir o sistema inteiro.
 - [x] **`/health/pronto` conferindo o banco.**
 - [x] **Log das requisições e desligamento organizado do servidor.**
 - [ ] **Publicação:** HTTPS, backup automático do banco e um destino de deploy (VPS, Render ou Fly).
