@@ -1,3 +1,5 @@
 dist/
 pnpm-lock.yaml
 pnpm-workspace.yaml
+test-results/
+playwright-report/
