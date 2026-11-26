@@ -690,3 +690,27 @@ a.secondary-button {
   padding: 0;
   border: 0;
 }
+
+/* Aprovação de horas: resumo e botões acima da tabela, coluna de marcação estreita. */
+.approval-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+}
+.approval-toolbar .actions-row {
+  margin: 0;
+}
+.approval-summary {
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+th.approval-check,
+td.approval-check {
+  width: 2.5rem;
+  text-align: center;
+}
+tr.is-selected td {
+  background: color-mix(in srgb, var(--primary, #2563eb) 8%, transparent);
+}
