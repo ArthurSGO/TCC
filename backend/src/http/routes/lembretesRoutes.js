@@ -1,5 +1,5 @@
 /**
- * [ROTA] /api/lembretes/semana: quem recebe o lembrete da semana anterior (GET) e envio manual
+ * /api/lembretes/semana: quem recebe o lembrete da semana anterior (GET) e envio manual
  * para quem ainda não recebeu (POST). Administrador e Gestor.
  */
 

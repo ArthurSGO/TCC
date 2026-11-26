@@ -1,5 +1,5 @@
 /**
- * [ROTA] /api/bonificacoes-papeis: percentual de bonificação por papel no projeto, com data de
+ * /api/bonificacoes-papeis: percentual de bonificação por papel no projeto, com data de
  * início (regras versionadas, sem edição).
  */
 

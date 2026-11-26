@@ -1,5 +1,5 @@
 /**
- * [SERVICE] Planilha Excel de indicadores do Dashboard Geral (botão Exportar Excel): abas Resumo,
+ * Planilha Excel de indicadores do Dashboard Geral (botão Exportar Excel): abas Resumo,
  * Projetos, Clientes, Colaboradores, Apontamentos e Ocorrências, com os mesmos filtros da tela.
  */
 
@@ -266,7 +266,7 @@ export async function montarPlanilhaIndicadores(relatorio, { geradoEm, ocultarSa
     colunas: colunasClientes,
     linhas: relatorio.clientes,
   });
-  // [SEGURANCA] Perfil Gestor: sem valor/hora e sem custos por pessoa ou por lançamento.
+  // Perfil Gestor: sem valor/hora e sem custos por pessoa ou por lançamento.
   const semCustoPessoal = (colunas) =>
     ocultarSalarios
       ? colunas.filter(
@@ -314,7 +314,7 @@ const formatarAgora = (agora) =>
     timeStyle: "short",
   }).format(agora);
 
-// [SERVICE] Chamado pelo relatoriosController (GET /relatorios/indicadores.xlsx).
+// Chamado pelo relatoriosController (GET /relatorios/indicadores.xlsx).
 export const relatoriosService = {
   async indicadoresXlsx(filtros, agora = new Date(), { ocultarSalarios = false } = {}) {
     const relatorio = await dashboardService.report(filtros);

@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Dados de apoio do "Minhas horas": projetos ativos em que o colaborador está
+ * Dados de apoio do "Minhas horas": projetos ativos em que o colaborador está
  * (ou esteve) na equipe, com os períodos dele na equipe e as tarefas ativas de cada projeto.
  */
 

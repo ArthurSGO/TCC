@@ -1,5 +1,5 @@
 /**
- * [CONTROLLER] /api/minhas-horas: horas do colaborador da conta logada.
+ * /api/minhas-horas: horas do colaborador da conta logada.
  */
 
 import {

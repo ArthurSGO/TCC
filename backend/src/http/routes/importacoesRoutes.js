@@ -1,5 +1,5 @@
 /**
- * [ROTA] /api/importacoes/apontamentos: modelo .xlsx, conferência sem gravar, importação (tudo ou
+ * /api/importacoes/apontamentos: modelo .xlsx, conferência sem gravar, importação (tudo ou
  * nada) e histórico das importações.
  */
 
@@ -8,7 +8,7 @@ import { importacoesController } from "../controllers/importacoesController.js";
 import { TAMANHO_MAXIMO } from "../../services/importacaoApontamentosService.js";
 import { ErroHttp } from "../../utils/ErroHttp.js";
 
-// [VALIDACAO] O corpo é o próprio arquivo, lido como bytes, com tamanho máximo; acima disso
+// O corpo é o próprio arquivo, lido como bytes, com tamanho máximo; acima disso
 // responde 413.
 const leitorBruto = express.raw({ type: () => true, limit: TAMANHO_MAXIMO });
 

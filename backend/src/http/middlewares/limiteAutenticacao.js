@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Limite de tentativas nas rotas públicas de autenticação (login, esqueci a senha,
+ * Limite de tentativas nas rotas públicas de autenticação (login, esqueci a senha,
  * redefinição). Conta tentativas por origem (IP) e por identificador (login ou e-mail) numa janela
  * de tempo e responde 429 quando passa do limite. No login, o limite por usuário é progressivo
  * (10 s, 1 min, 5 min) e a resposta informa quanto falta para tentar de novo.
@@ -10,7 +10,7 @@ import { env } from "../../config/env.js";
 import { limitesAutenticacaoRepository } from "../../repositories/limitesAutenticacaoRepository.js";
 
 const secret = env.jwtSecret || randomBytes(32);
-// [SEGURANCA] A chave gravada no banco é um HMAC: o banco não guarda IP nem e-mail em texto puro.
+// A chave gravada no banco é um HMAC: o banco não guarda IP nem e-mail em texto puro.
 const key = (scope, value) =>
   createHmac("sha256", secret)
     .update(JSON.stringify([scope, value]))
@@ -57,7 +57,7 @@ export function limiteAutenticacao(
                 bloqueiosMs,
               )
             : await limitesAutenticacaoRepository.consume(chave, limit, windowMs);
-        // [ERRO] Passou do limite: 429 com Retry-After e o tempo de espera no corpo, que a tela usa
+        // Passou do limite: 429 com Retry-After e o tempo de espera no corpo, que a tela usa
         // para mostrar a contagem regressiva.
         if (!result.allowed) {
           response.set("Retry-After", String(result.retryAfter));
@@ -74,7 +74,7 @@ export function limiteAutenticacao(
   };
 }
 
-// [SEGURANCA] Depois de um login certo, zera a contagem daquele usuário.
+// Depois de um login certo, zera a contagem daquele usuário.
 export async function liberarIdentificador(scope, identifierField, raw) {
   const identifier = normalizar(identifierField, raw);
   if (identifier)

@@ -1,5 +1,5 @@
 /**
- * [CONTROLLER] Relatórios: gera, lista, abre e baixa (PDF e Excel). Os arquivos são montados a cada
+ * Relatórios: gera, lista, abre e baixa (PDF e Excel). Os arquivos são montados a cada
  * download a partir da cópia gravada.
  */
 
@@ -31,7 +31,7 @@ export function enviarPlanilha(response, { arquivo, nome }) {
 import { podeVerSalarios } from "../middlewares/permitirPerfis.js";
 
 export const relatoriosController = {
-  // [CONTROLLER] Excel do Dashboard Geral. [VALIDACAO] Mesmos filtros da tela
+  // Excel do Dashboard Geral. Mesmos filtros da tela
   // (dashboardQuerySchema).
   indicadores: tratarAssincrono(async (request, response) => {
     const filtros = dashboardQuerySchema.parse(request.query);
@@ -42,18 +42,18 @@ export const relatoriosController = {
       }),
     );
   }),
-  // [CONTROLLER] Gera e grava o relatório. [VALIDACAO] relatorioCreateSchema exige ao menos um
+  // Gera e grava o relatório. relatorioCreateSchema exige ao menos um
   // filtro e um bloco.
   gerar: tratarAssincrono(async (request, response) => {
     const dados = relatorioCreateSchema.parse(request.body);
     response.status(201).json(await relatoriosGeradosService.gerar(dados, request.user));
   }),
-  // [CONTROLLER] Prévia do relatório sem gravar no histórico. [VALIDACAO] Mesmas regras de gerar.
+  // Prévia do relatório sem gravar no histórico. Mesmas regras de gerar.
   previa: tratarAssincrono(async (request, response) => {
     const dados = relatorioCreateSchema.parse(request.body);
     response.json(await relatoriosGeradosService.previa(dados, request.user));
   }),
-  // [CONTROLLER] Download em PDF; registra a exportação no histórico.
+  // Download em PDF; registra a exportação no histórico.
   pdf: tratarAssincrono(async (request, response) => {
     const { arquivo, nome } = await relatoriosArquivosService.pdf(
       lerId(request.params.id, "relatório"),

@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Para quem não vê dados salariais (perfil Gestor), tira das respostas JSON tudo o que
+ * Para quem não vê dados salariais (perfil Gestor), tira das respostas JSON tudo o que
  * permite chegar ao valor/hora de alguém:
  * - o próprio valor/hora (em qualquer lugar);
  * - o custo de cada lançamento e de cada pessoa (linhas com colaborador e listas de colaboradores);

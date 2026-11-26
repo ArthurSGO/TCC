@@ -1,5 +1,5 @@
 /**
- * [BANCO] Dados de demonstração: tabela de remuneração, bonificações, clientes, colaboradores,
+ * Dados de demonstração: tabela de remuneração, bonificações, clientes, colaboradores,
  * projetos, equipes, sprints, tarefas e apontamentos com datas fixas. Os resultados esperados no
  * dashboard estão no README.
  */

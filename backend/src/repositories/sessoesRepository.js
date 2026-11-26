@@ -1,12 +1,12 @@
 /**
- * [REPOSITORY][BANCO][SEGURANCA] Sessões de login. Cada token JWT aponta para uma sessão; revogar a
+ * Sessões de login. Cada token JWT aponta para uma sessão; revogar a
  * sessão (Sair) invalida o token.
  */
 
 import prisma from "../config/prisma.js";
 
 export const sessoesRepository = {
-  // [SEGURANCA][TRANSACAO] Cria a sessão só se a conta continua ativa e com a mesma senha (evita
+  // Cria a sessão só se a conta continua ativa e com a mesma senha (evita
   // sessão criada no meio de uma troca de senha).
   async create(user, data) {
     return prisma.$transaction(async (db) => {
@@ -25,7 +25,7 @@ export const sessoesRepository = {
       });
     });
   },
-  // [SEGURANCA] Usado pelo middleware autenticar em toda requisição protegida.
+  // Usado pelo middleware autenticar em toda requisição protegida.
   findById(id) {
     return prisma.sessao.findUnique({
       where: { id },
@@ -44,7 +44,7 @@ export const sessoesRepository = {
       },
     });
   },
-  // [SEGURANCA] Logout: marca a sessão como revogada.
+  // Logout: marca a sessão como revogada.
   revoke(id, usuarioId) {
     return prisma.sessao.updateMany({
       where: { id, usuarioId, revogadaEm: null },

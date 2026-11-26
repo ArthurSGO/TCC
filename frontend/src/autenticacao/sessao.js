@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Funções da sessão no navegador: apagar o token e revogar a sessão na API (POST
+ * Funções da sessão no navegador: apagar o token e revogar a sessão na API (POST
  * /auth/logout).
  */
 
@@ -10,7 +10,7 @@ export function clearSession(token) {
   return true;
 }
 
-// [SEGURANCA] Revoga na API e, se der certo, limpa a sessão local.
+// Revoga na API e, se der certo, limpa a sessão local.
 export async function revokeSession(api, onSignedOut, onFailure) {
   const token = sessionStorage.getItem("authToken");
   if (!token) return onSignedOut();

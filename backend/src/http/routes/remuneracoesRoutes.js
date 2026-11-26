@@ -1,5 +1,5 @@
 /**
- * [ROTA] /api/remuneracoes: tabela de remuneração (nível e valor/hora). DELETE inativa o item.
+ * /api/remuneracoes: tabela de remuneração (nível e valor/hora). DELETE inativa o item.
  */
 
 import { Router } from "express";

@@ -1,5 +1,5 @@
 /**
- * [ROTA] /api/premiacoes: modelos, regras publicadas e avaliações de premiação (rascunho, conclusão
+ * /api/premiacoes: modelos, regras publicadas e avaliações de premiação (rascunho, conclusão
  * e reavaliação).
  */
 

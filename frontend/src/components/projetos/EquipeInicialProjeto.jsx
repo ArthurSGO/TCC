@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Equipe inicial opcional no cadastro de projeto: escolha dos colaboradores com papel
+ * Equipe inicial opcional no cadastro de projeto: escolha dos colaboradores com papel
  * e data de entrada.
  */
 

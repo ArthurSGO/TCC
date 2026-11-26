@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Validação da tabela de remuneração: nível do catálogo e valor/hora (mínimo R$
+ * Validação da tabela de remuneração: nível do catálogo e valor/hora (mínimo R$
  * 0,01, até duas casas decimais).
  */
 

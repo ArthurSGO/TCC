@@ -1,5 +1,5 @@
 /**
- * [SERVICE][SEGURANCA] "Minhas horas": qualquer conta vinculada a um colaborador lança e consulta
+ * "Minhas horas": qualquer conta vinculada a um colaborador lança e consulta
  * as próprias horas. Só horas Pendentes podem ser editadas ou excluídas aqui; aprovar e faturar
  * continuam com gestores e administradores. As regras de lançamento (equipe, 24 h no dia, data até
  * hoje) são as mesmas do apontamentosService.

@@ -1,5 +1,5 @@
 /**
- * [TELA][SEGURANCA] Redefinição de senha pelo link do e-mail (/redefinir-senha?token=...). Mostra
+ * Redefinição de senha pelo link do e-mail (/redefinir-senha?token=...). Mostra
  * "Senha atualizada com sucesso" e volta ao login.
  */
 
@@ -47,7 +47,7 @@ export function RedefinirSenhaPage() {
     return () => clearTimeout(espera);
   }, [done, navigate]);
 
-  // [REQUISICAO] Ao abrir: confere o link (POST /auth/redefinir-senha/validar); vencido ou usado
+  // Ao abrir: confere o link (POST /auth/redefinir-senha/validar); vencido ou usado
   // mostra o aviso sem o formulário.
   const verificar = useCallback(
     async (isCurrent = () => true) => {
@@ -71,7 +71,7 @@ export function RedefinirSenhaPage() {
     };
   }, [verificar]);
 
-  // [VALIDACAO][REQUISICAO] Confere as regras da senha e se as duas senhas são iguais; envia para
+  // Confere as regras da senha e se as duas senhas são iguais; envia para
   // POST /auth/redefinir-senha.
   async function submit(event) {
     event.preventDefault();

@@ -1,5 +1,5 @@
 /**
- * [SERVICE] Avisos por e-mail.
+ * Avisos por e-mail.
  * - Horas aprovadas: depois de uma aprovação (em lote ou individual), cada colaborador com conta
  *   recebe um resumo com quantos lançamentos e quantas horas foram aprovados e por quem.
  * - Lembrete semanal: quem tem conta, está na equipe de algum projeto ativo e lançou menos que a
@@ -172,7 +172,7 @@ export const avisosService = {
   },
 };
 
-// [INICIO] Envio automático: confere de hora em hora; às segundas, a partir de LEMBRETE_HORA
+// Envio automático: confere de hora em hora; às segundas, a partir de LEMBRETE_HORA
 // (Brasília), envia o lembrete da semana anterior. A tabela de envios evita repetir, inclusive com
 // mais de uma instância da API rodando.
 export function agendarLembretes() {

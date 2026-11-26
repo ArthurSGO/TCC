@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Relatórios gerados: grava uma cópia (fotografia) dos dados no momento da
+ * Relatórios gerados: grava uma cópia (fotografia) dos dados no momento da
  * geração, para o relatório nunca mudar depois; lista o histórico e devolve a prévia.
  */
 
@@ -159,7 +159,7 @@ const montarBloco = {
  * Monta o conteúdo gravado a partir do recorte calculado pelo dashboard. Só os blocos
  * escolhidos entram; `projetos` lista todo o recorte, para registrar as referências.
  */
-// [REGRA] Monta a cópia dos dados com os blocos escolhidos (Projetos, Clientes, Horas, Custo,
+// Monta a cópia dos dados com os blocos escolhidos (Projetos, Clientes, Horas, Custo,
 // Inconsistências).
 export function montarFotografia(relatorio, { filtros, blocos, geradoEm, opcoes = {} }) {
   const escolhas = {
@@ -237,7 +237,7 @@ export function resumoDoHistorico(registro, exportacoes = []) {
 }
 
 export const relatoriosGeradosService = {
-  // [SERVICE] Histórico paginado com filtros (projeto, período de geração, só os meus).
+  // Histórico paginado com filtros (projeto, período de geração, só os meus).
   async listar(filtros) {
     const { total, registros, exportacoes } = await relatoriosGeradosRepository.list(filtros);
     return {
@@ -248,7 +248,7 @@ export const relatoriosGeradosService = {
       itens: registros.map((registro) => resumoDoHistorico(registro, exportacoes)),
     };
   },
-  // [SERVICE] Prévia: calcula o recorte com as mesmas regras de gerar, mas não grava nada.
+  // Prévia: calcula o recorte com as mesmas regras de gerar, mas não grava nada.
   // Serve para conferir o relatório antes de ele entrar no histórico.
   async previa(dados, usuario, agora = new Date()) {
     const { filtros, blocos, conteudo } = await montarConteudo(dados, agora);
@@ -263,7 +263,7 @@ export const relatoriosGeradosService = {
       criadoEm: agora.toISOString(),
     };
   },
-  // [SERVICE] Calcula o recorte, grava a fotografia e devolve o número do relatório.
+  // Calcula o recorte, grava a fotografia e devolve o número do relatório.
   async gerar(dados, usuario, agora = new Date()) {
     const { filtros, blocos, conteudo } = await montarConteudo(dados, agora);
     try {
@@ -285,7 +285,7 @@ export const relatoriosGeradosService = {
       throw error;
     }
   },
-  // [SERVICE][ERRO] Abre um relatório pelo número; inexistente: 404.
+  // Abre um relatório pelo número; inexistente: 404.
   async buscar(id) {
     const registro = await relatoriosGeradosRepository.findById(id);
     if (!registro) throw new ErroHttp(404, "Relatório não encontrado.");
@@ -293,7 +293,7 @@ export const relatoriosGeradosService = {
   },
 };
 
-// [REGRA] Confere as escolhas, consulta o recorte e monta a fotografia (usada pela prévia e
+// Confere as escolhas, consulta o recorte e monta a fotografia (usada pela prévia e
 // pela gravação, para as duas mostrarem exatamente o mesmo cálculo).
 async function montarConteudo(dados, agora) {
   const { projetoIds: escolhidos, clienteIds = [], blocos } = dados;

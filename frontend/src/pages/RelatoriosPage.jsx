@@ -1,5 +1,5 @@
 /**
- * [TELA] Relatórios (/relatorios e /relatorios/:id): escolher projetos/clientes, período, filtros,
+ * Relatórios (/relatorios e /relatorios/:id): escolher projetos/clientes, período, filtros,
  * blocos e opções do relatório, conferir a prévia (que não é gravada), salvar no histórico (grava
  * uma cópia dos dados), personalizar e baixar PDF e Excel.
  */
@@ -91,7 +91,7 @@ export function textoPeriodo({ dataInicio, dataFim }) {
 }
 
 /** Mensagem do primeiro problema do formulário, ou vazio quando pode gerar. */
-// [VALIDACAO] Antes de gerar: "Selecione ao menos um filtro para gerar o relatório." e "Selecione
+// Antes de gerar: "Selecione ao menos um filtro para gerar o relatório." e "Selecione
 // ao menos um bloco de dados para o relatório."
 export function validarFormulario(form) {
   if (
@@ -179,7 +179,7 @@ const alternar = (lista, valor, ordem) =>
     ? lista.filter((item) => item !== valor)
     : ordem.filter((item) => item === valor || lista.includes(item));
 
-// [TELA] Componente da tela.
+// Componente da tela.
 export function RelatoriosPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -217,7 +217,7 @@ export function RelatoriosPage() {
     }
   }, []);
 
-  // [REQUISICAO] Abre um relatório gerado (GET /relatorios/:id).
+  // Abre um relatório gerado (GET /relatorios/:id).
   const carregarRelatorio = useCallback(async (relatorioId, signal) => {
     setCarregando(true);
     setErro("");
@@ -257,7 +257,7 @@ export function RelatoriosPage() {
   useEffect(() => setRetornoArquivo(null), [relatorio?.id]);
 
   // O arquivo é gerado no servidor a partir da mesma fotografia da prévia, com o login atual.
-  // [REQUISICAO] Download do PDF ou do Excel; mensagens de sucesso e de falha em
+  // Download do PDF ou do Excel; mensagens de sucesso e de falha em
   // utils/relatorioArquivos.js.
   async function baixar(formato) {
     setBaixando(formato);
@@ -294,7 +294,7 @@ export function RelatoriosPage() {
     mudar(() => ({ [name]: value }));
   }
 
-  // [REQUISICAO] Envia o pedido (prévia ou gravação) com cancelamento.
+  // Envia o pedido (prévia ou gravação) com cancelamento.
   async function enviar(tipo, corpo) {
     if (pedido.current) return null;
     const controller = new AbortController();
@@ -317,7 +317,7 @@ export function RelatoriosPage() {
     }
   }
 
-  // [REQUISICAO] POST /relatorios/previa: calcula sem gravar no histórico.
+  // POST /relatorios/previa: calcula sem gravar no histórico.
   async function verPrevia(escolhas) {
     const corpo = corpoDoPedido(escolhas);
     const data = await enviar("previa", corpo);
@@ -329,7 +329,7 @@ export function RelatoriosPage() {
     return true;
   }
 
-  // [VALIDACAO] Valida o formulário e mostra a prévia.
+  // Valida o formulário e mostra a prévia.
   async function gerarPrevia(event) {
     event.preventDefault();
     const problema = validarFormulario(form);
@@ -345,7 +345,7 @@ export function RelatoriosPage() {
     }
   }
 
-  // [REQUISICAO] POST /relatorios com o mesmo pedido da prévia conferida; abre o relatório salvo.
+  // POST /relatorios com o mesmo pedido da prévia conferida; abre o relatório salvo.
   async function salvar() {
     if (!previa || desatualizada) return;
     try {
@@ -1148,7 +1148,7 @@ function etiquetasExtras(conteudo) {
   ].filter(Boolean);
 }
 
-// [TELA] Prévia de um relatório: ainda não gravado (previa) ou lido da cópia gravada.
+// Prévia de um relatório: ainda não gravado (previa) ou lido da cópia gravada.
 export function RelatorioPrevia({ relatorio }) {
   const { conteudo } = relatorio;
   const titulo = conteudo.opcoes?.titulo;

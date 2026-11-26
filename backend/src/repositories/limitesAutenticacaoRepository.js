@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO][SEGURANCA] Contador de tentativas de login e de recuperação de senha (usado
+ * Contador de tentativas de login e de recuperação de senha (usado
  * pelo middleware limiteAutenticacao).
  */
 
@@ -7,7 +7,7 @@ import prisma from "../config/prisma.js";
 
 let proximaLimpeza = 0;
 export const limitesAutenticacaoRepository = {
-  // [SEGURANCA][BANCO] Soma uma tentativa com um UPSERT atômico no PostgreSQL e diz se ainda está
+  // Soma uma tentativa com um UPSERT atômico no PostgreSQL e diz se ainda está
   // dentro do limite.
   async consume(chave, limite, janelaMs, db = prisma) {
     // UPSERT atômico: processos/requisições concorrentes compartilham o limite.
@@ -32,7 +32,7 @@ export const limitesAutenticacaoRepository = {
     };
   },
 
-  // [SEGURANCA][BANCO] Bloqueio progressivo (login por usuário): passou do limite dentro da janela,
+  // Bloqueio progressivo (login por usuário): passou do limite dentro da janela,
   // bloqueia pelo primeiro tempo da lista (10 s); cada nova tentativa depois que o bloqueio acaba
   // sobe para o próximo (1 min, 5 min) até o último. Tentativas durante o bloqueio são recusadas sem
   // prorrogá-lo. A contagem esquece o histórico depois de uma janela inteira sem bloqueio.
@@ -80,7 +80,7 @@ export const limitesAutenticacaoRepository = {
     return resultado;
   },
 
-  // [SEGURANCA][BANCO] Login certo: zera a contagem daquele usuário.
+  // Login certo: zera a contagem daquele usuário.
   async liberar(chave, db = prisma) {
     await db.limiteAutenticacao.deleteMany({ where: { chave } });
   },

@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Selo de status (Ativo, Pendente, Faturado...) com ponto de cor e nome escrito; a cor
+ * Selo de status (Ativo, Pendente, Faturado...) com ponto de cor e nome escrito; a cor
  * não é a única pista.
  */
 

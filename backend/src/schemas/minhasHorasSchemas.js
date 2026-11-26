@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] "Minhas horas": o colaborador logado lança e consulta só as próprias horas.
+ * "Minhas horas": o colaborador logado lança e consulta só as próprias horas.
  * Colaborador e status não vêm do corpo: o colaborador é o da conta e o status é sempre Pendente.
  */
 

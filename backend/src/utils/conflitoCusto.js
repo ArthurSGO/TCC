@@ -1,5 +1,5 @@
 /**
- * [ERRO][BANCO] Traduz os erros lançados pelos gatilhos do PostgreSQL que protegem o custo de
+ * Traduz os erros lançados pelos gatilhos do PostgreSQL que protegem o custo de
  * apontamentos faturados e os meses fechados em respostas 409 com orientação ao usuário.
  */
 

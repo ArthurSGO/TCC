@@ -1,5 +1,5 @@
 /**
- * [TELA] Tarefas e sprints (/tarefas): escolhe o projeto, cadastra e edita tarefas (responsáveis,
+ * Tarefas e sprints (/tarefas): escolhe o projeto, cadastra e edita tarefas (responsáveis,
  * estimativa, correção) e sprints, e arquiva/restaura. Não há exclusão.
  */
 
@@ -44,7 +44,7 @@ const failure = (error) =>
   error.response?.data?.message ||
   "Não foi possível concluir a operação.";
 
-// [TELA] Componente da tela.
+// Componente da tela.
 export function TarefasPage() {
   const [query] = useSearchParams();
   const handledTask = useRef("");
@@ -88,7 +88,7 @@ export function TarefasPage() {
     return () => controller.abort();
   }, []);
 
-  // [REQUISICAO] Tarefas, sprints e equipe do projeto escolhido (GET /tarefas, /sprints,
+  // Tarefas, sprints e equipe do projeto escolhido (GET /tarefas, /sprints,
   // /projetos/:id/equipe).
   const load = useCallback(async () => {
     const sequence = ++request.current;
@@ -193,7 +193,7 @@ export function TarefasPage() {
       ...(name === "status" && value !== "CONCLUIDA" ? { dataConclusao: "" } : {}),
     }));
   }
-  // [TELA] Abre a tarefa no formulário.
+  // Abre a tarefa no formulário.
   function editTask(task) {
     setEditing(task);
     setMessage("");
@@ -225,7 +225,7 @@ export function TarefasPage() {
     formRegion.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
-  // [VALIDACAO][REQUISICAO] Converte a estimativa (horas e minutos) e envia POST (nova) ou PUT
+  // Converte a estimativa (horas e minutos) e envia POST (nova) ou PUT
   // (edição) de tarefa ou sprint.
   async function submit(event) {
     event.preventDefault();
@@ -273,7 +273,7 @@ export function TarefasPage() {
       setSaving(false);
     }
   }
-  // [REQUISICAO] Arquivar ou restaurar (PUT com statusRegistro INATIVO/ATIVO).
+  // Arquivar ou restaurar (PUT com statusRegistro INATIVO/ATIVO).
   function archive(row) {
     if (saving || readOnly) return;
     setArchivingItem({ row, kind: tab });

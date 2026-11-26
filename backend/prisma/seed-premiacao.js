@@ -1,5 +1,5 @@
 /**
- * [BANCO] Exemplos de premiação do seed: publica as regras de exemplo e cria duas avaliações (uma
+ * Exemplos de premiação do seed: publica as regras de exemplo e cria duas avaliações (uma
  * concluída e um rascunho).
  */
 

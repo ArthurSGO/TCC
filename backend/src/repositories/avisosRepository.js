@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Dados dos avisos por e-mail: contas ligadas aos colaboradores, quem deve
+ * Dados dos avisos por e-mail: contas ligadas aos colaboradores, quem deve
  * receber o lembrete semanal e o registro dos lembretes enviados.
  */
 

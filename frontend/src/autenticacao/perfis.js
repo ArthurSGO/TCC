@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Perfis de acesso no front (a API confere tudo de novo em cada rota).
+ * Perfis de acesso no front (a API confere tudo de novo em cada rota).
  */
 
 export const PERFIS = [

@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Seleção múltipla com busca (ex.: filtro de projetos do dashboard).
+ * Seleção múltipla com busca (ex.: filtro de projetos do dashboard).
  */
 
 import React, { useEffect, useMemo, useRef, useState } from "react";

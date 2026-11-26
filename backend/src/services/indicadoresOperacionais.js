@@ -1,5 +1,5 @@
 /**
- * [REGRA] Indicadores operacionais: percentual de correções, assertividade das estimativas, tarefas
+ * Indicadores operacionais: percentual de correções, assertividade das estimativas, tarefas
  * concluídas sem horas e tarefas sem estimativa, com o motivo quando não há base de cálculo.
  */
 
@@ -47,7 +47,7 @@ export function taskInScope(task, filters) {
   );
 }
 
-// [REGRA] Calcula os quatro indicadores para os projetos e filtros do recorte.
+// Calcula os quatro indicadores para os projetos e filtros do recorte.
 export function operationalIndicators(projects, filters = {}) {
   const tasks = projects.flatMap((project) =>
     (project.tarefas ?? [])

@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA][ESTADO] Sessão do usuário no front: login, restauração ao recarregar a página (GET
+ * Sessão do usuário no front: login, restauração ao recarregar a página (GET
  * /auth/me) e logout. O token fica no sessionStorage (só na aba atual).
  */
 
@@ -13,7 +13,7 @@ export function AutenticacaoProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [sessionMessage, setSessionMessage] = useState("");
-  // [SEGURANCA] Sair: revoga a sessão na API e limpa o token.
+  // Sair: revoga a sessão na API e limpa o token.
   function logout() {
     return revokeSession(
       api,
@@ -25,7 +25,7 @@ export function AutenticacaoProvider({ children }) {
       () => setError("Não foi possível encerrar a sessão no servidor. Tente novamente."),
     );
   }
-  // [SEGURANCA] Ao abrir ou recarregar: confere o token salvo na API; inválido ou vencido volta
+  // Ao abrir ou recarregar: confere o token salvo na API; inválido ou vencido volta
   // para o login.
   async function restore(signal) {
     setLoading(true);
@@ -57,7 +57,7 @@ export function AutenticacaoProvider({ children }) {
       window.removeEventListener("auth-expired", expired);
     };
   }, []);
-  // [REQUISICAO] POST /auth/login; guarda o token e o usuário.
+  // POST /auth/login; guarda o token e o usuário.
   async function login(login, senha) {
     const { data } = await api.post("/auth/login", { login, senha });
     sessionStorage.setItem("authToken", data.token);

@@ -1,5 +1,5 @@
 /**
- * [VALIDACAO] CPF: limpa a pontuação e confere os dois dígitos verificadores.
+ * CPF: limpa a pontuação e confere os dois dígitos verificadores.
  */
 
 // Remove pontos, traço e espaços.
@@ -7,7 +7,7 @@ export function normalizeCpf(value) {
   return value.replace(/[.\-\s]/g, "");
 }
 
-// [VALIDACAO] Recusa sequências repetidas (111.111.111-11) e confere os dígitos verificadores.
+// Recusa sequências repetidas (111.111.111-11) e confere os dígitos verificadores.
 export function isValidCpf(value) {
   const cpf = normalizeCpf(value);
   if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;

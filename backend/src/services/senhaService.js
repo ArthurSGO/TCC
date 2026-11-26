@@ -1,5 +1,5 @@
 /**
- * [SERVICE][SEGURANCA] Recuperação de senha por e-mail: gera o link com token aleatório, guarda só
+ * Recuperação de senha por e-mail: gera o link com token aleatório, guarda só
  * o hash do token, valida o link e grava a nova senha com bcrypt. O link vale 30 minutos e uma vez
  * só.
  */
@@ -18,11 +18,11 @@ import { emailService } from "./emailService.js";
 export const VALIDADE_LINK_MINUTOS = 30;
 export const MENSAGEM_SOLICITACAO =
   "Caso o e-mail informado esteja cadastrado, será enviado um link de redefinição de senha.";
-// [SEGURANCA] O banco guarda o SHA-256 do token; quem ler o banco não consegue usar o link.
+// O banco guarda o SHA-256 do token; quem ler o banco não consegue usar o link.
 export const hashToken = (token) => crypto.createHash("sha256").update(String(token)).digest("hex");
 const LINK_INVALIDO = 'Link inválido ou expirado. Solicite um novo link em "Esqueci minha senha".';
 
-// [SEGURANCA] Token de 32 bytes aleatórios (crypto.randomBytes) e validade gravada junto com o
+// Token de 32 bytes aleatórios (crypto.randomBytes) e validade gravada junto com o
 // hash.
 async function criarLink(usuario, frontendUrl, agora, minutos = VALIDADE_LINK_MINUTOS) {
   const token = crypto.randomBytes(32).toString("base64url");
@@ -81,7 +81,7 @@ function mensagemConvite(usuario, link) {
   return { assunto: "Seu acesso ao CODE BI", texto, html };
 }
 
-// [SEGURANCA] Escapa o nome do usuário antes de colocá-lo no HTML do e-mail.
+// Escapa o nome do usuário antes de colocá-lo no HTML do e-mail.
 function escapeHtml(value) {
   return String(value).replace(
     /[&<>"']/g,
@@ -138,7 +138,7 @@ export const senhaService = {
     await usuarioDoLink(token, agora);
   },
 
-  // [SEGURANCA][VALIDACAO] Confere a senha forte, o link (existe, não venceu, não foi usado) e
+  // Confere a senha forte, o link (existe, não venceu, não foi usado) e
   // grava o novo hash; o link é consumido na mesma gravação.
   async redefinir(token, novaSenha, agora = new Date()) {
     novaSenhaSchema.parse(novaSenha);

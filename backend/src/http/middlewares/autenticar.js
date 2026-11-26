@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Middleware de autenticação. Roda antes de todas as rotas protegidas (ver
+ * Middleware de autenticação. Roda antes de todas as rotas protegidas (ver
  * routes.use(autenticar) em http/routes/index.js). Sem token válido e sessão ativa no banco,
  * responde 401.
  */
@@ -8,15 +8,15 @@ import jwt from "jsonwebtoken";
 import { sessoesRepository } from "../../repositories/sessoesRepository.js";
 import { env } from "../../config/env.js";
 
-// [SEGURANCA] Confere o cabeçalho Authorization: Bearer <token>, a assinatura e a validade do JWT e
+// Confere o cabeçalho Authorization: Bearer <token>, a assinatura e a validade do JWT e
 // a sessão gravada no banco.
 export async function autenticar(request, response, next) {
-  // [SEGURANCA] Sem o cabeçalho no formato Bearer: 401.
+  // Sem o cabeçalho no formato Bearer: 401.
   const match = request.headers.authorization?.match(/^Bearer (\S+)$/i);
   if (!match) return response.status(401).json({ message: "Faça login para acessar o sistema." });
   let payload;
   try {
-    // [SEGURANCA] Assinatura e expiração do token; só aceita HS256.
+    // Assinatura e expiração do token; só aceita HS256.
     payload = jwt.verify(match[1], env.jwtSecret, { algorithms: ["HS256"] });
   } catch {
     return response
@@ -33,7 +33,7 @@ export async function autenticar(request, response, next) {
   )
     return response.status(401).json({ message: "Sessão inválida." });
   try {
-    // [SEGURANCA] A sessão precisa existir, não estar revogada (logout) nem vencida, e o usuário
+    // A sessão precisa existir, não estar revogada (logout) nem vencida, e o usuário
     // precisa estar ativo. Por isso o Sair encerra o token de verdade.
     const session = await sessoesRepository.findById(payload.jti);
     const user = session?.usuario;
@@ -55,7 +55,7 @@ export async function autenticar(request, response, next) {
       nomeUsuario: user.nomeUsuario,
       email: user.email,
       status: user.status,
-      // [SEGURANCA] Lidos do banco a cada requisição: trocar o perfil vale na hora.
+      // Lidos do banco a cada requisição: trocar o perfil vale na hora.
       perfil: user.perfil,
       colaboradorId: user.colaboradorId ?? null,
     };

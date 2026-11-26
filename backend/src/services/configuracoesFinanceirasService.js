@@ -1,5 +1,5 @@
 /**
- * [SERVICE] Vigências financeiras do colaborador (valor/hora). As regras de datas e a transação
+ * Vigências financeiras do colaborador (valor/hora). As regras de datas e a transação
  * ficam em repositories/configuracoesFinanceirasRepository.js.
  */
 
@@ -16,7 +16,7 @@ export const configuracoesFinanceirasService = {
   createForColaborador(colaboradorId, data, usuarioId) {
     return configuracoesFinanceirasRepository.replaceActive({ ...data, colaboradorId, usuarioId });
   },
-  // [REGRA] "Editar" não altera a vigência: cria outra a partir da data informada, preservando o
+  // "Editar" não altera a vigência: cria outra a partir da data informada, preservando o
   // histórico.
   async updateForColaborador(colaboradorId, configuracaoId, data, usuarioId) {
     const config = await configuracoesFinanceirasRepository.findById(configuracaoId);

@@ -1,5 +1,5 @@
 /**
- * [TELA] Dashboard Geral (/dashboard): filtros, indicadores, aviso de custo incompleto, gráficos e
+ * Dashboard Geral (/dashboard): filtros, indicadores, aviso de custo incompleto, gráficos e
  * as seções de detalhe (comparativo, auditoria, ranking, resumo por cliente e por equipe). Dados de
  * GET /api/dashboard.
  */
@@ -89,7 +89,7 @@ function Bonus({ row }) {
   return <>{money(row.bonificacao)}</>;
 }
 
-// [TELA] Componente da tela.
+// Componente da tela.
 export function DashboardGeralPage() {
   const [filters, setFilters] = useState(emptyFilters);
   const [applied, setApplied] = useState(emptyFilters);
@@ -110,7 +110,7 @@ export function DashboardGeralPage() {
   const requestId = useRef(0);
   const appliedRef = useRef(emptyFilters);
 
-  // [REQUISICAO] GET /dashboard com os filtros aplicados; ignora respostas atrasadas de filtros
+  // GET /dashboard com os filtros aplicados; ignora respostas atrasadas de filtros
   // antigos.
   const loadSummary = useCallback(async (nextFilters = appliedRef.current) => {
     const id = ++requestId.current;
@@ -134,7 +134,7 @@ export function DashboardGeralPage() {
     }
   }, []);
 
-  // [REQUISICAO] GET /dashboard/opcoes: listas dos filtros.
+  // GET /dashboard/opcoes: listas dos filtros.
   const loadOptions = useCallback(async () => {
     try {
       const response = await api.get("/dashboard/opcoes");
@@ -156,7 +156,7 @@ export function DashboardGeralPage() {
   }, [loadSummary, loadOptions]);
 
   // Exporta exatamente o recorte aplicado na tela, com uma linha por apontamento.
-  // [REQUISICAO] Baixa o Excel com o mesmo recorte da tela (GET /relatorios/indicadores.xlsx).
+  // Baixa o Excel com o mesmo recorte da tela (GET /relatorios/indicadores.xlsx).
   async function exportExcel() {
     setExporting(true);
     setError("");
@@ -173,14 +173,14 @@ export function DashboardGeralPage() {
     }
   }
 
-  // [ESTADO] Atalho de período: aplica na hora, junto com o que já estiver escolhido nos filtros.
+  // Atalho de período: aplica na hora, junto com o que já estiver escolhido nos filtros.
   function applyPeriod(datas) {
     const next = { ...filters, ...datas };
     setFilters(next);
     loadSummary(next);
   }
 
-  // [ESTADO] Atualiza um filtro (só vale depois de Aplicar filtros).
+  // Atualiza um filtro (só vale depois de Aplicar filtros).
   function updateFilter(event) {
     const { name, value } = event.target;
     // Cliente, estado e projetos se combinam: o que deixa de valer sai do recorte.

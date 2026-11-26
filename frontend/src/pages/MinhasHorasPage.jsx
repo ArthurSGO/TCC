@@ -1,5 +1,5 @@
 /**
- * [TELA] Minhas horas: a pessoa logada lança e consulta só as próprias horas, nos projetos em que
+ * Minhas horas: a pessoa logada lança e consulta só as próprias horas, nos projetos em que
  * está na equipe. Horas Pendentes podem ser editadas ou excluídas; depois de aprovadas, a correção
  * fica com o gestor.
  */

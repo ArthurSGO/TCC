@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Importação de horas por planilha Excel: lê o arquivo, reconhece
+ * Importação de horas por planilha Excel: lê o arquivo, reconhece
  * colaborador/projeto/tarefa de cada linha, aplica as mesmas regras do apontamento manual, avisa
  * custo incompleto, grava tudo ou nada e registra no histórico. Também monta o modelo .xlsx para
  * download.
@@ -72,7 +72,7 @@ const arquivoInvalido = () =>
     "O arquivo não é uma planilha .xlsx. No Excel, use Salvar como > Pasta de Trabalho do Excel (.xlsx) e envie de novo.",
   );
 
-// [VALIDACAO][SEGURANCA] Abre o .xlsx com limite de tamanho e de linhas e acha a aba e o cabeçalho;
+// Abre o .xlsx com limite de tamanho e de linhas e acha a aba e o cabeçalho;
 // arquivo inválido vira 400.
 export async function lerPlanilha(buffer) {
   if (!buffer?.length) throw new ErroHttp(400, "Envie um arquivo .xlsx com os apontamentos.");
@@ -144,7 +144,7 @@ export async function lerPlanilha(buffer) {
 
 const epocaExcel = Date.UTC(1899, 11, 30);
 
-// [VALIDACAO] Data em dd/mm/aaaa ou data do Excel; não pode ser futura.
+// Data em dd/mm/aaaa ou data do Excel; não pode ser futura.
 function lerData(valor, hoje) {
   if (vazio(valor)) return { erro: "Informe a data." };
   let dia = null;
@@ -170,7 +170,7 @@ function lerData(valor, hoje) {
   return { valor: dia };
 }
 
-// [VALIDACAO] Horas como 7,5 ou 07:30, maiores que zero, até duas casas.
+// Horas como 7,5 ou 07:30, maiores que zero, até duas casas.
 function lerHoras(valor) {
   if (vazio(valor)) return { erro: "Informe as horas." };
   let horas = null;
@@ -311,7 +311,7 @@ function lerTarefa(valor, projeto, indice) {
 // ---------------------------------------------------------------- validação
 
 /** Confere cada linha sozinha: formato dos campos e cadastros existentes. */
-// [VALIDACAO] Converte cada linha e junta os erros com o número da linha do Excel.
+// Converte cada linha e junta os erros com o número da linha do Excel.
 export function interpretarLinhas(linhas, cadastros, hoje) {
   const indice = indexar(cadastros);
   return linhas.map(({ linha, valores }) => {
@@ -353,7 +353,7 @@ const chaveIgualdade = ({ colaboradorId, projetoId, tarefaId, data, horas, descr
  * Confere as linhas em conjunto e contra o que já está gravado: linhas repetidas,
  * importação repetida e o limite de 24 h por colaborador no dia.
  */
-// [REGRA] Duplicidade (linha igual a apontamento já gravado) e limite de 24 h por colaborador no
+// Duplicidade (linha igual a apontamento já gravado) e limite de 24 h por colaborador no
 // dia, somando o que já existe.
 export function conferirConflitos(linhas, existentes) {
   const completas = linhas.filter(
@@ -410,7 +410,7 @@ export function conferirConflitos(linhas, existentes) {
  * Avisos que não impedem a importação, mas deixam o custo incompleto no dashboard:
  * colaborador fora da equipe do projeto na data ou sem valor/hora vigente.
  */
-// [REGRA] Avisos que não bloqueiam: colaborador fora da equipe na data ou sem valor/hora vigente.
+// Avisos que não bloqueiam: colaborador fora da equipe na data ou sem valor/hora vigente.
 export function conferirCustos(linhas, { equipes = [], vigencias = [], colaboradores = [] }) {
   const naData = (inicio, fim, dia) =>
     financeDay(inicio) <= dia && (!fim || financeDay(fim) >= dia);
@@ -462,7 +462,7 @@ export function conferirCustos(linhas, { equipes = [], vigencias = [], colaborad
   return linhas;
 }
 
-// [REGRA] Horas com data num mês fechado não entram (o banco também recusa).
+// Horas com data num mês fechado não entram (o banco também recusa).
 export function conferirMesesFechados(linhas, fechados) {
   for (const item of linhas) {
     if (!item.data || !fechados.has(item.data.slice(0, 7))) continue;
@@ -1089,7 +1089,7 @@ export async function montarModelo(cadastros, { hoje = financeDay(todayFinanceDa
 
 // ---------------------------------------------------------------- casos de uso
 
-// [SERVICE] Funções chamadas pelo importacoesController.
+// Funções chamadas pelo importacoesController.
 export const importacaoApontamentosService = {
   async modelo() {
     const arquivo = await montarModelo(await repositorio.cadastros());
@@ -1097,7 +1097,7 @@ export const importacaoApontamentosService = {
   },
 
   /** Lê e confere a planilha sem gravar nada. */
-  // [SERVICE] Confere sem gravar e devolve o resumo e os erros por linha.
+  // Confere sem gravar e devolve o resumo e os erros por linha.
   async validar(buffer) {
     const planilha = await lerPlanilha(buffer);
     return analisar(planilha, await repositorio.cadastros());
@@ -1108,7 +1108,7 @@ export const importacaoApontamentosService = {
    * transação serializável, como no cadastro manual, para que gravações simultâneas
    * não passem do limite de horas do dia.
    */
-  // [SERVICE][TRANSACAO] Importação tudo ou nada em transação Serializable; sucesso ou falha ficam
+  // Importação tudo ou nada em transação Serializable; sucesso ou falha ficam
   // no histórico.
   async importar(buffer, { usuarioId, arquivo } = {}) {
     // Sem usuário (chamadas internas e testes antigos) não há a quem atribuir o histórico.
@@ -1148,7 +1148,7 @@ function decodificar(valor) {
   }
 }
 
-// [VALIDACAO] Nome do arquivo vindo do cabeçalho X-Nome-Arquivo, decodificado e limitado.
+// Nome do arquivo vindo do cabeçalho X-Nome-Arquivo, decodificado e limitado.
 export function nomeDoArquivo(valor) {
   const nome = decodificar(String(valor ?? ""))
     .replace(/[\p{Cc}]/gu, "")
@@ -1184,7 +1184,7 @@ function dadosDoResumo(resultado) {
 
 // A falha é gravada depois do rollback. Se nem isso for possível, a importação
 // continua respondendo o erro original; o problema do histórico fica no log.
-// [ERRO] Importação recusada também entra no histórico, com o motivo e as primeiras linhas com
+// Importação recusada também entra no histórico, com o motivo e as primeiras linhas com
 // erro.
 async function registrarFalha(historico, error) {
   const conhecida = error instanceof ErroHttp && error.statusCode < 500;

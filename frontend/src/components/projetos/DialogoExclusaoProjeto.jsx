@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Diálogo de exclusão definitiva de projeto: mostra o que impede a exclusão e só
+ * Diálogo de exclusão definitiva de projeto: mostra o que impede a exclusão e só
  * permite confirmar quando não há vínculos.
  */
 

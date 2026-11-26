@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Validação da equipe do projeto: colaborador, papel do catálogo e datas de
+ * Validação da equipe do projeto: colaborador, papel do catálogo e datas de
  * entrada e saída.
  */
 

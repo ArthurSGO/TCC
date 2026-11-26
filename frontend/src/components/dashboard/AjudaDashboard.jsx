@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Ajuda do dashboard: explica como cada indicador é calculado (fórmulas de custo e
+ * Ajuda do dashboard: explica como cada indicador é calculado (fórmulas de custo e
  * assertividade).
  */
 

@@ -1,5 +1,5 @@
 /**
- * [TELA] Tela genérica de cadastro, usada por Clientes, Colaboradores, Remuneração, Projetos e
+ * Tela genérica de cadastro, usada por Clientes, Colaboradores, Remuneração, Projetos e
  * Apontamento de Horas. O que muda entre elas (endpoint, campos, colunas) vem de
  * config/cadastros.jsx. Formulário de cadastro/edição no topo e tabela com busca e filtro embaixo.
  */
@@ -75,7 +75,7 @@ function readValue(item, column) {
   return item[column.key] ?? "-";
 }
 
-// [REQUISICAO] Monta o corpo enviado à API: converte números e datas e, na edição, manda só os
+// Monta o corpo enviado à API: converte números e datas e, na edição, manda só os
 // campos alterados.
 // Projetos finalizados: voltar para Ativo pede confirmação (Pausado volta direto).
 const PROJETO_FINALIZADO = { CANCELADO: "cancelado", ENCERRADO: "encerrado" };
@@ -119,10 +119,10 @@ function buildPayload(fields, formData, isEditing, originalRecord) {
   }, {});
 }
 
-// [TELA] Componente da tela; config = item de cadastros.jsx do cadastro aberto.
+// Componente da tela; config = item de cadastros.jsx do cadastro aberto.
 export function CadastroPage({ config }) {
   const user = useAutenticacao()?.user;
-  // [SEGURANCA] O financeiro do colaborador (vigências e valor/hora) só para Administrador e
+  // O financeiro do colaborador (vigências e valor/hora) só para Administrador e
   // Financeiro; o Gestor vê o cadastro sem ele.
   const gerenciaFinanceiro = Boolean(config.financeManager) && podeVerSalarios(user);
   const requestScope = useEscopoRequisicao(config);
@@ -250,7 +250,7 @@ export function CadastroPage({ config }) {
     [formFields, isEditing],
   );
 
-  // [REQUISICAO] GET da listagem (config.endpoint) com a busca e o filtro de status.
+  // GET da listagem (config.endpoint) com a busca e o filtro de status.
   const loadRecords = useCallback(async () => {
     const request = requestScope.begin("records");
     setLoading(true);
@@ -300,7 +300,7 @@ export function CadastroPage({ config }) {
     requestScope,
   ]);
 
-  // [REQUISICAO] Listas para os campos de seleção (clientes, projetos, colaboradores e opções de
+  // Listas para os campos de seleção (clientes, projetos, colaboradores e opções de
   // cadastro).
   const loadClientes = useCallback(async () => {
     if (!config.loadClientes) {
@@ -455,7 +455,7 @@ export function CadastroPage({ config }) {
     setCepFeedback("");
   }
 
-  // [API-EXTERNA] Ao completar o CEP, busca o endereço (GET /clientes/cep/:cep) e preenche o
+  // Ao completar o CEP, busca o endereço (GET /clientes/cep/:cep) e preenche o
   // formulário.
   async function handleCepChange(value) {
     cancelCepLookup();
@@ -525,7 +525,7 @@ export function CadastroPage({ config }) {
     setError("");
   }
 
-  // [TELA] Abre o painel inferior (Financeiro ou Equipe) e ancora a rolagem até ele.
+  // Abre o painel inferior (Financeiro ou Equipe) e ancora a rolagem até ele.
   function openDetailSection(record) {
     setSelectedRecord(record);
     requestAnimationFrame(() =>
@@ -533,7 +533,7 @@ export function CadastroPage({ config }) {
     );
   }
 
-  // [TELA] Abre o registro no formulário para edição e ancora o usuário no topo do formulário.
+  // Abre o registro no formulário para edição e ancora o usuário no topo do formulário.
   function handleEdit(record) {
     requestScope.cancel("mutation");
     setSaving(false);
@@ -575,7 +575,7 @@ export function CadastroPage({ config }) {
     );
   }
 
-  // [VALIDACAO][REQUISICAO] Confere os campos obrigatórios, monta o payload e envia POST (novo) ou
+  // Confere os campos obrigatórios, monta o payload e envia POST (novo) ou
   // PUT (edição). Erros de validação da API aparecem campo a campo; os demais, no topo.
   async function handleSubmit(event, { reativacaoConfirmada = false } = {}) {
     event?.preventDefault();
@@ -623,7 +623,7 @@ export function CadastroPage({ config }) {
       );
       return;
     }
-    // [REGRA] Projeto cancelado ou encerrado só volta para Ativo depois da confirmação.
+    // Projeto cancelado ou encerrado só volta para Ativo depois da confirmação.
     if (
       config.teamManager &&
       isEditing &&
@@ -691,7 +691,7 @@ export function CadastroPage({ config }) {
     }
   }
 
-  // [API-EXTERNA] Consultar CNPJ (GET /clientes/cnpj/:cnpj) e preencher os dados da empresa.
+  // Consultar CNPJ (GET /clientes/cnpj/:cnpj) e preencher os dados da empresa.
   async function handleCnpjLookup() {
     const cnpj = (formData.cnpj || "").toUpperCase().replace(/[./\-\s]/g, "");
     if (!/^[A-Z0-9]{12}\d{2}$/.test(cnpj)) {
@@ -733,12 +733,12 @@ export function CadastroPage({ config }) {
     }
   }
 
-  // [TELA] Solicita confirmação em modal antes de excluir/inativar.
+  // Solicita confirmação em modal antes de excluir/inativar.
   function handleInactivate(record) {
     setConfirmingRecord(record);
   }
 
-  // [REQUISICAO] Excluir/Inativar/Ativar após confirmação no modal (DELETE ou PUT na API).
+  // Excluir/Inativar/Ativar após confirmação no modal (DELETE ou PUT na API).
   async function executeInactivate() {
     const record = confirmingRecord;
     if (!record) return;
@@ -782,7 +782,7 @@ export function CadastroPage({ config }) {
     }
   }
 
-  // [TELA] Desenha cada tipo de campo (texto, número, data, seleção, CEP, CNPJ...).
+  // Desenha cada tipo de campo (texto, número, data, seleção, CEP, CNPJ...).
   function renderField(field) {
     const commonProps = {
       id: field.name,

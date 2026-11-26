@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Campo "Projetos ou clientes" do relatório: uma busca que aceita os dois.
+ * Campo "Projetos ou clientes" do relatório: uma busca que aceita os dois.
  */
 
 import React from "react";

@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Libera a rota só para os perfis informados (ver enum PerfilUsuario no schema.prisma).
+ * Libera a rota só para os perfis informados (ver enum PerfilUsuario no schema.prisma).
  * Roda depois do autenticar, que preenche request.user.perfil. Outro perfil recebe 403.
  */
 

@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Schemas Zod reaproveitados: status Ativo/Inativo, id da URL e paginação.
+ * Schemas Zod reaproveitados: status Ativo/Inativo, id da URL e paginação.
  */
 
 import { z } from "zod";

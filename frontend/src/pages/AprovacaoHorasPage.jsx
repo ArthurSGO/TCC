@@ -1,5 +1,5 @@
 /**
- * [TELA] Aprovação de horas (Administrador e Gestor): lista só as horas Pendentes, com filtros, e
+ * Aprovação de horas (Administrador e Gestor): lista só as horas Pendentes, com filtros, e
  * aprova de uma vez as marcadas ou todas as que o filtro encontrar. Cada aprovação fica no
  * histórico de apontamentos com quem aprovou.
  */

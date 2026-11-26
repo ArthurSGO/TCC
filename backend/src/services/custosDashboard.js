@@ -1,5 +1,5 @@
 /**
- * [REGRA] Cálculo do custo de cada apontamento: custo base = horas x valor/hora vigente na data;
+ * Cálculo do custo de cada apontamento: custo base = horas x valor/hora vigente na data;
  * bonificação = custo base x percentual do papel / 100; custo = base + bonificação. Apontamento
  * faturado usa a composição gravada no faturamento.
  */
@@ -23,7 +23,7 @@ const porVigencia = (a, b) =>
 const porEntrada = (a, b) => new Date(b.dataEntrada) - new Date(a.dataEntrada);
 const porInicio = (a, b) => new Date(b.dataInicio) - new Date(a.dataInicio);
 
-// [REGRA] Custo de um apontamento; marca semCusto (sem valor/hora) e semVinculo (fora da equipe)
+// Custo de um apontamento; marca semCusto (sem valor/hora) e semVinculo (fora da equipe)
 // para os avisos de custo incompleto.
 export function entryCost(entry, project, bonuses) {
   if (entry.status === "FATURADO" && entry.custoConsolidado) {

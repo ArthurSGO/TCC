@@ -1,5 +1,5 @@
 /**
- * [INICIO] Monta a aplicação Express: CORS, leitura de JSON, rotas em /api e, por último, os
+ * Monta a aplicação Express: CORS, leitura de JSON, rotas em /api e, por último, os
  * tratadores de erro.
  * Caminho de uma requisição: rota (http/routes) -> controller (http/controllers) -> schema Zod
  * (schemas) -> service (services) -> repository (repositories) -> Prisma -> PostgreSQL.
@@ -13,9 +13,9 @@ import { env } from "./config/env.js";
 
 export const app = express();
 
-// [SEGURANCA] Não anuncia que a API roda em Express.
+// Não anuncia que a API roda em Express.
 app.disable("x-powered-by");
-// [SEGURANCA] Cabeçalhos de proteção em todas as respostas: o navegador não adivinha o tipo do
+// Cabeçalhos de proteção em todas as respostas: o navegador não adivinha o tipo do
 // conteúdo, não exibe a API dentro de iframes nem envia o endereço de origem para outros sites. A
 // API só devolve JSON e arquivos, então nenhum script ou estilo dela precisa ser executado.
 app.use((request, response, next) => {
@@ -32,11 +32,11 @@ app.use((request, response, next) => {
 });
 
 // O front lê o nome do arquivo baixado (planilhas) pelo Content-Disposition.
-// [SEGURANCA] CORS só para os endereços do front (CORS_ORIGINS ou FRONTEND_URL); outros sites não
+// CORS só para os endereços do front (CORS_ORIGINS ou FRONTEND_URL); outros sites não
 // conseguem chamar a API pelo navegador. Expõe Content-Disposition para o navegador ler o nome dos
 // arquivos baixados.
 app.use(cors({ origin: env.corsOrigins, exposedHeaders: ["Content-Disposition"] }));
-// [LOG] Uma linha por requisição ao terminar: método, caminho (sem a query string, que pode ter
+// Uma linha por requisição ao terminar: método, caminho (sem a query string, que pode ter
 // termos de busca), status, duração e usuário logado.
 if (env.logRequisicoes)
   app.use((request, response, next) => {
@@ -69,10 +69,10 @@ app.get("/", (request, response) => {
   });
 });
 
-// [ROTA] Todas as rotas da API ficam abaixo de /api (ver http/routes/index.js).
+// Todas as rotas da API ficam abaixo de /api (ver http/routes/index.js).
 app.use("/api", routes);
 
-// [ERRO] Depois das rotas: endereço inexistente responde 404 e qualquer erro lançado cai no
+// Depois das rotas: endereço inexistente responde 404 e qualquer erro lançado cai no
 // tratarErros.
 app.use(rotaNaoEncontrada);
 app.use(tratarErros);

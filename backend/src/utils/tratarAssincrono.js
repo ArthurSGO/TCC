@@ -1,5 +1,5 @@
 /**
- * [ERRO] Envolve funções async das rotas: se a Promise falhar, o erro vai para next() e chega ao
+ * Envolve funções async das rotas: se a Promise falhar, o erro vai para next() e chega ao
  * tratarErros, em vez de derrubar a requisição.
  */
 

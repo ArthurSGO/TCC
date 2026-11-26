@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Fechamento do mês. Fechar exige um mês já terminado e sem horas Pendentes;
+ * Fechamento do mês. Fechar exige um mês já terminado e sem horas Pendentes;
  * depois de fechado, ninguém lança, altera ou exclui horas com data nele (gatilho
  * mes_fechado_trava no banco), mas aprovar e faturar continuam liberados. Só o Administrador
  * reabre (http/routes/fechamentosRoutes.js).

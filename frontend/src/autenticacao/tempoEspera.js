@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] Texto do tempo de espera quando o login fica bloqueado por tentativas:
+ * Texto do tempo de espera quando o login fica bloqueado por tentativas:
  * "10 segundos", "1 minuto", "4 minutos e 30 segundos".
  */
 

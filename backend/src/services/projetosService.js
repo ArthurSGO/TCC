@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Regras de projetos e da equipe: cliente ativo, projeto ativo para mexer na
+ * Regras de projetos e da equipe: cliente ativo, projeto ativo para mexer na
  * equipe, colaborador ativo, períodos sem sobreposição e troca de papel com data.
  */
 
@@ -22,7 +22,7 @@ async function ensureProjetoExists(id, db) {
   return projeto;
 }
 
-// [REGRA] Projeto novo (ou troca de cliente) só com cliente ativo.
+// Projeto novo (ou troca de cliente) só com cliente ativo.
 async function ensureClienteAtivo(clienteId, db) {
   const cliente = await clientesRepository.findById(clienteId, db);
 
@@ -37,7 +37,7 @@ async function ensureClienteAtivo(clienteId, db) {
   return cliente;
 }
 
-// [REGRA] Alterações de equipe exigem projeto Ativo.
+// Alterações de equipe exigem projeto Ativo.
 function ensureProjetoAtivo(projeto) {
   if (projeto.status !== "ATIVO") {
     throw new ErroHttp(400, "Reative o projeto para alterar a equipe.");
@@ -68,14 +68,14 @@ async function ensureVinculoDoProjeto(projetoId, vinculoId, db) {
   return vinculo;
 }
 
-// [VALIDACAO] Saída não pode ser antes da entrada.
+// Saída não pode ser antes da entrada.
 function ensurePeriodoValido(dataEntrada, dataSaida) {
   if (dataSaida && dataEntrada && dataSaida < dataEntrada) {
     throw new ErroHttp(400, "Data de saída não pode ser anterior à data de entrada.");
   }
 }
 
-// [VALIDACAO] Entrada do colaborador na equipe não pode ser anterior ao início do projeto.
+// Entrada do colaborador na equipe não pode ser anterior ao início do projeto.
 function ensureEntradaAposInicioProjeto(dataEntrada, dataInicioProjeto) {
   if (
     dataEntrada &&
@@ -89,7 +89,7 @@ function ensureEntradaAposInicioProjeto(dataEntrada, dataInicioProjeto) {
   }
 }
 
-// [REGRA] A mesma pessoa não pode ter duas participações com períodos sobrepostos no mesmo projeto.
+// A mesma pessoa não pode ter duas participações com períodos sobrepostos no mesmo projeto.
 async function ensureSemSobreposicao(projetoId, colaboradorId, entrada, saida, exceptId, db) {
   if (
     await projetosRepository.findOverlappingTeamMember(
@@ -116,7 +116,7 @@ export const projetosService = {
     return ensureProjetoExists(id);
   },
 
-  // [REGRA][TRANSACAO] Cria o projeto e, se informada, a equipe inicial, na mesma transação.
+  // Cria o projeto e, se informada, a equipe inicial, na mesma transação.
   async create(data) {
     const { equipeInicial = [], ...project } = data;
     return projetosRepository.transaction(async (db) => {
@@ -143,7 +143,7 @@ export const projetosService = {
   async update(id, { confirmarReativacao, ...data }) {
     const previous = await ensureProjetoExists(id);
 
-    // [REGRA] Pausado volta para Ativo direto. Cancelado e Encerrado só voltam com confirmação
+    // Pausado volta para Ativo direto. Cancelado e Encerrado só voltam com confirmação
     // explícita: a reativação reabre horas, tarefas, sprints e equipe de um projeto finalizado.
     if (
       data.status === "ATIVO" &&
@@ -164,7 +164,7 @@ export const projetosService = {
     return projetosRepository.update(id, data);
   },
 
-  // [REGRA] "Excluir" encerra o projeto (status Encerrado).
+  // "Excluir" encerra o projeto (status Encerrado).
   async close(id) {
     await ensureProjetoExists(id);
     return projetosRepository.update(id, { status: "ENCERRADO" });
@@ -175,7 +175,7 @@ export const projetosService = {
     return projetosRepository.findTeamByProject(projetoId);
   },
 
-  // [REGRA] Vincula colaborador ativo a projeto ativo, conferindo sobreposição de período.
+  // Vincula colaborador ativo a projeto ativo, conferindo sobreposição de período.
   async addTeamMember(projetoId, data) {
     return projetosRepository.transaction(async (db) => {
       const projeto = await ensureProjetoExists(projetoId, db);
@@ -199,7 +199,7 @@ export const projetosService = {
     });
   },
 
-  // [REGRA] Troca de papel a partir de uma data ou correção das datas da participação.
+  // Troca de papel a partir de uma data ou correção das datas da participação.
   async updateTeamMember(projetoId, vinculoId, data) {
     return projetosRepository.transaction(async (db) => {
       const projeto = await ensureProjetoExists(projetoId, db);
@@ -253,7 +253,7 @@ export const projetosService = {
     });
   },
 
-  // [REGRA] Encerra a participação hoje; o histórico continua. Se o vínculo ainda não começou,
+  // Encerra a participação hoje; o histórico continua. Se o vínculo ainda não começou,
   // cancela o agendamento.
   async removeTeamMember(projetoId, vinculoId) {
     return projetosRepository.transaction(async (db) => {

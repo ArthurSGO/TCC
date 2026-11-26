@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Validação da bonificação por papel: papel do catálogo, percentual e data de
+ * Validação da bonificação por papel: papel do catálogo, percentual e data de
  * início.
  */
 

@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Botão Atualizar de cada tela, levado para a barra superior do layout.
+ * Botão Atualizar de cada tela, levado para a barra superior do layout.
  */
 
 import React, { createContext, useContext } from "react";

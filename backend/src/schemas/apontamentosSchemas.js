@@ -1,12 +1,12 @@
 /**
- * [SCHEMA][VALIDACAO] Validação dos apontamentos de horas: horas maiores que zero com até duas
+ * Validação dos apontamentos de horas: horas maiores que zero com até duas
  * casas, descrição com ao menos 3 caracteres, status e filtros da listagem. As regras que dependem
  * do banco (24 h por dia, equipe, faturamento) ficam em services/apontamentosService.js.
  */
 
 import { z } from "zod";
 import { paginationQuerySchema } from "./comunsSchemas.js";
-// [REGRA] Pendente, Aprovado ou Faturado.
+// Pendente, Aprovado ou Faturado.
 const statusApontamentoSchema = z.enum(["PENDENTE", "APROVADO", "FATURADO"]);
 export const LIMITE_POR_PAGINA_APONTAMENTOS = 100;
 // Com "pagina", a listagem devolve só aquela página e o total; sem ela, a lista inteira.
@@ -49,7 +49,7 @@ export const historicoApontamentoQuerySchema = paginationQuerySchema.extend({
   dataFim: z.coerce.date().optional(),
 });
 
-// [VALIDACAO] Aprovação em lote: ou a lista de ids marcados na tela, ou o filtro da lista (aprova
+// Aprovação em lote: ou a lista de ids marcados na tela, ou o filtro da lista (aprova
 // todas as horas pendentes que ele encontra). Os dois juntos ou nenhum é erro.
 export const LIMITE_APROVACAO_LOTE = 5000;
 export const aprovacaoLoteSchema = z

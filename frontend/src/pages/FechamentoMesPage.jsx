@@ -1,5 +1,5 @@
 /**
- * [TELA] Fechamento do mês (Administrador e Gestor): mostra os últimos meses com as horas por
+ * Fechamento do mês (Administrador e Gestor): mostra os últimos meses com as horas por
  * status e fecha os meses já terminados sem horas Pendentes. Mês fechado não aceita lançar,
  * alterar ou excluir horas (o banco recusa); aprovar e faturar continuam liberados. Só o
  * Administrador reabre.

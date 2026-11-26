@@ -1,5 +1,5 @@
 /**
- * [ESTADO] Tema claro/escuro. O tema fica em html[data-theme] (lido pelo styles.css) e é salvo no
+ * Tema claro/escuro. O tema fica em html[data-theme] (lido pelo styles.css) e é salvo no
  * navegador (code-bi-theme).
  */
 
@@ -9,11 +9,11 @@ import { Moon, Sun } from "lucide-react";
 
 const TemaContext = createContext(null);
 
-// [ACESSIBILIDADE] Respeita a opção do sistema de reduzir animações.
+// Respeita a opção do sistema de reduzir animações.
 const prefereMenosMovimento = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-// [ESTADO] Guarda o tema atual e a função de troca para toda a aplicação.
+// Guarda o tema atual e a função de troca para toda a aplicação.
 export function TemaProvider({ children }) {
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme || "light");
   const [changing, setChanging] = useState(false);
@@ -90,7 +90,7 @@ export function TemaProvider({ children }) {
   );
 }
 
-// [COMPONENTE] Botão de tema da barra superior e das telas de login.
+// Botão de tema da barra superior e das telas de login.
 export function BotaoTema() {
   const { theme, toggleTheme, changing } = useContext(TemaContext);
   const dark = theme === "dark";

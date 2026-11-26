@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Gestão de usuários pelo administrador. Nunca devolve senha nem token.
+ * Gestão de usuários pelo administrador. Nunca devolve senha nem token.
  */
 
 import prisma from "../config/prisma.js";

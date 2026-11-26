@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Gráfico da aba Evolução do projeto: custo mensal, custo acumulado e linha do
+ * Gráfico da aba Evolução do projeto: custo mensal, custo acumulado e linha do
  * orçamento.
  */
 

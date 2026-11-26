@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE][VALIDACAO] Lista das regras da nova senha, marcadas enquanto o usuário digita.
+ * Lista das regras da nova senha, marcadas enquanto o usuário digita.
  */
 
 import React from "react";

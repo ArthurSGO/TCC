@@ -1,5 +1,5 @@
 /**
- * [SERVICE][SEGURANCA] Usuários do sistema, administrados pelo perfil ADMINISTRADOR: cria a conta
+ * Usuários do sistema, administrados pelo perfil ADMINISTRADOR: cria a conta
  * com convite por e-mail (a pessoa cria a própria senha) e muda perfil, vínculo e status.
  * Regras: o perfil COLABORADOR exige um colaborador ativo e livre; ninguém tira o próprio acesso de
  * administrador; sempre sobra ao menos um administrador ativo.

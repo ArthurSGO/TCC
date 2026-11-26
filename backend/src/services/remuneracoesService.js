@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Regras da tabela de remuneração: nível único e inativação. Mudar o valor/hora de
+ * Regras da tabela de remuneração: nível único e inativação. Mudar o valor/hora de
  * um item vale só para novas vigências; as já criadas guardam o valor da época.
  */
 

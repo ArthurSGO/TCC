@@ -1,5 +1,5 @@
 /**
- * [CONTROLLER] Usuários: /api/usuarios (só ADMINISTRADOR). Valida com schemas/usuariosSchemas.js e
+ * Usuários: /api/usuarios (só ADMINISTRADOR). Valida com schemas/usuariosSchemas.js e
  * chama o usuariosService.
  */
 

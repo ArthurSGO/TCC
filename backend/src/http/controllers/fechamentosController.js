@@ -1,5 +1,5 @@
 /**
- * [CONTROLLER] /api/fechamentos: resumo dos meses, fechar e reabrir.
+ * /api/fechamentos: resumo dos meses, fechar e reabrir.
  */
 
 import { competenciaSchema, fechamentosQuerySchema } from "../../schemas/fechamentosSchemas.js";

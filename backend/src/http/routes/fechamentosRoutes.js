@@ -1,5 +1,5 @@
 /**
- * [ROTA][SEGURANCA] /api/fechamentos: Administrador e Gestor veem e fecham meses; só o
+ * /api/fechamentos: Administrador e Gestor veem e fecham meses; só o
  * Administrador reabre.
  */
 

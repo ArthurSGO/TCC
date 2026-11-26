@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Status possíveis de um projeto: Ativo, Pausado, Encerrado e Cancelado.
+ * Status possíveis de um projeto: Ativo, Pausado, Encerrado e Cancelado.
  */
 
 import { z } from "zod";

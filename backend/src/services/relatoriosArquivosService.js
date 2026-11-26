@@ -1,5 +1,5 @@
 /**
- * [SERVICE] Arquivos PDF (pdfkit) e Excel (exceljs) de um relatório gerado. São montados a cada
+ * Arquivos PDF (pdfkit) e Excel (exceljs) de um relatório gerado. São montados a cada
  * download a partir da fotografia gravada, então os números são sempre os mesmos; nenhum arquivo
  * fica guardado.
  */
@@ -20,7 +20,7 @@ import {
 
 // Arquivos de um relatório gerado: leem só a fotografia gravada, nunca recalculam.
 // Formatos de fotografia que estes arquivos sabem ler (o 2 acrescenta os clientes).
-// [REGRA] Versões da fotografia que esta versão do sistema sabe exportar; outra versão responde
+// Versões da fotografia que esta versão do sistema sabe exportar; outra versão responde
 // 409.
 export const VERSOES_EXPORTAVEIS = [1, 2, 3];
 
@@ -360,7 +360,7 @@ const formatoIndicador = (bloco, rotulo) =>
 // Tabelas do bloco; nas de projetos e clientes, só as colunas escolhidas (o nome sempre aparece).
 function tabelasDoBloco(bloco, conteudo) {
   const listas = tabelas[bloco](conteudo.dados[bloco]);
-  // [SEGURANCA] Perfil Gestor: o custo de cada lançamento sai do arquivo.
+  // Perfil Gestor: o custo de cada lançamento sai do arquivo.
   if (bloco === "APONTAMENTOS" && conteudo.ocultarCustosPessoais)
     return listas.map((tabela) => ({
       ...tabela,
@@ -750,7 +750,7 @@ function paraOPerfil(relatorio, usuario) {
 }
 
 export const relatoriosArquivosService = {
-  // [SERVICE] Busca o relatório, confere a versão, monta o PDF e registra o download.
+  // Busca o relatório, confere a versão, monta o PDF e registra o download.
   async pdf(id, usuario) {
     const relatorio = paraOPerfil(await relatoriosGeradosService.buscar(id), usuario);
     const arquivo = await montarPdfRelatorio(relatorio);

@@ -1,5 +1,5 @@
 /**
- * [TELA][SEGURANCA] Tela de login (/login). Envia usuário ou e-mail e senha para POST
+ * Tela de login (/login). Envia usuário ou e-mail e senha para POST
  * /api/auth/login (via AutenticacaoContext). Mensagens: "Preencha este campo" (navegador), "Usuário ou
  * senha inválidos" (API) e, depois de muitas tentativas, "Tente novamente em X" com contagem regressiva.
  */
@@ -17,7 +17,7 @@ import {
 } from "../autenticacao/loginLembrado.js";
 import { segundosRestantes, tempoDeEspera } from "../autenticacao/tempoEspera.js";
 
-// [TELA] Formulário de acesso, "Lembrar meu usuário" e link Esqueci minha senha.
+// Formulário de acesso, "Lembrar meu usuário" e link Esqueci minha senha.
 export function LoginPage() {
   const auth = useAutenticacao();
   const location = useLocation();
@@ -27,7 +27,7 @@ export function LoginPage() {
   const [senha, setSenha] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  // [SEGURANCA] Bloqueio por tentativas: horário (ms) em que o login volta a ser aceito e o
+  // Bloqueio por tentativas: horário (ms) em que o login volta a ser aceito e o
   // relógio que atualiza a contagem regressiva a cada meio segundo.
   const [liberaEm, setLiberaEm] = useState(0);
   const [agora, setAgora] = useState(() => Date.now());
@@ -53,9 +53,9 @@ export function LoginPage() {
       ? from
       : "/dashboard";
   if (auth.user) return <Navigate to={destination} replace />;
-  // [REQUISICAO] Faz o login pelo AutenticacaoContext; quando o usuário fica logado, a tela redireciona.
-  // [ERRO] Mostra a mensagem da API ("Usuário ou senha inválidos") ou a de servidor fora do ar.
-  // [SEGURANCA] Com "lembrar" marcado salva só o usuário, nunca a senha.
+  // Faz o login pelo AutenticacaoContext; quando o usuário fica logado, a tela redireciona.
+  // Mostra a mensagem da API ("Usuário ou senha inválidos") ou a de servidor fora do ar.
+  // Com "lembrar" marcado salva só o usuário, nunca a senha.
   async function submit(event) {
     event.preventDefault();
     setBusy(true);
@@ -64,7 +64,7 @@ export function LoginPage() {
       await auth.login(login, senha);
       if (rememberUser) saveRememberedLogin(login);
     } catch (error) {
-      // [ERRO] 429: muitas tentativas. A API informa em quantos segundos libera; a tela conta.
+      // 429: muitas tentativas. A API informa em quantos segundos libera; a tela conta.
       const segundos = Number(error.response?.data?.tentarNovamenteEm);
       if (error.response?.status === 429 && segundos > 0) {
         const instante = Date.now();

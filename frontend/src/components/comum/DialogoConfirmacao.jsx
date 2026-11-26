@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Modal de confirmação para ações de inativação, encerramento, arquivamento ou
+ * Modal de confirmação para ações de inativação, encerramento, arquivamento ou
  * exclusão, substituindo o window.confirm nativo do navegador.
  */
 

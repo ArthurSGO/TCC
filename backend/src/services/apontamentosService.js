@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Regras dos apontamentos de horas: colaborador e projeto ativos, tarefa do mesmo
+ * Regras dos apontamentos de horas: colaborador e projeto ativos, tarefa do mesmo
  * projeto, equipe vigente na data, data até hoje, limite de 24 h por colaborador no dia e bloqueio
  * de edição de horas faturadas.
  */
@@ -18,7 +18,7 @@ async function ensureApontamentoExists(id, db) {
   if (!record) throw new ErroHttp(404, "Apontamento não encontrado.");
   return record;
 }
-// [REGRA] Confere colaborador, projeto e tarefa do apontamento (novo ou editado).
+// Confere colaborador, projeto e tarefa do apontamento (novo ou editado).
 async function validate(data, previous = {}, db) {
   const merged = { ...previous, ...data };
   const colaboradorId =
@@ -73,7 +73,7 @@ async function validate(data, previous = {}, db) {
 const STATUS_TRAVADO = "FATURADO";
 const mesmoDia = (a, b) =>
   new Date(a).toISOString().slice(0, 10) === new Date(b).toISOString().slice(0, 10);
-// [REGRA] Campos que não podem mudar num apontamento Faturado (só o status pode).
+// Campos que não podem mudar num apontamento Faturado (só o status pode).
 const camposTravados = {
   colaboradorId: (valor, anterior) => valor === anterior.colaboradorId,
   projetoId: (valor, anterior) => valor === anterior.projetoId,
@@ -83,7 +83,7 @@ const camposTravados = {
   descricao: (valor, anterior) => String(valor).trim() === String(anterior.descricao ?? "").trim(),
 };
 
-// [REGRA][ERRO] Apontamento faturado: recusa mudar horas, data, projeto etc. e orienta voltar para
+// Apontamento faturado: recusa mudar horas, data, projeto etc. e orienta voltar para
 // Aprovado.
 function ensureEditavel(anterior, data) {
   if (anterior.status !== STATUS_TRAVADO) return;
@@ -98,7 +98,7 @@ function ensureEditavel(anterior, data) {
   }
 }
 
-// [REGRA][ERRO] Apontamento faturado não pode ser excluído.
+// Apontamento faturado não pode ser excluído.
 function ensureExcluivel(registro) {
   if (registro.status === STATUS_TRAVADO) {
     throw new ErroHttp(
@@ -114,7 +114,7 @@ const LIMITE_HORAS_DIA = 24;
 const dataBr = (value) => financeDay(value).split("-").reverse().join("/");
 const centesimos = (value) => Math.round(Number(value) * 100);
 
-// [REGRA] Data não pode ser futura e a soma das horas do colaborador no dia não pode passar de 24
+// Data não pode ser futura e a soma das horas do colaborador no dia não pode passar de 24
 // h.
 async function validateDiaEHoras(data, previous = {}, db) {
   const merged = { ...previous, ...data };
@@ -185,7 +185,7 @@ function historicoAprovacao(usuario) {
 }
 
 export const apontamentosService = {
-  // [REGRA] Aprova de uma vez as horas Pendentes marcadas (ids) ou todas as do filtro. Mudar só o
+  // Aprova de uma vez as horas Pendentes marcadas (ids) ou todas as do filtro. Mudar só o
   // status não passa pelas regras de equipe, data e 24 h, que já valeram no lançamento. Responde
   // quantas foram aprovadas e quantas ficaram de fora por já não estarem Pendentes.
   async aprovarEmLote({ ids, filtro }, usuario, limite = LIMITE_APROVACAO_LOTE) {
@@ -209,7 +209,7 @@ export const apontamentosService = {
     return apontamentosRepository.findHistory(filters);
   },
   getById: ensureApontamentoExists,
-  // [TRANSACAO] Valida e grava dentro de uma transação Serializable (ver apontamentosRepository).
+  // Valida e grava dentro de uma transação Serializable (ver apontamentosRepository).
   async create(data) {
     return apontamentosRepository.transaction(async (db) => {
       await validate(data, {}, db);

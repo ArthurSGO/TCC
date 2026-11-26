@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO][TRANSACAO] Regras e avaliações de premiação. Monta a base de conferência
+ * Regras e avaliações de premiação. Monta a base de conferência
  * (projetos, tarefas e indicadores) e grava rascunho, conclusão e reavaliação.
  */
 
@@ -20,7 +20,7 @@ const relations = {
   proxima: { select: { id: true, versao: true, status: true } },
 };
 const json = (value) => JSON.parse(JSON.stringify(value));
-// [TRANSACAO] Transação Serializable com novas tentativas em conflito.
+// Transação Serializable com novas tentativas em conflito.
 async function transaction(operation) {
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -36,7 +36,7 @@ async function transaction(operation) {
   }
 }
 
-// [REGRA] Monta a cópia da base de conferência da avaliação no momento do salvamento.
+// Monta a cópia da base de conferência da avaliação no momento do salvamento.
 export async function buildAwardContent(tx, identity, rule, dados, actor) {
   const known = new Set(rule.definicao.criterios.map((row) => row.chave));
   if (dados.respostas.some((row) => !known.has(row.chave)))
@@ -153,7 +153,7 @@ export const premiacaoRepository = {
   templates() {
     return premiacaoTemplates;
   },
-  // [BANCO] Projetos em que a pessoa participou da equipe em algum dia da competência, com os
+  // Projetos em que a pessoa participou da equipe em algum dia da competência, com os
   // papéis do mês. São os únicos que podem entrar na avaliação.
   async projectsForPerson({ colaboradorId, competencia }) {
     const { inicio, fim } = periodoDaCompetencia(competencia);
@@ -180,7 +180,7 @@ export const premiacaoRepository = {
   rules() {
     return prisma.regraPremiacao.findMany({ orderBy: { id: "desc" } });
   },
-  // [BANCO] Publica uma versão de regras (imutável depois de publicada).
+  // Publica uma versão de regras (imutável depois de publicada).
   createRule(data, actor) {
     const { nome, categoria, ...definicao } = data;
     return prisma.regraPremiacao.create({
@@ -205,7 +205,7 @@ export const premiacaoRepository = {
     if (!row) throw new ErroHttp(404, "Avaliação não encontrada.");
     return row;
   },
-  // [BANCO] Cria a avaliação em rascunho (ou a reavaliação de uma concluída).
+  // Cria a avaliação em rascunho (ou a reavaliação de uma concluída).
   create(data, actor) {
     return transaction(async (tx) => {
       const rule = await tx.regraPremiacao.findUnique({ where: { id: data.regraId } });
@@ -248,7 +248,7 @@ export const premiacaoRepository = {
       });
     });
   },
-  // [REGRA] Atualiza o rascunho conferindo a revisão: duas sessões não sobrescrevem o mesmo
+  // Atualiza o rascunho conferindo a revisão: duas sessões não sobrescrevem o mesmo
   // rascunho.
   update(id, data, actor) {
     return transaction(async (tx) => {
@@ -270,7 +270,7 @@ export const premiacaoRepository = {
       });
     });
   },
-  // [REGRA] Conclui a avaliação: exige todos os critérios conferidos e trava as respostas.
+  // Conclui a avaliação: exige todos os critérios conferidos e trava as respostas.
   close(id, data, actor) {
     return transaction(async (tx) => {
       const previous = await tx.avaliacaoPremiacao.findUnique({ where: { id } });

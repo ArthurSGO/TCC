@@ -1,5 +1,5 @@
 /*
- * [ESTILO] Visual de todo o front, dividido em estilos/ e carregado nesta ordem (a ordem
+ * Visual de todo o front, dividido em estilos/ e carregado nesta ordem (a ordem
  * importa: com a mesma especificidade, a regra de um arquivo de baixo vence a de cima):
  *   base.css        fonte, tamanho do texto (botão Aa), cores dos temas claro e escuro,
  *                   transição de tema e telas de acesso (login e senha)

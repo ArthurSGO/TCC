@@ -1,5 +1,5 @@
 /**
- * [TELA][ROTA] Estrutura do front: provedores de tema e login, rotas de cada tela (React Router) e
+ * Estrutura do front: provedores de tema e login, rotas de cada tela (React Router) e
  * o layout autenticado (menu lateral, barra superior e conteúdo).
  */
 
@@ -32,7 +32,7 @@ import { EspacoAcoesPagina } from "./components/comum/AcoesPagina.jsx";
 import { ControleTamanhoTexto } from "./aparencia/ControleTamanhoTexto.jsx";
 import { podeVerSalarios, rotuloPerfil } from "./autenticacao/perfis.js";
 
-// [DESEMPENHO] As telas internas são baixadas só quando abertas: quem abre o login não carrega os
+// As telas internas são baixadas só quando abertas: quem abre o login não carrega os
 // gráficos, os relatórios e os cadastros de uma vez.
 const pagina = (carregar, nome) =>
   lazy(() => carregar().then((modulo) => ({ default: modulo[nome] })));
@@ -100,7 +100,7 @@ const NAV_GROUPS = [
   },
 ];
 
-// [SEGURANCA] Menu conforme o perfil: o Colaborador vê só Minhas horas; quem tem colaborador
+// Menu conforme o perfil: o Colaborador vê só Minhas horas; quem tem colaborador
 // vinculado também lança as próprias horas; Usuários só para o Administrador. A API confere o
 // perfil de novo em cada rota.
 function gruposDoMenu(user) {
@@ -120,14 +120,14 @@ function gruposDoMenu(user) {
   return grupos;
 }
 
-// [SEGURANCA] Rotas fora do perfil voltam para a tela inicial dele.
+// Rotas fora do perfil voltam para a tela inicial dele.
 function SomentePerfis({ perfis, children }) {
   const { user } = useAutenticacao();
   if (perfis.includes(user?.perfil)) return children;
   return <Navigate to={user?.perfil === "COLABORADOR" ? "/minhas-horas" : "/dashboard"} replace />;
 }
 
-// [TELA] Raiz da aplicação: tema e sessão disponíveis para todas as telas.
+// Raiz da aplicação: tema e sessão disponíveis para todas as telas.
 export function App() {
   return (
     <TemaProvider>
@@ -138,7 +138,7 @@ export function App() {
   );
 }
 
-// [ROTA] Mapa de endereços para telas. Enquanto a sessão é conferida mostra "Verificando sessão…".
+// Mapa de endereços para telas. Enquanto a sessão é conferida mostra "Verificando sessão…".
 function AppRoutes() {
   const auth = useAutenticacao();
   if (auth.loading)
@@ -166,7 +166,7 @@ function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/esqueci-senha" element={<EsqueciSenhaPage />} />
       <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
-      {/* [SEGURANCA] Rotas internas: só abrem com login (ver ProtectedLayout). */}
+      {/* Rotas internas: só abrem com login (ver ProtectedLayout). */}
       <Route element={<ProtectedLayout />}>
         <Route
           path="/"
@@ -247,13 +247,13 @@ function AppRoutes() {
   );
 }
 
-// [SEGURANCA][TELA] Layout das telas internas. Sem usuário logado, redireciona para /login
+// Layout das telas internas. Sem usuário logado, redireciona para /login
 // guardando o endereço pedido.
 function ProtectedLayout() {
   const auth = useAutenticacao();
   const location = useLocation();
   const [actionsSlot, setActionsSlot] = useState(null);
-  // [ESTADO] Menu recolhido ou não; a escolha fica salva no navegador.
+  // Menu recolhido ou não; a escolha fica salva no navegador.
   const [collapsed, setCollapsed] = useState(() => {
     try {
       const saved = localStorage.getItem("code-bi-sidebar-collapsed");
@@ -357,7 +357,7 @@ function ProtectedLayout() {
       </aside>
 
       <main className="main-area">
-        {/* [TELA] Barra superior: ações da página (Atualizar), tamanho do texto (Aa) e tema. */}
+        {/* Barra superior: ações da página (Atualizar), tamanho do texto (Aa) e tema. */}
         <header className="topbar">
           <div className="page-actions" ref={setActionsSlot} />
           <div className="topbar-controls" role="group" aria-label="Preferências de exibição">

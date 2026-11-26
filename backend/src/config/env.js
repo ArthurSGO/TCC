@@ -1,11 +1,11 @@
 /**
- * [CONFIG] Lê as variáveis de ambiente do .env (porta, segredo do JWT, endereço do front, SMTP e
+ * Lê as variáveis de ambiente do .env (porta, segredo do JWT, endereço do front, SMTP e
  * limites de tentativas de login). Copie .env.example para .env para configurar.
  */
 
 import "dotenv/config";
 
-// [VALIDACAO] Número inteiro positivo vindo do .env; valor inválido impede a API de subir, em vez
+// Número inteiro positivo vindo do .env; valor inválido impede a API de subir, em vez
 // de rodar com limite errado.
 const positiveInteger = (name, fallback) => {
   const value = process.env[name] === undefined ? fallback : Number(process.env[name]);
@@ -14,7 +14,7 @@ const positiveInteger = (name, fallback) => {
   return value;
 };
 
-// [VALIDACAO] Lista de inteiros positivos separados por vírgula (ex.: "10000,60000,300000").
+// Lista de inteiros positivos separados por vírgula (ex.: "10000,60000,300000").
 const positiveIntegerList = (name, fallback) => {
   if (process.env[name] === undefined) return fallback;
   const values = process.env[name].split(",").map((item) => Number(item.trim()));
@@ -30,7 +30,7 @@ const positiveIntegerList = (name, fallback) => {
 export const env = {
   port: Number(process.env.PORT || 3333),
   nodeEnv: process.env.NODE_ENV || "development",
-  // [SEGURANCA] Segredo que assina os tokens de sessão (JWT_SECRET). Nunca versionar o .env.
+  // Segredo que assina os tokens de sessão (JWT_SECRET). Nunca versionar o .env.
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiration: process.env.JWT_EXPIRATION || "1d",
   // Registro de cada requisição no terminal (método, caminho, status e duração). Desligado nos
@@ -39,13 +39,13 @@ export const env = {
     ? process.env.LOG_REQUISICOES !== "false"
     : !process.env.NODE_TEST_CONTEXT,
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
-  // [SEGURANCA] Endereços do front que podem chamar a API pelo navegador (CORS). Lista separada por
+  // Endereços do front que podem chamar a API pelo navegador (CORS). Lista separada por
   // vírgula em CORS_ORIGINS; sem ela, vale só o FRONTEND_URL.
   corsOrigins: (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || "http://localhost:5173")
     .split(",")
     .map((origem) => origem.trim().replace(/\/+$/, ""))
     .filter(Boolean),
-  // [SEGURANCA] Limites de tentativas de login por origem (IP) e por usuário, dentro de uma janela
+  // Limites de tentativas de login por origem (IP) e por usuário, dentro de uma janela
   // de tempo.
   authLoginLimit: {
     originLimit: positiveInteger("AUTH_LOGIN_ORIGIN_LIMIT", 60),
@@ -87,7 +87,7 @@ export const env = {
   },
 };
 
-// [SEGURANCA] Confere o segredo do JWT antes de a API subir (server.js). Sem segredo a API não
+// Confere o segredo do JWT antes de a API subir (server.js). Sem segredo a API não
 // sobe; em produção, também recusa segredo curto ou o valor de exemplo do .env.example.
 export function problemaSegredoJwt({ jwtSecret, nodeEnv } = env) {
   if (!jwtSecret) return "Configure JWT_SECRET no .env do backend.";

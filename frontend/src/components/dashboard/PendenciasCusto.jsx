@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Aviso "apontamentos com custo incompleto" do Dashboard Geral, com os botões que
+ * Aviso "apontamentos com custo incompleto" do Dashboard Geral, com os botões que
  * levam à correção.
  */
 

@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Fechamento do mês: resumo das horas por mês e status, e o registro de quem
+ * Fechamento do mês: resumo das horas por mês e status, e o registro de quem
  * fechou e reabriu cada mês.
  */
 
@@ -37,7 +37,7 @@ export const fechamentosRepository = {
       GROUP BY 1, 2`;
   },
 
-  // [TRANSACAO] Fecha o mês só se não houver horas Pendentes nele. Serializable: um lançamento
+  // Fecha o mês só se não houver horas Pendentes nele. Serializable: um lançamento
   // simultâneo no mesmo mês faz uma das duas operações falhar em vez de passar despercebido.
   async fechar(competencia, inicio, fim, usuarioId) {
     try {

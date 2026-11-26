@@ -1,5 +1,5 @@
 /**
- * [TELA][SEGURANCA] Esqueci minha senha (/esqueci-senha): pede o e-mail e envia o link de
+ * Esqueci minha senha (/esqueci-senha): pede o e-mail e envia o link de
  * redefinição.
  */
 
@@ -20,7 +20,7 @@ export function EsqueciSenhaPage() {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
-  // [REQUISICAO] POST /auth/esqueci-senha. A resposta é a mesma para e-mail cadastrado ou não (não
+  // POST /auth/esqueci-senha. A resposta é a mesma para e-mail cadastrado ou não (não
   // revela quem tem conta).
   async function submit(event) {
     event.preventDefault();

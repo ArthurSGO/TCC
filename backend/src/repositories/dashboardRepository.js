@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Carrega do banco tudo o que o dashboard precisa (projetos, equipes,
+ * Carrega do banco tudo o que o dashboard precisa (projetos, equipes,
  * vigências, apontamentos, tarefas) e as opções dos filtros. Os cálculos ficam em
  * services/dashboardService.js.
  */
@@ -10,7 +10,7 @@ import prisma from "../config/prisma.js";
 const PROJETOS_POR_CONSULTA = 200;
 
 /**
- * [BANCO] Preenche tarefa.sprint, tarefa.responsaveis e tarefa.apontamentos (todas as horas da
+ * Preenche tarefa.sprint, tarefa.responsaveis e tarefa.apontamentos (todas as horas da
  * tarefa, sem o recorte de período) com consultas simples por bloco de projetos.
  * Tarefa se liga à sprint e às horas por chave composta (id + projetoId); pelo include, o Prisma
  * montava uma condição com cada par e, com dezenas de milhares de tarefas, o PostgreSQL recusava
@@ -83,7 +83,7 @@ async function completarTarefas(projetos, horasDoProjetoCompletas) {
 }
 
 /**
- * [BANCO] Preenche apontamento.colaborador (dados e histórico financeiro para o custo) com uma
+ * Preenche apontamento.colaborador (dados e histórico financeiro para o custo) com uma
  * consulta só. Os apontamentos do mesmo colaborador compartilham o mesmo objeto.
  */
 async function completarColaboradores(projetos) {
@@ -114,7 +114,7 @@ async function completarColaboradores(projetos) {
 }
 
 export const dashboardRepository = {
-  // [BANCO] Projetos do recorte e seus relacionamentos. Sem descricoes, os apontamentos vêm sem
+  // Projetos do recorte e seus relacionamentos. Sem descricoes, os apontamentos vêm sem
   // a descrição (o Dashboard Geral não a mostra e ela pode ter milhares de caracteres).
   async load(
     {
@@ -303,7 +303,7 @@ export const dashboardRepository = {
       select: { id: true, nomeCompleto: true, cargo: true, departamento: true, status: true },
     });
   },
-  // [BANCO] Listas dos filtros: clientes, projetos, colaboradores, sprints e equipes.
+  // Listas dos filtros: clientes, projetos, colaboradores, sprints e equipes.
   async options() {
     const [clientes, departamentos, projetos, colaboradores, sprints] = await Promise.all([
       prisma.cliente.findMany({ select: { id: true, nome: true }, orderBy: { nome: "asc" } }),

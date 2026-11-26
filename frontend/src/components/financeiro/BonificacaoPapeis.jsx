@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Bonificação por papel no projeto (tela Remuneração): histórico das regras por papel
+ * Bonificação por papel no projeto (tela Remuneração): histórico das regras por papel
  * e cadastro de uma nova regra com data de início.
  */
 
@@ -40,7 +40,7 @@ export function BonificacaoPapeis() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  // [REQUISICAO] GET /bonificacoes-papeis.
+  // GET /bonificacoes-papeis.
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -63,7 +63,7 @@ export function BonificacaoPapeis() {
     load();
   }, [load]);
 
-  // [REQUISICAO] POST de uma nova regra; erros de vigência vêm da API.
+  // POST de uma nova regra; erros de vigência vêm da API.
   async function submit(event) {
     event.preventDefault();
     setSaving(true);

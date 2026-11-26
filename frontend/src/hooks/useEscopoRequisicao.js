@@ -1,5 +1,5 @@
 /**
- * [REQUISICAO] Controle de requisições em andamento por tela: cancela a anterior quando outra do
+ * Controle de requisições em andamento por tela: cancela a anterior quando outra do
  * mesmo tipo começa e cancela todas ao sair da tela. Evita que uma resposta atrasada sobrescreva
  * dados mais novos.
  */

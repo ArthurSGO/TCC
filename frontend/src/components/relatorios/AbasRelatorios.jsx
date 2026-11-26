@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Abas Gerar relatório / Histórico da tela de relatórios.
+ * Abas Gerar relatório / Histórico da tela de relatórios.
  */
 
 import React from "react";

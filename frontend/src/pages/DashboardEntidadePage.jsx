@@ -1,5 +1,5 @@
 /**
- * [TELA] Visão por projeto e Visão por colaborador (/dashboard/projetos/:id e
+ * Visão por projeto e Visão por colaborador (/dashboard/projetos/:id e
  * /dashboard/colaboradores/:id): escolha da entidade, filtros, indicadores e abas de detalhe
  * (Evolução, Tarefas, Apontamentos, Participação e custos, Auditoria).
  */
@@ -32,7 +32,7 @@ import {
 } from "../components/dashboard/DashboardOperacional.jsx";
 
 const emptyFilters = { dataInicio: "", dataFim: "", projetoIds: [], sprintId: "" };
-// [TELA] type = "projetos" ou "colaboradores".
+// Type = "projetos" ou "colaboradores".
 export function DashboardEntidadePage({ type }) {
   const user = useAutenticacao()?.user;
   const verSalarios = podeVerSalarios(user);
@@ -77,7 +77,7 @@ export function DashboardEntidadePage({ type }) {
     },
     [id, type],
   );
-  // [REQUISICAO] GET /dashboard/opcoes para a lista de projetos/colaboradores.
+  // GET /dashboard/opcoes para a lista de projetos/colaboradores.
   const loadOptions = useCallback(async () => {
     try {
       const response = await api.get("/dashboard/opcoes");
@@ -704,7 +704,7 @@ const monthLabel = (month) => {
 };
 
 /** Gráfico do projeto com a tabela dos mesmos números, para ler sem o gráfico. */
-// [TELA] Aba Evolução: gráfico e tabela do custo mensal e acumulado contra o orçamento.
+// Aba Evolução: gráfico e tabela do custo mensal e acumulado contra o orçamento.
 function ProjectEvolution({ rows, budget, partial }) {
   const paginacao = usePaginacao(rows);
   if (!rows.length)
@@ -778,7 +778,7 @@ function ProjectEvolution({ rows, budget, partial }) {
 }
 
 /** Entrada pelo menu: escolhe o projeto ou o colaborador antes de abrir o dashboard. */
-// [TELA] Tela de escolha quando o endereço não tem o projeto/colaborador.
+// Tela de escolha quando o endereço não tem o projeto/colaborador.
 function EntitySelection({ individual, options, optionsError, onRefresh, onPick }) {
   const rows = individual ? options.colaboradores : options.projetos;
   const noun = individual ? "colaborador" : "projeto";

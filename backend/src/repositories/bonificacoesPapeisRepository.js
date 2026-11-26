@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Regras de bonificação por papel. Cada regra nova encerra a anterior do mesmo
+ * Regras de bonificação por papel. Cada regra nova encerra a anterior do mesmo
  * papel; regras não são editadas nem apagadas.
  */
 
@@ -13,7 +13,7 @@ export const bonificacoesPapeisRepository = {
       orderBy: [{ papel: "asc" }, { dataInicio: "desc" }],
     });
   },
-  // [TRANSACAO][REGRA] Grava a nova regra e encerra a vigente do mesmo papel; o início precisa ser
+  // Grava a nova regra e encerra a vigente do mesmo papel; o início precisa ser
   // depois da regra aberta. Mudança que alteraria custo já faturado é barrada pelo gatilho do
   // banco.
   async createVersion(data) {

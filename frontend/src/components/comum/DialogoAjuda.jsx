@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Botão "?" ao lado do título que abre a ajuda da tela num <dialog> (fecha com Esc ou
+ * Botão "?" ao lado do título que abre a ajuda da tela num <dialog> (fecha com Esc ou
  * pelo botão).
  */
 

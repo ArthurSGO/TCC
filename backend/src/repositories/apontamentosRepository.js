@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Consultas e gravações de apontamentos de horas.
+ * Consultas e gravações de apontamentos de horas.
  */
 
 import prisma from "../config/prisma.js";
@@ -7,7 +7,7 @@ import { ErroHttp } from "../utils/ErroHttp.js";
 import { conflitoCusto } from "../utils/conflitoCusto.js";
 
 export const apontamentosRepository = {
-  // [TRANSACAO] Trava colaborador e projeto do apontamento até o fim da transação.
+  // Trava colaborador e projeto do apontamento até o fim da transação.
   async lockReferences({ colaboradorId, projetoId }, db = prisma) {
     // A inativação precisa esperar o lançamento terminar (ou vice-versa).
     // Sempre bloquear pessoa antes de projeto para manter a ordem consistente.
@@ -15,7 +15,7 @@ export const apontamentosRepository = {
       await db.$queryRaw`SELECT id FROM colaboradores WHERE id = ${colaboradorId} FOR SHARE`;
     if (projetoId) await db.$queryRaw`SELECT id FROM projetos WHERE id = ${projetoId} FOR SHARE`;
   },
-  // [TRANSACAO] Transação Serializable: dois lançamentos simultâneos não conseguem, juntos, passar
+  // Transação Serializable: dois lançamentos simultâneos não conseguem, juntos, passar
   // de 24 h no dia.
   async transaction(operation) {
     for (let attempt = 0; attempt < 3; attempt++) {
@@ -59,7 +59,7 @@ export const apontamentosRepository = {
     };
   },
 
-  // [BANCO][TRANSACAO] Aprovação em lote: trava as linhas que ainda estão Pendentes, muda todas
+  // Aprovação em lote: trava as linhas que ainda estão Pendentes, muda todas
   // para Aprovado e grava uma linha de histórico por apontamento (montada pelo service). O que já
   // não estava Pendente (aprovado por outra pessoa, excluído) fica de fora.
   async aprovarPendentes(where, { limite, historico }) {
@@ -89,7 +89,7 @@ export const apontamentosRepository = {
     });
   },
 
-  // [BANCO] Lista com busca na descrição e filtros de colaborador, projeto, status e período.
+  // Lista com busca na descrição e filtros de colaborador, projeto, status e período.
   // Com "pagina", devolve { itens, total, pagina, porPagina } com só aquela página (a tela usa
   // assim; com centenas de milhares de horas, a lista inteira não cabe numa resposta).
   async findAll({
@@ -142,7 +142,7 @@ export const apontamentosRepository = {
     });
   },
 
-  // [REGRA] Soma as horas do colaborador no dia (sem o próprio apontamento, na edição) para a regra
+  // Soma as horas do colaborador no dia (sem o próprio apontamento, na edição) para a regra
   // das 24 h.
   async sumHorasNoDia(colaboradorId, data, excetoId, db = prisma) {
     const result = await db.apontamentoHora.aggregate({
@@ -172,13 +172,13 @@ export const apontamentosRepository = {
     return db.apontamentoHora.delete({ where: { id } });
   },
 
-  // [BANCO] Registra uma modificação ou exclusão no histórico de apontamentos.
+  // Registra uma modificação ou exclusão no histórico de apontamentos.
   createHistory(data, db) {
     if (!db?.historicoApontamento) return null;
     return db.historicoApontamento.create({ data });
   },
 
-  // [BANCO] Lista o histórico de apontamentos modificados e excluídos com filtros.
+  // Lista o histórico de apontamentos modificados e excluídos com filtros.
   findHistory(
     { situacao, busca, colaboradorId, projetoId, dataInicio, dataFim } = {},
     db = prisma,

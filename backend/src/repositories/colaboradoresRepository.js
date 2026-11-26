@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Consultas e gravações de colaboradores, com a configuração financeira vigente
+ * Consultas e gravações de colaboradores, com a configuração financeira vigente
  * para a listagem.
  */
 
@@ -21,7 +21,7 @@ const colaboradorInclude = () => ({
 });
 
 export const colaboradoresRepository = {
-  // [BANCO] Lista com busca e filtro de status.
+  // Lista com busca e filtro de status.
   findAll({ busca, status } = {}) {
     return prisma.colaborador.findMany({
       where: {
@@ -49,7 +49,7 @@ export const colaboradoresRepository = {
     });
   },
 
-  // [BANCO] Usado para impedir e-mail repetido.
+  // Usado para impedir e-mail repetido.
   findByEmail(email) {
     return prisma.colaborador.findUnique({ where: { email } });
   },

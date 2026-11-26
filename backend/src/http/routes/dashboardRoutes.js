@@ -1,6 +1,6 @@
 /**
- * [ROTA] /api/dashboard: indicadores do Dashboard Geral, dashboards por projeto e por colaborador e
- * as opções dos filtros. [VALIDACAO] Os filtros da URL passam pelo dashboardQuerySchema.
+ * /api/dashboard: indicadores do Dashboard Geral, dashboards por projeto e por colaborador e
+ * As opções dos filtros. Os filtros da URL passam pelo dashboardQuerySchema.
  */
 
 import { Router } from "express";

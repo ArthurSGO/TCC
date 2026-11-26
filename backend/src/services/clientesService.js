@@ -1,5 +1,5 @@
 /**
- * [SERVICE][REGRA] Regras de negócio de clientes: duplicidade de CNPJ/CPF/nome/contatos, tipo de
+ * Regras de negócio de clientes: duplicidade de CNPJ/CPF/nome/contatos, tipo de
  * pessoa fixo e inativação. Recebe dados já validados pelo schema e usa o clientesRepository para o
  * banco.
  */
@@ -8,7 +8,7 @@ import { clientesRepository } from "../repositories/clientesRepository.js";
 import { MENSAGEM_NOME_SOBRENOME, temNomeESobrenome } from "../schemas/comunsSchemas.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
 
-// [ERRO] Cliente inexistente: 404 "Cliente não encontrado."
+// Cliente inexistente: 404 "Cliente não encontrado."
 async function ensureClienteExists(id) {
   const cliente = await clientesRepository.findById(id);
 
@@ -19,7 +19,7 @@ async function ensureClienteExists(id) {
   return cliente;
 }
 
-// [REGRA] Pessoa física: e-mail e telefone não podem repetir entre clientes PF.
+// Pessoa física: e-mail e telefone não podem repetir entre clientes PF.
 async function ensureUniqueIndividualContacts(data, excludeId) {
   if (data.email && (await clientesRepository.findIndividualByEmail(data.email, excludeId))) {
     throw new ErroHttp(409, "Já existe uma pessoa física com este e-mail.");
@@ -41,7 +41,7 @@ export const clientesService = {
     return ensureClienteExists(id);
   },
 
-  // [REGRA][ERRO] Recusa CNPJ, CPF ou nome de empresa já cadastrados com 409 (ex.: "Já existe um
+  // Recusa CNPJ, CPF ou nome de empresa já cadastrados com 409 (ex.: "Já existe um
   // cliente com este CNPJ.").
   async create(data) {
     if (data.cpf && (await clientesRepository.findByCpf(data.cpf)))
@@ -59,7 +59,7 @@ export const clientesService = {
     return clientesRepository.create(data);
   },
 
-  // [REGRA] Na edição o tipo (PF/PJ) não muda e as mesmas regras de duplicidade valem, ignorando o
+  // Na edição o tipo (PF/PJ) não muda e as mesmas regras de duplicidade valem, ignorando o
   // próprio registro.
   async update(id, data) {
     const current = await ensureClienteExists(id);
@@ -116,7 +116,7 @@ export const clientesService = {
     return clientesRepository.update(id, data);
   },
 
-  // [REGRA] "Excluir" marca como Inativo; projetos e histórico continuam.
+  // "Excluir" marca como Inativo; projetos e histórico continuam.
   async inactivate(id) {
     await ensureClienteExists(id);
     return clientesRepository.update(id, { status: "INATIVO" });

@@ -1,5 +1,5 @@
 /**
- * [VALIDACAO] CNPJ: limpa a pontuação e confere os dígitos verificadores. Aceita o formato numérico
+ * CNPJ: limpa a pontuação e confere os dígitos verificadores. Aceita o formato numérico
  * e o alfanumérico (letras nos 12 primeiros caracteres).
  */
 
@@ -11,7 +11,7 @@ export function normalizeCnpj(value) {
     .replace(/[./\-\s]/g, "");
 }
 
-// [VALIDACAO] Calcula os dois dígitos verificadores com os pesos do CNPJ e compara com os
+// Calcula os dois dígitos verificadores com os pesos do CNPJ e compara com os
 // informados.
 export function isValidCnpj(value) {
   if (!/^[A-Z0-9]{12}\d{2}$/.test(value) || /^(\d)\1{13}$/.test(value)) return false;

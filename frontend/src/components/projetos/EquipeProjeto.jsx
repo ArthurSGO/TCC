@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Equipe do projeto (ação Equipe na lista de projetos): vincular colaborador, trocar
+ * Equipe do projeto (ação Equipe na lista de projetos): vincular colaborador, trocar
  * papel a partir de uma data e encerrar participação.
  */
 
@@ -154,7 +154,7 @@ export function EquipeProjeto({ project, onChanged, onClose, pendencia = null })
   );
   const paginacaoEquipe = usePaginacao(filteredTeam);
 
-  // [REQUISICAO] GET /projetos/:id/equipe: participações atuais e passadas.
+  // GET /projetos/:id/equipe: participações atuais e passadas.
   const loadTeam = useCallback(async () => {
     if (!project?.id) {
       return;
@@ -220,7 +220,7 @@ export function EquipeProjeto({ project, onChanged, onClose, pendencia = null })
     loadTeam();
   }, [loadTeam]);
 
-  // [REQUISICAO] Vincula um colaborador (POST /projetos/:id/equipe). Erros da API aparecem no
+  // Vincula um colaborador (POST /projetos/:id/equipe). Erros da API aparecem no
   // formulário.
   async function handleSubmit(event) {
     event.preventDefault();
@@ -271,7 +271,7 @@ export function EquipeProjeto({ project, onChanged, onClose, pendencia = null })
     }
   }
 
-  // [REQUISICAO] Troca de papel a partir de uma data (PUT /projetos/:id/equipe/:vinculoId).
+  // Troca de papel a partir de uma data (PUT /projetos/:id/equipe/:vinculoId).
   async function updateRole(member) {
     if (isInactive || saving || loading || loadError) {
       return;
@@ -314,7 +314,7 @@ export function EquipeProjeto({ project, onChanged, onClose, pendencia = null })
     }
   }
 
-  // [REQUISICAO] Encerra a participação hoje, após confirmação no modal (DELETE).
+  // Encerra a participação hoje, após confirmação no modal (DELETE).
   function closeParticipation(member) {
     if (isInactive || saving || loading || loadError) return;
     setClosingMember(member);

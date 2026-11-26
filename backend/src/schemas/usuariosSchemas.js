@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Usuários do sistema (tela de administração): login, e-mail, perfil e vínculo
+ * Usuários do sistema (tela de administração): login, e-mail, perfil e vínculo
  * com o cadastro de colaborador.
  */
 

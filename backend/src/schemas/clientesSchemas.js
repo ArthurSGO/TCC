@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Validação dos dados de cliente (PF e PJ) com Zod. Usado no clientesController
+ * Validação dos dados de cliente (PF e PJ) com Zod. Usado no clientesController
  * antes de qualquer gravação; erro aqui vira 400 com a lista de campos.
  */
 
@@ -22,7 +22,7 @@ const text = (max = 255) => z.string().trim().max(max).nullable().optional();
 
 export const clienteQuerySchema = paginationQuerySchema;
 
-// [VALIDACAO] Campos comuns e formatos: CNPJ com dígitos verificadores, CPF, e-mail, telefone (DDD
+// Campos comuns e formatos: CNPJ com dígitos verificadores, CPF, e-mail, telefone (DDD
 // + 10 ou 11 dígitos), CEP (8 dígitos) e UF.
 const clienteBaseSchema = z.object({
   tipoPessoa: z.enum(["PF", "PJ"]).optional(),
@@ -85,7 +85,7 @@ const companyFields = [
   "atividadePrincipal",
 ];
 
-// [VALIDACAO][REGRA] PF exige CPF e não aceita CNPJ nem campos de empresa; PJ exige CNPJ e não
+// PF exige CPF e não aceita CNPJ nem campos de empresa; PJ exige CNPJ e não
 // aceita CPF.
 function validatePersonFields(data, ctx) {
   if (data.tipoPessoa === "PF") {

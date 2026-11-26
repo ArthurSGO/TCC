@@ -1,6 +1,6 @@
 /**
- * [COMPONENTE] Personalizar relatório: monta uma nova prévia com outros blocos ou projetos (só é
- * gravada ao salvar). [VALIDACAO]
+ * Personalizar relatório: monta uma nova prévia com outros blocos ou projetos (só é
+ * Gravada ao salvar).
  * Exige ao menos um bloco e um projeto ou cliente.
  */
 

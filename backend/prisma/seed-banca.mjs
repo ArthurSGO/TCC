@@ -1,5 +1,5 @@
 /**
- * [BANCO] Seed principal (pnpm run seed): dados plausíveis de uma empresa de software,
+ * Seed principal (pnpm run seed): dados plausíveis de uma empresa de software,
  * com volume suficiente para que todas as tabelas do sistema tenham mais de uma página (20 por
  * página; 10 no histórico de importações). Período: janeiro de 2025 até novembro de 2026.
  *

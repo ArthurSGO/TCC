@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Lembrete semanal de horas (na tela Aprovação de horas): mostra quem não lançou
+ * Lembrete semanal de horas (na tela Aprovação de horas): mostra quem não lançou
  * horas na semana anterior e já recebeu ou vai receber o lembrete por e-mail, com o envio manual.
  * O envio automático acontece às segundas de manhã; ninguém recebe o mesmo lembrete duas vezes.
  */

@@ -1,5 +1,5 @@
 /**
- * [TELA][VALIDACAO] Configuração das telas de cadastro (Clientes, Colaboradores, Remuneração,
+ * Configuração das telas de cadastro (Clientes, Colaboradores, Remuneração,
  * Projetos, Apontamento de Horas): endpoint da API, campos do formulário (tipo, obrigatório,
  * limites) e colunas da tabela. A tela genérica que usa isto é pages/CadastroPage.jsx.
  */
@@ -69,7 +69,7 @@ function currentRemuneration(item) {
   return `${activeConfig.nivelAplicado} - ${currency(activeConfig.valorHoraAplicado)}/h`;
 }
 
-// [TELA] Um item por cadastro. endpoint = caminho na API; fields = formulário; columns = tabela;
+// Um item por cadastro. endpoint = caminho na API; fields = formulário; columns = tabela;
 // emptyMessage = mensagem de lista vazia.
 export const resources = [
   {

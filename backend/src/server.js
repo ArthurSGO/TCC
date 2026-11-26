@@ -1,5 +1,5 @@
 /**
- * [INICIO] Ponto de entrada da API: sobe o servidor Express na porta do .env (PORT, padrão 3333).
+ * Ponto de entrada da API: sobe o servidor Express na porta do .env (PORT, padrão 3333).
  * Rodar com `pnpm run dev`.
  */
 
@@ -19,7 +19,7 @@ const server = app.listen(env.port, () => {
   agendarLembretes();
 });
 
-// [INICIO] Desligamento organizado (Ctrl+C ou parada do contêiner): para de aceitar conexões,
+// Desligamento organizado (Ctrl+C ou parada do contêiner): para de aceitar conexões,
 // espera as requisições em andamento terminarem e fecha a conexão com o banco. Se algo travar,
 // encerra mesmo assim depois de 10 segundos.
 let encerrando = false;

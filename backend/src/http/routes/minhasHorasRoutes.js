@@ -1,5 +1,5 @@
 /**
- * [ROTA] /api/minhas-horas: o colaborador da conta logada lança, edita e exclui as próprias horas
+ * /api/minhas-horas: o colaborador da conta logada lança, edita e exclui as próprias horas
  * pendentes. Aberta a todos os perfis; exige conta vinculada a um colaborador.
  */
 

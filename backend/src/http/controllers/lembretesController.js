@@ -1,5 +1,5 @@
 /**
- * [CONTROLLER] /api/lembretes: prévia e envio manual do lembrete semanal de horas.
+ * /api/lembretes: prévia e envio manual do lembrete semanal de horas.
  */
 
 import { avisosService } from "../../services/avisosService.js";

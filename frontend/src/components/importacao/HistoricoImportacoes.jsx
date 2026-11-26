@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Histórico de Importações da tela Importar horas: lista paginada (GET
+ * Histórico de Importações da tela Importar horas: lista paginada (GET
  * /importacoes/apontamentos/historico) com data, arquivo, projetos, status e resultado.
  */
 
@@ -60,7 +60,7 @@ export function HistoricoImportacoes({ versao = 0 }) {
     return () => clearTimeout(espera);
   }, [texto]);
 
-  // [REQUISICAO] Busca uma página do histórico; recarrega quando uma importação termina (prop
+  // Busca uma página do histórico; recarrega quando uma importação termina (prop
   // versao).
   const carregar = useCallback(
     async (paginaPedida) => {

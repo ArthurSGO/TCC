@@ -1,5 +1,5 @@
 /**
- * [SEGURANCA] "Lembrar meu usuário" do login: guarda só o usuário ou e-mail no navegador
+ * "Lembrar meu usuário" do login: guarda só o usuário ou e-mail no navegador
  * (localStorage), nunca a senha nem a sessão.
  */
 

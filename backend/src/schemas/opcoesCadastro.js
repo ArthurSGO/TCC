@@ -1,5 +1,5 @@
 /**
- * [SCHEMA] Listas fixas dos formulários: cargos, papéis no projeto, níveis de remuneração e
+ * Listas fixas dos formulários: cargos, papéis no projeto, níveis de remuneração e
  * departamentos. A API devolve em GET /api/opcoes-cadastro e os schemas usam para validar.
  */
 

@@ -1,5 +1,5 @@
 /**
- * [TELA] Histórico de relatórios (/relatorios/historico): lista paginada dos relatórios gerados,
+ * Histórico de relatórios (/relatorios/historico): lista paginada dos relatórios gerados,
  * com filtros (projeto, período de geração, só os meus) e downloads.
  */
 
@@ -57,7 +57,7 @@ export function textoDownloads({ PDF, XLSX }) {
   return partes.length ? partes.join(", ") : "Nenhum";
 }
 
-// [REQUISICAO] Só manda à API os filtros preenchidos; "só os meus" usa o id do usuário logado.
+// Só manda à API os filtros preenchidos; "só os meus" usa o id do usuário logado.
 export function parametrosDoHistorico(filtros, pagina, usuarioId) {
   return {
     pagina,
@@ -69,7 +69,7 @@ export function parametrosDoHistorico(filtros, pagina, usuarioId) {
   };
 }
 
-// [TELA] Componente da tela.
+// Componente da tela.
 export function RelatoriosHistoricoPage() {
   const { user } = useAutenticacao() ?? {};
   const [filtros, setFiltros] = useState(filtrosVazios);
@@ -83,7 +83,7 @@ export function RelatoriosHistoricoPage() {
   const [retorno, setRetorno] = useState(null);
   const pedido = useRef(0);
 
-  // [REQUISICAO] GET /relatorios com página e filtros.
+  // GET /relatorios com página e filtros.
   const carregar = useCallback(async () => {
     const atual = ++pedido.current;
     setCarregando(true);
@@ -133,7 +133,7 @@ export function RelatoriosHistoricoPage() {
     setAplicados(filtrosVazios);
   }
 
-  // [REQUISICAO] Download de um relatório da lista; a contagem de downloads é recarregada.
+  // Download de um relatório da lista; a contagem de downloads é recarregada.
   async function baixar(item, formato) {
     setBaixando(`${item.id}:${formato}`);
     setRetorno(null);

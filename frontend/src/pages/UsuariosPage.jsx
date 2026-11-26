@@ -1,5 +1,5 @@
 /**
- * [TELA][SEGURANCA] Usuários (só Administrador): cria contas com convite por e-mail, define o perfil
+ * Usuários (só Administrador): cria contas com convite por e-mail, define o perfil
  * e o colaborador vinculado, ativa e inativa contas e reenvia o link para criar a senha.
  */
 

@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Caixa de texto que cresce com o conteúdo enquanto a pessoa digita, até um
+ * Caixa de texto que cresce com o conteúdo enquanto a pessoa digita, até um
  * limite de altura (depois disso, rola). Usada nos formulários de criação e edição.
  */
 

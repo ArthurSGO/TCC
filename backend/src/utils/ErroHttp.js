@@ -1,5 +1,5 @@
 /**
- * [ERRO] Erro com status HTTP. Os services lançam, por exemplo, new ErroHttp(409, "Já existe um
+ * Erro com status HTTP. Os services lançam, por exemplo, new ErroHttp(409, "Já existe um
  * cliente com este CNPJ.") e o tratarErros responde com esse status e mensagem.
  */
 

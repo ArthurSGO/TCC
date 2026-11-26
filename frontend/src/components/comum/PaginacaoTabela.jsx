@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Controle de paginação reutilizável e hook usePaginacao para listas e tabelas
+ * Controle de paginação reutilizável e hook usePaginacao para listas e tabelas
  * do sistema, limitando a exibição em 20 itens por página.
  */
 

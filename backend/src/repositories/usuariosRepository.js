@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO][SEGURANCA] Usuários do sistema e o token de redefinição de senha (guardado só
+ * Usuários do sistema e o token de redefinição de senha (guardado só
  * como hash SHA-256).
  */
 
@@ -15,12 +15,12 @@ export const usuariosRepository = {
     return prisma.usuario.findFirst({ where: { email: { equals: email, mode: "insensitive" } } });
   },
 
-  // [SEGURANCA] Procura pelo hash do token, nunca pelo token em texto.
+  // Procura pelo hash do token, nunca pelo token em texto.
   findByResetToken(tokenHash) {
     return prisma.usuario.findFirst({ where: { resetToken: tokenHash } });
   },
 
-  // [SEGURANCA] Grava o hash do token e a validade; um novo pedido substitui o anterior.
+  // Grava o hash do token e a validade; um novo pedido substitui o anterior.
   saveResetToken(id, tokenHash, expiraEm) {
     return prisma.usuario.update({
       where: { id },

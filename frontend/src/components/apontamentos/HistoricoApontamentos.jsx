@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Seção de Histórico da tela de Apontamento de Horas: lista apontamentos modificados
+ * Seção de Histórico da tela de Apontamento de Horas: lista apontamentos modificados
  * e excluídos, com filtros para as duas situações (Modificado e Excluído), busca, colaborador,
  * projeto e período.
  */

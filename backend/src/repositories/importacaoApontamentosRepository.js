@@ -1,5 +1,5 @@
 /**
- * [REPOSITORY][BANCO] Dados da importação de horas: cadastros para reconhecer cada linha,
+ * Dados da importação de horas: cadastros para reconhecer cada linha,
  * apontamentos já gravados (duplicidade) e o histórico de importações.
  */
 
@@ -69,7 +69,7 @@ export const importacaoApontamentosRepository = {
     return db.importacaoApontamentos.create({ data: dados, select: { id: true } });
   },
 
-  // [BANCO] Histórico paginado, da importação mais recente para a mais antiga, com busca e
+  // Histórico paginado, da importação mais recente para a mais antiga, com busca e
   // filtro de status opcionais.
   async historico({ pagina, porPagina, busca, status }, db = prisma) {
     const where = { ...(status ? { status } : {}) };
@@ -98,7 +98,7 @@ export const importacaoApontamentosRepository = {
     return { total, itens };
   },
 
-  // [BANCO] Grava todos os apontamentos da planilha (chamado dentro da transação da importação).
+  // Grava todos os apontamentos da planilha (chamado dentro da transação da importação).
   async criar(registros, db = prisma) {
     const pessoas = [...new Set(registros.map((item) => item.colaboradorId))].sort((a, b) => a - b);
     const projetos = [...new Set(registros.map((item) => item.projetoId))].sort((a, b) => a - b);

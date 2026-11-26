@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Fechamento do mês: competência no formato AAAA-MM e quantos meses listar.
+ * Fechamento do mês: competência no formato AAAA-MM e quantos meses listar.
  */
 
 import { z } from "zod";

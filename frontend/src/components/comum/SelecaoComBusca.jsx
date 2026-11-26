@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Seleção com busca (colaborador, projeto, cliente): lista filtrada pelo texto
+ * Seleção com busca (colaborador, projeto, cliente): lista filtrada pelo texto
  * digitado, limitada aos 20 primeiros resultados para evitar travamentos, navegável pelo teclado.
  */
 

@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Validação para gerar e listar relatórios. Mensagens dos critérios de aceite:
+ * Validação para gerar e listar relatórios. Mensagens dos critérios de aceite:
  * "Selecione ao menos um filtro para gerar o relatório." e "Selecione ao menos um bloco de dados
  * para o relatório.".
  */

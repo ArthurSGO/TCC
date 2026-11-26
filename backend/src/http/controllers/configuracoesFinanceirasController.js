@@ -1,5 +1,5 @@
 /**
- * [CONTROLLER] Configuração financeira (valor/hora com vigência) de um colaborador:
+ * Configuração financeira (valor/hora com vigência) de um colaborador:
  * /api/colaboradores/:id/configuracoes-financeiras.
  */
 
@@ -11,14 +11,14 @@ import { configuracoesFinanceirasService } from "../../services/configuracoesFin
 import { lerId } from "../../utils/lerId.js";
 
 export const configuracoesFinanceirasController = {
-  // [CONTROLLER] Histórico de vigências do colaborador.
+  // Histórico de vigências do colaborador.
   async index(request, response) {
     const colaboradorId = lerId(request.params.id, "colaborador");
     const configuracoes = await configuracoesFinanceirasService.listByColaborador(colaboradorId);
     return response.json(configuracoes);
   },
 
-  // [CONTROLLER] Cria uma vigência nova. [VALIDACAO] schemas/configuracoesFinanceirasSchemas.js; o
+  // Cria uma vigência nova. schemas/configuracoesFinanceirasSchemas.js; o
   // autor vem de request.user.
   async store(request, response) {
     const colaboradorId = lerId(request.params.id, "colaborador");
@@ -31,7 +31,7 @@ export const configuracoesFinanceirasController = {
     return response.status(201).json(configuracao);
   },
 
-  // [CONTROLLER] "Editar" cria outra vigência a partir de uma data: o histórico nunca é alterado.
+  // "Editar" cria outra vigência a partir de uma data: o histórico nunca é alterado.
   async update(request, response) {
     const colaboradorId = lerId(request.params.id, "colaborador");
     const configuracaoId = lerId(request.params.configuracaoId, "configuração financeira");
@@ -45,7 +45,7 @@ export const configuracoesFinanceirasController = {
     return response.json(configuracao);
   },
 
-  // [CONTROLLER] Encerra a vigência aberta com a data de hoje.
+  // Encerra a vigência aberta com a data de hoje.
   async destroy(request, response) {
     const colaboradorId = lerId(request.params.id, "colaborador");
     const configuracaoId = lerId(request.params.configuracaoId, "configuração financeira");

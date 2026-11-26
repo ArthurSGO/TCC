@@ -1,5 +1,5 @@
 /**
- * [COMPONENTE] Financeiro do colaborador (ação Financeiro na lista de colaboradores): histórico de
+ * Financeiro do colaborador (ação Financeiro na lista de colaboradores): histórico de
  * vigências de valor/hora, nova vigência e encerramento. Aberto também pelo aviso de custo
  * incompleto do dashboard.
  */
@@ -25,7 +25,7 @@ const currency = (value) =>
 const rateLabel = (item) => `${item.nivel} — ${currency(item.valorHora)}/h`;
 const nextDay = (value) =>
   new Date(new Date(`${value}T00:00:00Z`).getTime() + 86400000).toISOString().slice(0, 10);
-// [REGRA] Menor data de início aceita para a nova vigência (depois das anteriores).
+// Menor data de início aceita para a nova vigência (depois das anteriores).
 const minimumStart = (rows) =>
   rows.length
     ? nextDay(
@@ -101,7 +101,7 @@ export function FinanceiroColaborador({ collaborator, onChanged, onClose, penden
   );
   const paginacaoConfigs = usePaginacao(filteredConfigs);
 
-  // [REQUISICAO] GET das vigências do colaborador.
+  // GET das vigências do colaborador.
   const loadConfigs = useCallback(async () => {
     if (!collaborator?.id) return;
     const request = requestScope.begin("load");
@@ -154,7 +154,7 @@ export function FinanceiroColaborador({ collaborator, onChanged, onClose, penden
     setFormData((current) => ({ ...current, [event.target.name]: value }));
   }
 
-  // [REQUISICAO] Cria a nova vigência (POST). A anterior é encerrada pela API.
+  // Cria a nova vigência (POST). A anterior é encerrada pela API.
   async function submit(event) {
     event.preventDefault();
     if (isInactive || saving || loading || loadError) return;
@@ -192,7 +192,7 @@ export function FinanceiroColaborador({ collaborator, onChanged, onClose, penden
     }
   }
 
-  // [REQUISICAO] Encerra a vigência aberta hoje (DELETE), após confirmação no modal.
+  // Encerra a vigência aberta hoje (DELETE), após confirmação no modal.
   function close(config) {
     if (isInactive || saving || loading || loadError) return;
     setClosingConfig(config);

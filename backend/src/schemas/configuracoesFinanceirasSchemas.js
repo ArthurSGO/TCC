@@ -1,5 +1,5 @@
 /**
- * [SCHEMA][VALIDACAO] Validação das vigências financeiras do colaborador: item da tabela,
+ * Validação das vigências financeiras do colaborador: item da tabela,
  * benefícios (informativos), data de início e motivo.
  */
 
