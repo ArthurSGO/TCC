@@ -23,7 +23,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 ## 3. Desempenho
 
 - [x] **Índices por data nos apontamentos:** `(projetoId, data)` e `(colaboradorId, data)`, já que dashboard e relatórios filtram por período.
-- [ ] **Paginação nas listagens:** há dezenas de consultas `findMany` sem limite.
+- [ ] **Paginação no dashboard individual e no histórico de alterações:** a lista de apontamentos, o histórico de importações e o de relatórios já são paginados no servidor; o dashboard por projeto/colaborador e o histórico de apontamentos alterados ainda trazem tudo e paginam só na tela.
 - [x] **Telas carregadas sob demanda:** o bundle principal tem ~580 kB e o dos gráficos ~385 kB; usar `React.lazy` nas rotas.
 
 ## 4. Código
@@ -32,12 +32,12 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [ ] **Autenticação no mesmo padrão do resto** (controller → service → repository), em vez de lógica e Prisma direto em `autenticacaoRoutes.js`.
 - [ ] **Atualizar dependências:** Prisma 6 → 7, nodemailer 9 → 10, pdfkit 0.17 → 0.21.
 - [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
-- [ ] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
+- [x] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
 - [ ] **Enxugar os comentários acadêmicos** (`[SEGURANCA]`, `[ROTA]` etc.).
 
 ## 5. Infraestrutura
 
 - [ ] **Dockerfiles do backend e do frontend**, para `docker compose up` subir o sistema inteiro.
-- [ ] **`/health` conferindo o banco.**
-- [ ] **Log das requisições e desligamento organizado do servidor.**
+- [x] **`/health/pronto` conferindo o banco.**
+- [x] **Log das requisições e desligamento organizado do servidor.**
 - [ ] **Publicação:** HTTPS, backup automático do banco e um destino de deploy (VPS, Render ou Fly).
