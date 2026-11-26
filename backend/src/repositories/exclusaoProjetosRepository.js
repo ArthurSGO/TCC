@@ -5,6 +5,7 @@
 
 import prisma from "../config/prisma.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 const blockedMessage =
   "Este projeto possui vínculos ou histórico e não pode ser excluído. Use a alteração de estado para preservá-lo.";
@@ -53,7 +54,7 @@ export const exclusaoProjetosRepository = {
         );
       } catch (error) {
         if (error.code === "P2003") throw new ErroHttp(409, blockedMessage);
-        if (error.code !== "P2034") throw error;
+        if (!ehConflitoDeTransacao(error)) throw error;
         if (attempt === 2)
           throw new ErroHttp(
             409,

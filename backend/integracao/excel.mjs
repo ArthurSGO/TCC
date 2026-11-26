@@ -269,7 +269,7 @@ export async function verificarFluxoExcel({ client, baseUrl, token }) {
 }
 
 async function principal() {
-  const { PrismaClient } = await import("@prisma/client");
+  const { criarPrismaClient } = await import("../src/config/clientePrisma.js");
   const root = fileURLToPath(new URL("../", import.meta.url));
   if (!process.env.DATABASE_URL) throw new Error("Configure DATABASE_URL para o PostgreSQL local.");
   const originalUrl = new URL(process.env.DATABASE_URL);
@@ -277,7 +277,7 @@ async function principal() {
     throw new Error("Este teste aceita somente PostgreSQL local.");
   const schema = `excel_test_${Date.now().toString(36)}`;
   if (!/^excel_test_[a-z0-9]+$/.test(schema)) throw new Error("Schema temporário inválido.");
-  const admin = new PrismaClient();
+  const admin = criarPrismaClient();
   const temporaryProject = mkdtempSync(path.join(tmpdir(), "code-bi-excel-"));
   let client;
   let created = false;

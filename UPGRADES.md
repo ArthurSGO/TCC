@@ -34,8 +34,8 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Dividir telas e serviços grandes:** `CadastroPage.jsx` (1636 → ~1130 linhas, com `CampoCadastro`, `TabelaCadastro` e `AjudaCadastro`), `PremiacaoPage.jsx` (1446 → ~1025), `RelatoriosPage.jsx` (1212 → ~760, com `RelatorioPrevia`) e `importacaoApontamentosService.js` (1271 → ~690, com `importacaoModelo.js` e `importacaoDefinicoes.js`).
 - [x] **Autenticação no mesmo padrão do resto:** `autenticacaoController`, `autenticacaoService` e `autenticacaoSchemas`; a rota só liga os limites de tentativas ao controller.
 - [x] **Atualizar dependências:** nodemailer 9 → 10, pdfkit 0.17 → 0.21 e as versões compatíveis de todas as outras.
-- [ ] **Prisma 6 → 7** (muda a conexão com o banco para adaptadores e a configuração do client).
-- [x] **Imagem da API menor:** de ~1,35 GB para ~760 MB, com duas etapas no Dockerfile e só as dependências de produção (a CLI do Prisma passou para elas, porque as migrações rodam ao iniciar).
+- [x] **Prisma 6 → 7:** o cliente conecta pelo adaptador `@prisma/adapter-pg` (`src/config/clientePrisma.js`), o endereço do banco fica em `prisma.config.mjs` e os conflitos de transação são reconhecidos nos dois formatos de erro (`utils/conflitoTransacao.js`).
+- [x] **Imagem da API menor:** de ~1,35 GB para ~760 MB (~850 MB com o Prisma 7), com duas etapas no Dockerfile e só as dependências de produção (a CLI do Prisma passou para elas, porque as migrações rodam ao iniciar).
 - [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
 - [x] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
 - [x] **Enxugar os comentários acadêmicos:** as etiquetas (`[SEGURANCA]`, `[ROTA]` etc.) saíram dos comentários; o guia do código explica as camadas pelo nome dos arquivos.

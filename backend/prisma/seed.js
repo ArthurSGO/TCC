@@ -5,10 +5,10 @@
  */
 
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 import { seedDemo } from "./seed-demonstracao.js";
 
-const prisma = new PrismaClient();
+const prisma = criarPrismaClient();
 try {
   const summary = await seedDemo(prisma);
   console.log(

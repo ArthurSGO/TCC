@@ -5,6 +5,7 @@
 import prisma from "../config/prisma.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
 import { conflitoCusto } from "../utils/conflitoCusto.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 export const apontamentosRepository = {
   // Trava colaborador e projeto do apontamento até o fim da transação.
@@ -26,11 +27,7 @@ export const apontamentosRepository = {
       } catch (error) {
         const conflict = conflitoCusto(error);
         if (conflict) throw conflict;
-        if (
-          error.code !== "P2034" &&
-          !(error.code === "P2010" && ["40001", "40P01"].includes(error.meta?.code))
-        )
-          throw error;
+        if (!ehConflitoDeTransacao(error)) throw error;
         if (attempt === 2)
           throw new ErroHttp(
             409,

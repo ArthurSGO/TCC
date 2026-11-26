@@ -6,6 +6,7 @@
 import prisma from "../config/prisma.js";
 import { conflitoCusto } from "../utils/conflitoCusto.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 export const bonificacoesPapeisRepository = {
   findAll() {
@@ -42,7 +43,7 @@ export const bonificacoesPapeisRepository = {
       } catch (error) {
         const conflict = conflitoCusto(error);
         if (conflict) throw conflict;
-        if (error.code !== "P2034") throw error;
+        if (!ehConflitoDeTransacao(error)) throw error;
         if (attempt === 2)
           throw new ErroHttp(
             409,

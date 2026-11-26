@@ -13,6 +13,7 @@ import {
   previousFinanceDay,
   todayFinanceDate,
 } from "../utils/datasFinanceiras.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 const include = { colaborador: true, itemTabela: true };
 
@@ -25,7 +26,7 @@ async function financialTransaction(operation) {
     } catch (error) {
       const conflict = conflitoCusto(error);
       if (conflict) throw conflict;
-      if (error.code !== "P2034") throw error;
+      if (!ehConflitoDeTransacao(error)) throw error;
       if (attempt === 2)
         throw new ErroHttp(
           409,

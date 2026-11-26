@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 if (!process.env.DATABASE_URL) throw new Error("Configure DATABASE_URL para o PostgreSQL local.");
@@ -15,7 +15,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(originalUrl.hostname))
   throw new Error("Este teste aceita somente PostgreSQL local.");
 const schema = `auth_session_test_${Date.now().toString(36)}`;
 if (!/^auth_session_test_[a-z0-9]+$/.test(schema)) throw new Error("Schema temporário inválido.");
-const admin = new PrismaClient();
+const admin = criarPrismaClient();
 const temporaryProject = mkdtempSync(path.join(tmpdir(), "code-bi-auth-"));
 let client;
 let created = false;
@@ -230,7 +230,7 @@ try {
       await import("../src/repositories/limitesAutenticacaoRepository.js");
     const { createHmac } = await import("node:crypto");
     // Clientes independentes compartilham o mesmo contador, inclusive em concorrência.
-    const secondClient = new PrismaClient();
+    const secondClient = criarPrismaClient();
     const concurrencyKey = "teste-concorrencia";
     try {
       const attempts = await Promise.all(

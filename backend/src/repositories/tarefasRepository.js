@@ -5,6 +5,7 @@
 
 import prisma from "../config/prisma.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 const includeTask = {
   projeto: { select: { nome: true, status: true } },
@@ -23,7 +24,7 @@ async function transaction(operation) {
     try {
       return await prisma.$transaction(operation, { isolationLevel: "Serializable" });
     } catch (error) {
-      if (error.code !== "P2034") throw error;
+      if (!ehConflitoDeTransacao(error)) throw error;
       if (attempt === 2)
         throw new ErroHttp(
           409,

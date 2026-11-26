@@ -3,8 +3,8 @@
  * importam este cliente; controllers e services não acessam o banco direto.
  */
 
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "./clientePrisma.js";
 
-const prisma = new PrismaClient();
+const prisma = criarPrismaClient();
 
 export default prisma;

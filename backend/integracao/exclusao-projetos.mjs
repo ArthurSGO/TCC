@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 if (!process.env.DATABASE_URL)
@@ -24,7 +24,7 @@ const MIGRACOES_DO_SEED = [
   "20261122120000_descricao_sprint",
   "20261126130000_perfis_usuarios",
 ];
-const admin = new PrismaClient();
+const admin = criarPrismaClient();
 let client;
 let created = false;
 const temporaryProject = mkdtempSync(path.join(tmpdir(), "code-bi-delete-"));

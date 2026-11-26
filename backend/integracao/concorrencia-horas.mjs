@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 if (!process.env.DATABASE_URL) throw new Error("Configure DATABASE_URL para o PostgreSQL local.");
@@ -16,7 +16,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(originalUrl.hostname))
 const schema = `hours_concurrency_test_${Date.now().toString(36)}`;
 if (!/^hours_concurrency_test_[a-z0-9]+$/.test(schema))
   throw new Error("Schema temporário inválido.");
-const admin = new PrismaClient();
+const admin = criarPrismaClient();
 const temporaryProject = mkdtempSync(path.join(tmpdir(), "code-bi-hours-"));
 let client;
 let created = false;

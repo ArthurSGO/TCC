@@ -12,6 +12,7 @@ import {
   premiacaoTemplates,
 } from "../services/regrasPremiacao.js";
 import { operationalIndicators } from "../services/indicadoresOperacionais.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 const relations = {
   regra: true,
@@ -29,7 +30,7 @@ async function transaction(operation) {
         timeout: 30000,
       });
     } catch (error) {
-      if (error.code !== "P2034") throw error;
+      if (!ehConflitoDeTransacao(error)) throw error;
       if (attempt === 2)
         throw new ErroHttp(409, "A avaliação mudou em outra operação. Atualize a tela.");
     }

@@ -8,9 +8,10 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// O endereço do banco (DATABASE_URL) fica em prisma.config.mjs; a API conecta pelo adaptador
+// do driver pg (src/config/prisma.js).
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
 
 // Situação de cadastro: Ativo ou Inativo (inativar em vez de apagar).

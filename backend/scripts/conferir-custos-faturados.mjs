@@ -1,9 +1,9 @@
 // Verificação somente de leitura, segura antes de aplicar as novas migrações.
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 import { financeDay } from "../src/utils/datasFinanceiras.js";
 
-const client = new PrismaClient();
+const client = criarPrismaClient();
 try {
   const entries = await client.apontamentoHora.findMany({
     where: { status: "FATURADO" },

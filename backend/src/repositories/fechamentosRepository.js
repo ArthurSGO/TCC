@@ -5,6 +5,7 @@
 
 import prisma from "../config/prisma.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
+import { ehConflitoDeTransacao } from "../utils/conflitoTransacao.js";
 
 const autor = { select: { id: true, nomeUsuario: true } };
 
@@ -66,7 +67,7 @@ export const fechamentosRepository = {
         { isolationLevel: "Serializable" },
       );
     } catch (error) {
-      if (error.code === "P2034")
+      if (ehConflitoDeTransacao(error))
         throw new ErroHttp(
           409,
           "Houve lançamentos neste mês agora há pouco. Tente fechar de novo.",

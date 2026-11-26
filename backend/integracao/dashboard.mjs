@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 if (!process.env.DATABASE_URL)
@@ -18,7 +18,7 @@ if (!["localhost", "127.0.0.1", "[::1]"].includes(originalUrl.hostname))
 const schema = `dashboard_step5_test_${Date.now().toString(36)}`;
 if (!/^dashboard_step5_test_[a-z0-9]+$/.test(schema))
   throw new Error("Schema temporário inválido.");
-const admin = new PrismaClient();
+const admin = criarPrismaClient();
 let client;
 let created = false;
 const temporaryProject = mkdtempSync(path.join(tmpdir(), "code-bi-dashboard-"));

@@ -16,12 +16,13 @@ RUN corepack enable
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 COPY prisma ./prisma
+COPY prisma.config.mjs ./
 RUN ./node_modules/.bin/prisma generate
 
 FROM base
 ENV NODE_ENV=production PORT=3333
 COPY --from=dependencias /app/node_modules ./node_modules
-COPY package.json ./
+COPY package.json prisma.config.mjs ./
 COPY prisma ./prisma
 COPY src ./src
 COPY scripts ./scripts

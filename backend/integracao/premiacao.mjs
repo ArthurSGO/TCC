@@ -6,14 +6,14 @@ import { fileURLToPath } from "node:url";
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { PrismaClient } from "@prisma/client";
+import { criarPrismaClient } from "../src/config/clientePrisma.js";
 const root = fileURLToPath(new URL("../", import.meta.url));
 const originalUrl = new URL(process.env.DATABASE_URL);
 if (!["localhost", "127.0.0.1", "[::1]"].includes(originalUrl.hostname))
   throw new Error("Este teste aceita somente PostgreSQL local.");
 const schema = `awards_step6_test_${Date.now().toString(36)}`;
 if (!/^awards_step6_test_[a-z0-9]+$/.test(schema)) throw new Error("Schema temporário inválido.");
-const admin = new PrismaClient();
+const admin = criarPrismaClient();
 const temporaryProject = mkdtempSync(path.join(tmpdir(), "code-bi-awards-"));
 let client,
   created = false;
