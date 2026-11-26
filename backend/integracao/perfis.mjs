@@ -276,6 +276,71 @@ try {
     // Conta sem vínculo (gestor) não usa Minhas horas.
     assert.equal((await chamar("gestor", "/minhas-horas")).status, 403);
 
+    // Aprovação em lote: só gestores e administradores; aprova o que ainda está Pendente e registra
+    // no histórico quem aprovou.
+    const pendentes = [];
+    for (const dia of ["2026-10-05", "2026-10-06", "2026-10-07"])
+      pendentes.push(
+        await client.apontamentoHora.create({
+          data: {
+            colaboradorId: ana.id,
+            projetoId: projeto.id,
+            data: new Date(dia),
+            horas: 1,
+            descricao: `Pendente ${dia}`,
+          },
+        }),
+      );
+    assert.equal(
+      (await chamar("colaborador", "/apontamentos/aprovacao", "POST", { ids: [pendentes[0].id] }))
+        .status,
+      403,
+    );
+    assert.equal(
+      (
+        await chamar("gestor", "/apontamentos/aprovacao", "POST", {
+          ids: [pendentes[0].id],
+          filtro: { projetoId: projeto.id },
+        })
+      ).status,
+      400,
+    );
+    const lote = await chamar("gestor", "/apontamentos/aprovacao", "POST", {
+      ids: [pendentes[0].id, pendentes[1].id, pendentes[1].id, criado.corpo.id, 999999],
+    });
+    assert.equal(lote.status, 200);
+    assert.deepEqual(lote.corpo, { aprovados: 2, ignorados: 2 });
+    const aprovacoes = await client.historicoApontamento.findMany({
+      where: { apontamentoId: { in: [pendentes[0].id, pendentes[1].id] } },
+    });
+    assert.equal(aprovacoes.length, 2);
+    assert.ok(
+      aprovacoes.every(
+        (linha) =>
+          linha.usuarioId === gestor.id &&
+          linha.status === "APROVADO" &&
+          linha.dadosAnteriores.status === "PENDENTE",
+      ),
+    );
+    // Pelo filtro: aprova as pendentes restantes daquele colaborador (a do Bruno fica).
+    const { apontamentosService } = await import("../src/services/apontamentosService.js");
+    await assert.rejects(
+      apontamentosService.aprovarEmLote({ filtro: { projetoId: projeto.id } }, gestor, 1),
+      /mais de 1 horas pendentes/,
+    );
+    const porFiltro = await chamar("admin", "/apontamentos/aprovacao", "POST", {
+      filtro: { colaboradorId: ana.id, dataInicio: "2026-10-01", dataFim: "2026-10-31" },
+    });
+    assert.deepEqual(porFiltro.corpo, { aprovados: 1, ignorados: 0 });
+    assert.equal(
+      await client.apontamentoHora.count({ where: { colaboradorId: ana.id, status: "PENDENTE" } }),
+      0,
+    );
+    assert.equal(
+      (await client.apontamentoHora.findUnique({ where: { id: horasDoBruno.id } })).status,
+      "PENDENTE",
+    );
+
     // Gestão de usuários: convite, conflitos e travas do administrador.
     assert.equal(
       (
@@ -367,7 +432,7 @@ try {
     await new Promise((resolve) => server.close(resolve));
   }
   console.log(
-    "OK: perfis por rota, vínculo obrigatório no banco, Minhas horas só do próprio colaborador e só pendentes, convite com senha criada pela pessoa, conflitos e travas do administrador.",
+    "OK: perfis por rota, aprovação em lote (marcadas e por filtro, com histórico), vínculo obrigatório no banco, Minhas horas só do próprio colaborador e só pendentes, convite com senha criada pela pessoa, conflitos e travas do administrador.",
   );
 } finally {
   await client?.$disconnect();

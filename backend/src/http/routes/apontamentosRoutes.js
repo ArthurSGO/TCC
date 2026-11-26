@@ -8,6 +8,8 @@ export const apontamentosRoutes = Router();
 apontamentosRoutes.get("/", apontamentosController.list);
 apontamentosRoutes.get("/historico", apontamentosController.listHistory);
 apontamentosRoutes.post("/", apontamentosController.create);
+// Aprovação em lote (Administrador e Gestor, como o resto de /apontamentos).
+apontamentosRoutes.post("/aprovacao", apontamentosController.aprovarEmLote);
 apontamentosRoutes.get("/:id", apontamentosController.getById);
 apontamentosRoutes.put("/:id", apontamentosController.update);
 apontamentosRoutes.delete("/:id", apontamentosController.remove);

@@ -12,6 +12,7 @@ import {
   apontamentoUpdateSchema,
   apontamentoQuerySchema,
   historicoApontamentoQuerySchema,
+  aprovacaoLoteSchema,
 } from "../../schemas/apontamentosSchemas.js";
 export const apontamentosController = {
   // [CONTROLLER] Lista os registros. Os filtros da URL (?busca=&status=) passam pelo schema Zod de
@@ -48,6 +49,11 @@ export const apontamentosController = {
     const data = apontamentoUpdateSchema.parse(req.body);
     const apontamento = await apontamentosService.update(id, data, req.user);
     res.json(apontamento);
+  }),
+  // [CONTROLLER] Aprova em lote as horas Pendentes marcadas ou todas as do filtro.
+  aprovarEmLote: tratarAssincrono(async (req, res) => {
+    const corpo = aprovacaoLoteSchema.parse(req.body);
+    res.json(await apontamentosService.aprovarEmLote(corpo, req.user));
   }),
   // [CONTROLLER] Exclui de verdade; apontamento faturado é recusado no service.
   remove: tratarAssincrono(async (req, res) => {

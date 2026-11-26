@@ -40,20 +40,10 @@ export const apontamentosRepository = {
     }
   },
 
-  // [BANCO] Lista com busca na descrição e filtros de colaborador, projeto, status e período.
-  // Com "pagina", devolve { itens, total, pagina, porPagina } com só aquela página (a tela usa
-  // assim; com centenas de milhares de horas, a lista inteira não cabe numa resposta).
-  async findAll({
-    busca,
-    colaboradorId,
-    projetoId,
-    dataInicio,
-    dataFim,
-    status,
-    pagina,
-    porPagina = 20,
-  } = {}) {
-    const where = {
+  // Condições da listagem (busca, colaborador, projeto, status e período), também usadas na
+  // aprovação em lote pelo filtro.
+  filtroWhere({ busca, colaboradorId, projetoId, dataInicio, dataFim, status } = {}) {
+    return {
       ...(busca ? { descricao: { contains: busca, mode: "insensitive" } } : {}),
       ...(colaboradorId ? { colaboradorId } : {}),
       ...(projetoId ? { projetoId } : {}),
@@ -67,6 +57,56 @@ export const apontamentosRepository = {
           }
         : {}),
     };
+  },
+
+  // [BANCO][TRANSACAO] Aprovação em lote: trava as linhas que ainda estão Pendentes, muda todas
+  // para Aprovado e grava uma linha de histórico por apontamento (montada pelo service). O que já
+  // não estava Pendente (aprovado por outra pessoa, excluído) fica de fora.
+  async aprovarPendentes(where, { limite, historico }) {
+    return this.transaction(async (db) => {
+      const registros = await db.apontamentoHora.findMany({
+        where: { ...where, status: "PENDENTE" },
+        include: {
+          colaborador: { select: { nomeCompleto: true } },
+          projeto: { select: { nome: true } },
+          tarefa: { select: { titulo: true } },
+        },
+        orderBy: { id: "asc" },
+        take: limite + 1,
+      });
+      if (registros.length > limite) return { excedeu: true, aprovados: [] };
+      if (!registros.length) return { excedeu: false, aprovados: [] };
+      const ids = registros.map((registro) => registro.id);
+      await db.apontamentoHora.updateMany({
+        where: { id: { in: ids }, status: "PENDENTE" },
+        data: { status: "APROVADO" },
+      });
+      await db.historicoApontamento.createMany({ data: registros.map(historico) });
+      return { excedeu: false, aprovados: ids };
+    });
+  },
+
+  // [BANCO] Lista com busca na descrição e filtros de colaborador, projeto, status e período.
+  // Com "pagina", devolve { itens, total, pagina, porPagina } com só aquela página (a tela usa
+  // assim; com centenas de milhares de horas, a lista inteira não cabe numa resposta).
+  async findAll({
+    busca,
+    colaboradorId,
+    projetoId,
+    dataInicio,
+    dataFim,
+    status,
+    pagina,
+    porPagina = 20,
+  } = {}) {
+    const where = this.filtroWhere({
+      busca,
+      colaboradorId,
+      projetoId,
+      dataInicio,
+      dataFim,
+      status,
+    });
     const consulta = {
       where,
       include: {

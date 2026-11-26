@@ -10,6 +10,7 @@ import { colaboradoresRepository } from "../repositories/colaboradoresRepository
 import { projetosRepository } from "../repositories/projetosRepository.js";
 import { tarefasRepository } from "../repositories/tarefasRepository.js";
 import { financeDay, financeDate, todayFinanceDate } from "../utils/datasFinanceiras.js";
+import { LIMITE_APROVACAO_LOTE } from "../schemas/apontamentosSchemas.js";
 
 async function ensureApontamentoExists(id, db) {
   const record = await apontamentosRepository.findById(id, db);
@@ -158,7 +159,47 @@ function snapshotApontamento(record) {
   };
 }
 
+// Linha do histórico de uma aprovação feita em lote (mesmo formato da edição individual).
+function historicoAprovacao(usuario) {
+  return (registro) => {
+    const anterior = snapshotApontamento(registro);
+    return {
+      apontamentoId: registro.id,
+      situacao: "MODIFICADO",
+      colaboradorId: anterior.colaboradorId,
+      colaboradorNome: anterior.colaboradorNome,
+      projetoId: anterior.projetoId,
+      projetoNome: anterior.projetoNome,
+      tarefaId: anterior.tarefaId,
+      tarefaTitulo: anterior.tarefaTitulo,
+      data: financeDate(registro.data),
+      horas: anterior.horas,
+      status: "APROVADO",
+      descricao: anterior.descricao,
+      dadosAnteriores: anterior,
+      dadosNovos: { ...anterior, status: "APROVADO" },
+      usuarioId: usuario?.id ?? null,
+    };
+  };
+}
+
 export const apontamentosService = {
+  // [REGRA] Aprova de uma vez as horas Pendentes marcadas (ids) ou todas as do filtro. Mudar só o
+  // status não passa pelas regras de equipe, data e 24 h, que já valeram no lançamento. Responde
+  // quantas foram aprovadas e quantas ficaram de fora por já não estarem Pendentes.
+  async aprovarEmLote({ ids, filtro }, usuario, limite = LIMITE_APROVACAO_LOTE) {
+    const where = ids ? { id: { in: ids } } : apontamentosRepository.filtroWhere(filtro);
+    const { excedeu, aprovados } = await apontamentosRepository.aprovarPendentes(where, {
+      limite,
+      historico: historicoAprovacao(usuario),
+    });
+    if (excedeu)
+      throw new ErroHttp(
+        400,
+        `O filtro encontrou mais de ${limite.toLocaleString("pt-BR")} horas pendentes. Restrinja o período, o projeto ou o colaborador e aprove em partes.`,
+      );
+    return { aprovados: aprovados.length, ignorados: ids ? ids.length - aprovados.length : 0 };
+  },
   list(filters) {
     return apontamentosRepository.findAll(filters);
   },
