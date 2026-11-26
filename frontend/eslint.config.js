@@ -4,10 +4,10 @@ import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
-  { ignores: ["dist/"] },
+  { ignores: ["dist/", "test-results/", "playwright-report/"] },
   js.configs.recommended,
   {
-    files: ["test/**/*.js", "scripts/testes/*.mjs"],
+    files: ["test/**/*.js", "scripts/testes/*.mjs", "e2e/**/*.js", "playwright.config.js"],
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {

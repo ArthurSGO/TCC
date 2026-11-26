@@ -740,6 +740,15 @@ pnpm run format
 pnpm run lint
 ```
 
+Testes no navegador (Playwright), na pasta `frontend`, com o PostgreSQL do Docker rodando:
+
+```bash
+pnpm exec playwright install chromium   # só na primeira vez
+pnpm run test:e2e
+```
+
+Eles criam um schema temporário no banco local com contas de teste, sobem a API na porta 3334 e o front na 5174 só para os testes e percorrem login, lançamento de horas em Minhas horas, aprovação e relatório. No fim, param os dois e apagam o schema; os dados do sistema não são tocados.
+
 ---
 
 ## Cronograma

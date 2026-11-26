@@ -21,6 +21,10 @@ prisma/*.db-journal
 .vite/
 *.local
 
+# ---------- Playwright ----------
+test-results/
+playwright-report/
+
 # ---------- IDE ----------
 .idea/
 *.iml

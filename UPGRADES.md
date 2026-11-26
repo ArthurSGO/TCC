@@ -36,7 +36,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Atualizar dependências:** nodemailer 9 → 10, pdfkit 0.17 → 0.21 e as versões compatíveis de todas as outras.
 - [x] **Prisma 6 → 7:** o cliente conecta pelo adaptador `@prisma/adapter-pg` (`src/config/clientePrisma.js`), o endereço do banco fica em `prisma.config.mjs` e os conflitos de transação são reconhecidos nos dois formatos de erro (`utils/conflitoTransacao.js`).
 - [x] **Imagem da API menor:** de ~1,35 GB para ~760 MB (~850 MB com o Prisma 7), com duas etapas no Dockerfile e só as dependências de produção (a CLI do Prisma passou para elas, porque as migrações rodam ao iniciar).
-- [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
+- [x] **Testes de ponta a ponta no navegador** (Playwright, `pnpm run test:e2e` no frontend): login, lançamento em Minhas horas, aprovação e relatório, num schema temporário e com API e front próprios.
 - [x] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
 - [x] **Enxugar os comentários acadêmicos:** as etiquetas (`[SEGURANCA]`, `[ROTA]` etc.) saíram dos comentários; o guia do código explica as camadas pelo nome dos arquivos.
 

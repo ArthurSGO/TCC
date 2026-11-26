@@ -60,10 +60,11 @@ export function LembreteSemanal() {
   if (!previa)
     return retorno ? <div className={`feedback ${retorno.tipo}`}>{retorno.texto}</div> : null;
   const faltam = previa.pessoas.filter((pessoa) => !pessoa.enviadoEm);
+  const uma = previa.pessoas.length === 1;
   const criterio =
     previa.metaHoras > 0
-      ? `lançaram menos de ${horasBr(previa.metaHoras)} h`
-      : "não lançaram horas";
+      ? `${uma ? "lançou" : "lançaram"} menos de ${horasBr(previa.metaHoras)} h`
+      : `não ${uma ? "lançou" : "lançaram"} horas`;
 
   return (
     <section className="form-panel reminder-panel" aria-labelledby="lembrete-titulo">

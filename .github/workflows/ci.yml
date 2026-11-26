@@ -115,3 +115,41 @@ jobs:
         run: pnpm run build
       - name: Regressões da interface
         run: pnpm test
+
+  e2e:
+    name: Navegador (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: sistema_indicadores
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/sistema_indicadores
+      JWT_SECRET: segredo-somente-para-o-ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar pnpm
+        run: npm install --global pnpm@11.19.0
+      - name: Instalar dependências do backend
+        working-directory: backend
+        run: pnpm install --frozen-lockfile && pnpm run prisma:generate
+      - name: Instalar dependências do frontend e o Chromium
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+      - name: Login, lançamento, aprovação e relatório no navegador
+        working-directory: frontend
+        run: pnpm run test:e2e
