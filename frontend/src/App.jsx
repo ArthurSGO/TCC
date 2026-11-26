@@ -17,6 +17,8 @@ import {
   FileUp,
   UserRoundSearch,
   FileChartColumn,
+  Clock3,
+  UserCog,
 } from "lucide-react";
 import { resources } from "./config/cadastros.jsx";
 import { AutenticacaoProvider, useAutenticacao } from "./autenticacao/AutenticacaoContext.jsx";
@@ -48,11 +50,20 @@ const RelatoriosHistoricoPage = pagina(
   "RelatoriosHistoricoPage",
 );
 const CadastroPage = pagina(() => import("./pages/CadastroPage.jsx"), "CadastroPage");
+const UsuariosPage = pagina(() => import("./pages/UsuariosPage.jsx"), "UsuariosPage");
+const MinhasHorasPage = pagina(() => import("./pages/MinhasHorasPage.jsx"), "MinhasHorasPage");
 
 // Link do menu para um cadastro definido em config/cadastros.jsx.
 const resourceLink = (key) => {
   const resource = resources.find((item) => item.key === key);
   return { to: `/${key}`, label: resource.title, icon: resource.icon };
+};
+
+const MINHAS_HORAS = { to: "/minhas-horas", label: "Minhas horas", icon: Clock3 };
+const PERFIL_ROTULO = {
+  ADMINISTRADOR: "Administrador",
+  GESTOR: "Gestor",
+  COLABORADOR: "Colaborador",
 };
 
 /** Menu lateral em três grupos, na ordem descrita no documento (história 2.4). */
@@ -80,6 +91,31 @@ const NAV_GROUPS = [
     ],
   },
 ];
+
+// [SEGURANCA] Menu conforme o perfil: o Colaborador vê só Minhas horas; quem tem colaborador
+// vinculado também lança as próprias horas; Usuários só para o Administrador. A API confere o
+// perfil de novo em cada rota.
+function gruposDoMenu(user) {
+  if (user.perfil === "COLABORADOR") return [{ title: "Operação", links: [MINHAS_HORAS] }];
+  const grupos = NAV_GROUPS.map((grupo) =>
+    grupo.title === "Operação" && user.colaboradorId
+      ? { ...grupo, links: [MINHAS_HORAS, ...grupo.links] }
+      : grupo,
+  );
+  if (user.perfil === "ADMINISTRADOR")
+    grupos.push({
+      title: "Administração",
+      links: [{ to: "/usuarios", label: "Usuários", icon: UserCog }],
+    });
+  return grupos;
+}
+
+// [SEGURANCA] Rotas fora do perfil voltam para a tela inicial dele.
+function SomentePerfis({ perfis, children }) {
+  const { user } = useAutenticacao();
+  if (perfis.includes(user?.perfil)) return children;
+  return <Navigate to={user?.perfil === "COLABORADOR" ? "/minhas-horas" : "/dashboard"} replace />;
+}
 
 // [TELA] Raiz da aplicação: tema e sessão disponíveis para todas as telas.
 export function App() {
@@ -122,33 +158,70 @@ function AppRoutes() {
       <Route path="/redefinir-senha" element={<RedefinirSenhaPage />} />
       {/* [SEGURANCA] Rotas internas: só abrem com login (ver ProtectedLayout). */}
       <Route element={<ProtectedLayout />}>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<DashboardGeralPage />} />
-        {/* Sem o código na URL, o dashboard individual abre na escolha do projeto/colaborador. */}
-        <Route path="/dashboard/projetos" element={<DashboardEntidadePage type="projetos" />} />
-        <Route path="/dashboard/projetos/:id" element={<DashboardEntidadePage type="projetos" />} />
         <Route
-          path="/dashboard/colaboradores"
-          element={<DashboardEntidadePage type="colaboradores" />}
+          path="/"
+          element={
+            <Navigate
+              to={auth.user?.perfil === "COLABORADOR" ? "/minhas-horas" : "/dashboard"}
+              replace
+            />
+          }
         />
+        <Route path="/minhas-horas" element={<MinhasHorasPage />} />
         <Route
-          path="/dashboard/colaboradores/:id"
-          element={<DashboardEntidadePage type="colaboradores" />}
+          path="/usuarios"
+          element={
+            <SomentePerfis perfis={["ADMINISTRADOR"]}>
+              <UsuariosPage />
+            </SomentePerfis>
+          }
         />
-        <Route path="/premiacao" element={<PremiacaoPage />} />
-        <Route path="/tarefas" element={<TarefasPage />} />
-        <Route path="/importacao" element={<ImportacaoPage />} />
-        <Route path="/relatorios" element={<RelatoriosPage />} />
-        <Route path="/relatorios/historico" element={<RelatoriosHistoricoPage />} />
-        <Route path="/relatorios/:id" element={<RelatoriosPage />} />
-        {resources.map((resource) => (
+        {/* Telas de gestão: Administrador e Gestor. */}
+        <Route
+          element={
+            <SomentePerfis perfis={["ADMINISTRADOR", "GESTOR"]}>
+              <Outlet />
+            </SomentePerfis>
+          }
+        >
+          <Route path="/dashboard" element={<DashboardGeralPage />} />
+          {/* Sem o código na URL, o dashboard individual abre na escolha do projeto/colaborador. */}
+          <Route path="/dashboard/projetos" element={<DashboardEntidadePage type="projetos" />} />
           <Route
-            key={resource.key}
-            path={`/${resource.key}`}
-            element={<CadastroPage key={resource.key} config={resource} />}
+            path="/dashboard/projetos/:id"
+            element={<DashboardEntidadePage type="projetos" />}
           />
-        ))}
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/dashboard/colaboradores"
+            element={<DashboardEntidadePage type="colaboradores" />}
+          />
+          <Route
+            path="/dashboard/colaboradores/:id"
+            element={<DashboardEntidadePage type="colaboradores" />}
+          />
+          <Route path="/premiacao" element={<PremiacaoPage />} />
+          <Route path="/tarefas" element={<TarefasPage />} />
+          <Route path="/importacao" element={<ImportacaoPage />} />
+          <Route path="/relatorios" element={<RelatoriosPage />} />
+          <Route path="/relatorios/historico" element={<RelatoriosHistoricoPage />} />
+          <Route path="/relatorios/:id" element={<RelatoriosPage />} />
+          {resources.map((resource) => (
+            <Route
+              key={resource.key}
+              path={`/${resource.key}`}
+              element={<CadastroPage key={resource.key} config={resource} />}
+            />
+          ))}
+        </Route>
+        <Route
+          path="*"
+          element={
+            <Navigate
+              to={auth.user?.perfil === "COLABORADOR" ? "/minhas-horas" : "/dashboard"}
+              replace
+            />
+          }
+        />
       </Route>
     </Routes>
   );
@@ -221,7 +294,7 @@ function ProtectedLayout() {
         </div>
 
         <nav className="nav-list" id="sidebar-navigation" aria-label="Menu principal">
-          {NAV_GROUPS.map((group) => (
+          {gruposDoMenu(auth.user).map((group) => (
             <div className="nav-group" key={group.title} role="group" aria-label={group.title}>
               <span className="nav-group-title" aria-hidden="true">
                 {group.title}
@@ -246,6 +319,9 @@ function ProtectedLayout() {
           <span className="session-name" title={auth.user.nomeUsuario}>
             {auth.user.nomeUsuario.charAt(0).toLocaleUpperCase("pt-BR") +
               auth.user.nomeUsuario.slice(1)}
+            {PERFIL_ROTULO[auth.user.perfil] && (
+              <small className="session-role">{PERFIL_ROTULO[auth.user.perfil]}</small>
+            )}
           </span>
           <button
             className="secondary-button logout-button"

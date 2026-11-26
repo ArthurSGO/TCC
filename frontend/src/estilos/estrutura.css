@@ -655,3 +655,38 @@ a.secondary-button {
   padding: 1.5rem 0;
   color: var(--muted);
 }
+
+/* Perfil da conta logada, abaixo do nome no menu lateral. */
+.session-role {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.sidebar-collapsed .session-role {
+  display: none;
+}
+
+/* Link do convite na tela de usuários: campo somente leitura com o botão Copiar. */
+.user-invite p {
+  margin: 0 0 0.5rem;
+}
+.user-invite-link {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.user-invite-link input {
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.8125rem;
+}
+
+/* Agrupa os campos de um formulário só para desativá-los juntos ao salvar, sem moldura. */
+.form-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
