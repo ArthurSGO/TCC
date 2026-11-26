@@ -29,6 +29,7 @@
     "test:team-db": "node integracao/equipe.mjs",
     "test:invoiced-costs-db": "node integracao/custos-faturados.mjs",
     "test:reports-db": "node integracao/relatorios.mjs",
+    "test:profiles-db": "node integracao/perfis.mjs",
     "check:invoiced-costs": "node scripts/conferir-custos-faturados.mjs"
   },
   "dependencies": {

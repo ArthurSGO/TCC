@@ -31,7 +31,15 @@ export const sessoesRepository = {
       where: { id },
       include: {
         usuario: {
-          select: { id: true, nomeUsuario: true, email: true, status: true, versaoSessao: true },
+          select: {
+            id: true,
+            nomeUsuario: true,
+            email: true,
+            status: true,
+            versaoSessao: true,
+            perfil: true,
+            colaboradorId: true,
+          },
         },
       },
     });

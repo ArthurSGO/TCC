@@ -19,7 +19,11 @@ const schema = `project_delete_test_${Date.now().toString(36)}`;
 if (!/^project_delete_test_[a-z0-9]+$/.test(schema)) throw new Error("Schema temporário inválido.");
 const MIGRACAO_CONTRATOS = "20261111010000_tipos_contrato_genericos";
 // Migrações que o seed de demonstração já usa: entram antes dele, como a dos contratos.
-const MIGRACOES_DO_SEED = [MIGRACAO_CONTRATOS, "20261122120000_descricao_sprint"];
+const MIGRACOES_DO_SEED = [
+  MIGRACAO_CONTRATOS,
+  "20261122120000_descricao_sprint",
+  "20261126130000_perfis_usuarios",
+];
 const admin = new PrismaClient();
 let client;
 let created = false;

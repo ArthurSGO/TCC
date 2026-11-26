@@ -59,6 +59,14 @@ enum StatusTarefa {
   CANCELADA
 }
 
+// [SEGURANCA] Perfil de acesso: ADMINISTRADOR vê tudo e gerencia usuários; GESTOR vê tudo menos a
+// gestão de usuários; COLABORADOR só lança e consulta as próprias horas ("Minhas horas").
+enum PerfilUsuario {
+  ADMINISTRADOR
+  GESTOR
+  COLABORADOR
+}
+
 // [BANCO][SEGURANCA] Contas de acesso. senhaHash guarda o bcrypt; resetToken guarda só o hash do
 // token de recuperação; versaoSessao derruba sessões antigas ao trocar a senha.
 model Usuario {
@@ -71,6 +79,10 @@ model Usuario {
   resetToken          String?
   resetTokenExpiraEm  DateTime?
   status              Status    @default(ATIVO)
+  perfil              PerfilUsuario @default(ADMINISTRADOR)
+  // Cadastro de colaborador da pessoa (obrigatório no perfil COLABORADOR); um por usuário.
+  colaboradorId       Int?      @unique
+  colaborador         Colaborador? @relation(fields: [colaboradorId], references: [id], onDelete: SetNull)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt
 
@@ -162,6 +174,7 @@ model Colaborador {
   updatedAt                  DateTime                  @updatedAt
   tarefasResponsaveis TarefaResponsavel[]
   avaliacoesPremiacao         AvaliacaoPremiacao[]
+  usuario                     Usuario?
 
   @@map("colaboradores")
 }

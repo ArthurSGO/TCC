@@ -24,6 +24,9 @@ import { autenticar } from "../middlewares/autenticar.js";
 import { bonificacoesPapeisRoutes } from "./bonificacoesPapeisRoutes.js";
 import { relatoriosRoutes } from "./relatoriosRoutes.js";
 import { importacoesRoutes } from "./importacoesRoutes.js";
+import { usuariosRoutes } from "./usuariosRoutes.js";
+import { minhasHorasRoutes } from "./minhasHorasRoutes.js";
+import { permitirPerfis } from "../middlewares/permitirPerfis.js";
 
 export const routes = Router();
 
@@ -50,6 +53,13 @@ routes.get("/health/pronto", async (request, response) => {
 routes.use("/auth", autenticacaoRoutes);
 // [SEGURANCA] Daqui para baixo toda rota exige token válido (http/middlewares/autenticar.js).
 routes.use(autenticar);
+// [SEGURANCA] Aberta a todos os perfis: cada conta só vê e altera as horas do próprio colaborador.
+routes.use("/minhas-horas", minhasHorasRoutes);
+// [SEGURANCA] Contas de acesso: só administradores.
+routes.use("/usuarios", permitirPerfis("ADMINISTRADOR"), usuariosRoutes);
+// [SEGURANCA] Daqui para baixo (dashboards, cadastros, financeiro, relatórios...): só
+// administradores e gestores. O perfil Colaborador recebe 403.
+routes.use(permitirPerfis("ADMINISTRADOR", "GESTOR"));
 routes.use("/dashboard", dashboardRoutes);
 routes.use("/bonificacoes-papeis", bonificacoesPapeisRoutes);
 // [ROTA] Listas fixas dos formulários (cargos, papéis no projeto, níveis, departamentos).

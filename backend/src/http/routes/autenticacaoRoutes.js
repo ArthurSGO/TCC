@@ -83,7 +83,13 @@ autenticacaoRoutes.post(
       await liberarIdentificador("login", "login", request.body.login);
       response.json({
         token,
-        user: { id: user.id, nomeUsuario: user.nomeUsuario, email: user.email },
+        user: {
+          id: user.id,
+          nomeUsuario: user.nomeUsuario,
+          email: user.email,
+          perfil: user.perfil,
+          colaboradorId: user.colaboradorId ?? null,
+        },
       });
     } catch (error) {
       next(error);

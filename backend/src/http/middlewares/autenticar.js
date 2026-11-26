@@ -55,6 +55,9 @@ export async function autenticar(request, response, next) {
       nomeUsuario: user.nomeUsuario,
       email: user.email,
       status: user.status,
+      // [SEGURANCA] Lidos do banco a cada requisição: trocar o perfil vale na hora.
+      perfil: user.perfil,
+      colaboradorId: user.colaboradorId ?? null,
     };
     request.sessionId = session.id;
     next();

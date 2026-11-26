@@ -84,6 +84,8 @@ jobs:
         run: pnpm run test:awards-db
       - name: Testes de integração com banco (histórico financeiro)
         run: pnpm run test:finance-db
+      - name: Testes de integração com banco (perfis e usuários)
+        run: pnpm run test:profiles-db
 
   frontend:
     name: Frontend (build)

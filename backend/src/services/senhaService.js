@@ -24,9 +24,9 @@ const LINK_INVALIDO = 'Link inválido ou expirado. Solicite um novo link em "Esq
 
 // [SEGURANCA] Token de 32 bytes aleatórios (crypto.randomBytes) e validade gravada junto com o
 // hash.
-async function criarLink(usuario, frontendUrl, agora) {
+async function criarLink(usuario, frontendUrl, agora, minutos = VALIDADE_LINK_MINUTOS) {
   const token = crypto.randomBytes(32).toString("base64url");
-  const expiraEm = new Date(agora.getTime() + VALIDADE_LINK_MINUTOS * 60 * 1000);
+  const expiraEm = new Date(agora.getTime() + minutos * 60 * 1000);
   await usuariosRepository.saveResetToken(usuario.id, hashToken(token), expiraEm);
   const base = String(frontendUrl).replace(/\/+$/, "");
   return { expiraEm, link: `${base}/redefinir-senha?token=${token}` };
@@ -60,6 +60,27 @@ function mensagemEmail(usuario, link) {
   return { assunto: "Redefinição de senha — CODE BI", texto, html };
 }
 
+// Convite de conta nova: o mesmo link de definir senha, com validade maior (72 horas).
+export const VALIDADE_CONVITE_HORAS = 72;
+function mensagemConvite(usuario, link) {
+  const texto = [
+    `Olá, ${usuario.nomeUsuario}.`,
+    "",
+    "Você recebeu acesso ao CODE BI.",
+    `Para criar sua senha, abra o link abaixo. Ele vale por ${VALIDADE_CONVITE_HORAS} horas e só pode ser usado uma vez:`,
+    "",
+    link,
+    "",
+    `Depois, entre com o usuário "${usuario.nomeUsuario}" ou com este e-mail.`,
+  ].join("\n");
+  const html = `<p>Olá, ${escapeHtml(usuario.nomeUsuario)}.</p>
+<p>Você recebeu acesso ao CODE BI.</p>
+<p>Para criar sua senha, clique no link abaixo. Ele vale por ${VALIDADE_CONVITE_HORAS} horas e só pode ser usado uma vez.</p>
+<p><a href="${escapeHtml(link)}">Criar minha senha</a></p>
+<p>Depois, entre com o usuário <strong>${escapeHtml(usuario.nomeUsuario)}</strong> ou com este e-mail.</p>`;
+  return { assunto: "Seu acesso ao CODE BI", texto, html };
+}
+
 // [SEGURANCA] Escapa o nome do usuário antes de colocá-lo no HTML do e-mail.
 function escapeHtml(value) {
   return String(value).replace(
@@ -89,6 +110,26 @@ export const senhaService = {
     const { assunto, texto, html } = mensagemEmail(usuario, link);
     await emailService.enviar({ para: usuario.email, assunto, texto, html });
     return true;
+  },
+
+  // Convite feito pelo administrador (conta nova ou reenvio). Devolve o link para o administrador
+  // poder repassá-lo caso o e-mail não chegue; falha no envio não impede o convite.
+  async convidar(usuario, { frontendUrl, agora = new Date() }) {
+    const { link, expiraEm } = await criarLink(
+      usuario,
+      frontendUrl,
+      agora,
+      VALIDADE_CONVITE_HORAS * 60,
+    );
+    const { assunto, texto, html } = mensagemConvite(usuario, link);
+    let emailEnviado = true;
+    try {
+      await emailService.enviar({ para: usuario.email, assunto, texto, html });
+    } catch (error) {
+      emailEnviado = false;
+      console.error("Falha ao enviar o convite por e-mail:", error.message);
+    }
+    return { link, expiraEm, emailEnviado };
   },
 
   // Conferência feita ao abrir a tela do link: se ele já foi usado, expirou ou é

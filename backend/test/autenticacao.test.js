@@ -18,6 +18,8 @@ test("protected API rejects missing, forged, expired and inactive sessions", asy
     status: "ATIVO",
     senhaHash: await bcrypt.hash("admin123", 4),
     versaoSessao: 0,
+    perfil: "ADMINISTRADOR",
+    colaboradorId: null,
   };
   const originalSessions = { ...sessoesRepository };
   const originalLimites = { ...limitesAutenticacaoRepository };
