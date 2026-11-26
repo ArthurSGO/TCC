@@ -50,6 +50,18 @@ O faturamento é recusado quando falta algum parâmetro ou há mais de um possí
 
 Cada faturamento acrescenta uma versão em `historicoCustos`; versões anteriores nunca são apagadas. O cálculo e a gravação ficam em gatilhos do PostgreSQL, então valem para a tela, a importação, a API e escritas diretas no banco.
 
+### Fechamento do mês
+
+- Na tela **Fechamento do mês**, gestores e administradores fecham um mês já terminado e sem horas Pendentes (aprove-as antes em Aprovação de horas). A tela mostra os últimos 12 meses com as horas por status e quem fechou ou reabriu cada um.
+- Com o mês fechado, o banco (gatilho `mes_fechado_trava`) recusa lançar, alterar, excluir ou mover horas com data nele, por qualquer caminho: telas, Minhas horas, importação por planilha (as linhas desse mês voltam com erro) ou SQL direto. Mudar só o status (aprovar, faturar, voltar para Aprovado) continua liberado.
+- Só administradores reabrem um mês. A reabertura registra quem e quando; depois das correções, feche de novo.
+
+```txt
+GET    /api/fechamentos?meses=12        últimos meses com horas por status e o registro do fechamento
+POST   /api/fechamentos/AAAA-MM         fecha (Administrador e Gestor)
+DELETE /api/fechamentos/AAAA-MM         reabre (só Administrador)
+```
+
 ### Corrigir um apontamento faturado
 
 1. Volte o status para Aprovado e salve. A composição atual deixa de valer, mas continua no histórico.
