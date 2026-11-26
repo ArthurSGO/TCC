@@ -20,6 +20,7 @@ import {
   Clock3,
   UserCog,
   CheckCheck,
+  CalendarCheck,
 } from "lucide-react";
 import { resources } from "./config/cadastros.jsx";
 import { AutenticacaoProvider, useAutenticacao } from "./autenticacao/AutenticacaoContext.jsx";
@@ -56,6 +57,10 @@ const AprovacaoHorasPage = pagina(
   () => import("./pages/AprovacaoHorasPage.jsx"),
   "AprovacaoHorasPage",
 );
+const FechamentoMesPage = pagina(
+  () => import("./pages/FechamentoMesPage.jsx"),
+  "FechamentoMesPage",
+);
 const MinhasHorasPage = pagina(() => import("./pages/MinhasHorasPage.jsx"), "MinhasHorasPage");
 
 // Link do menu para um cadastro definido em config/cadastros.jsx.
@@ -91,6 +96,7 @@ const NAV_GROUPS = [
     links: [
       resourceLink("apontamentos"),
       { to: "/aprovacao-horas", label: "Aprovação de horas", icon: CheckCheck },
+      { to: "/fechamento-mes", label: "Fechamento do mês", icon: CalendarCheck },
       { to: "/tarefas", label: "Tarefas e sprints", icon: ListTodo },
       { to: "/premiacao", label: "Premiação", icon: Award },
       { to: "/importacao", label: "Importar horas", icon: FileUp },
@@ -192,6 +198,7 @@ function AppRoutes() {
         >
           <Route path="/dashboard" element={<DashboardGeralPage />} />
           <Route path="/aprovacao-horas" element={<AprovacaoHorasPage />} />
+          <Route path="/fechamento-mes" element={<FechamentoMesPage />} />
           {/* Sem o código na URL, o dashboard individual abre na escolha do projeto/colaborador. */}
           <Route path="/dashboard/projetos" element={<DashboardEntidadePage type="projetos" />} />
           <Route

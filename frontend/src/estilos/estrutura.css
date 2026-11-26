@@ -714,3 +714,16 @@ td.approval-check {
 tr.is-selected td {
   background: color-mix(in srgb, var(--primary, #2563eb) 8%, transparent);
 }
+
+/* Fechamento do mês: quem fechou ou reabriu, abaixo da situação. */
+.closing-detail {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.closing-table td:nth-child(n + 3),
+.closing-table td .primary-button,
+.closing-table td .secondary-button {
+  white-space: nowrap;
+}
