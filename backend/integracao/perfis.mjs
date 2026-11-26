@@ -496,8 +496,23 @@ try {
     assert.equal(Number((await vigenteDa("financeiro")).valorHoraAplicado), 80);
     const painel = async (quem) =>
       JSON.stringify((await chamar(quem, `/dashboard/colaboradores/${ana.id}`)).corpo);
-    assert.doesNotMatch(await painel("gestor"), /valorHora/);
+    assert.doesNotMatch(
+      await painel("gestor"),
+      /"(valorHora|custo|custoBase|bonificacao|percentual|assertividade)":/,
+    );
     assert.match(await painel("financeiro"), /"valorHora":80/);
+    assert.match(await painel("financeiro"), /"custoBase":/);
+    // No dashboard do projeto, o Gestor vê o custo do projeto, mas não o de cada pessoa ou lançamento.
+    const doProjeto = (await chamar("gestor", `/dashboard/projetos/${projeto.id}`)).corpo;
+    assert.ok(doProjeto.resumo.custo > 0);
+    assert.ok(doProjeto.apontamentos.length > 0);
+    assert.ok(
+      doProjeto.apontamentos.every((linha) => !("custo" in linha) && !("custoBase" in linha)),
+    );
+    assert.ok(doProjeto.colaboradores.every((pessoa) => !("custo" in pessoa)));
+    const doProjetoFinanceiro = (await chamar("financeiro", `/dashboard/projetos/${projeto.id}`))
+      .corpo;
+    assert.ok(doProjetoFinanceiro.apontamentos.some((linha) => linha.custo > 0));
     const ExcelJS = (await import("exceljs")).default;
     const cabecalhos = async (quem) => {
       const resposta = await fetch(`${base}/relatorios/indicadores.xlsx`, {
@@ -505,10 +520,37 @@ try {
       });
       const pasta = new ExcelJS.Workbook();
       await pasta.xlsx.load(Buffer.from(await resposta.arrayBuffer()));
-      return pasta.getWorksheet("Apontamentos").getRow(1).values.filter(Boolean);
+      return [
+        ...pasta.getWorksheet("Apontamentos").getRow(1).values.filter(Boolean),
+        ...pasta.getWorksheet("Colaboradores").getRow(1).values.filter(Boolean),
+      ];
     };
-    assert.ok(!(await cabecalhos("gestor")).includes("Valor/hora (R$)"));
+    const doGestor = await cabecalhos("gestor");
+    assert.ok(!doGestor.includes("Valor/hora (R$)"));
+    assert.ok(!doGestor.some((titulo) => /custo|bonificação/i.test(titulo)));
     assert.ok((await cabecalhos("financeiro")).includes("Valor/hora (R$)"));
+    // Relatório gerado: o Gestor baixa o Excel sem a coluna de custo dos apontamentos.
+    const gerado = await chamar("financeiro", "/relatorios", "POST", {
+      projetoIds: [projeto.id],
+      blocos: ["PROJETOS", "APONTAMENTOS"],
+    });
+    assert.equal(gerado.status, 201);
+    const colunasDoGerado = async (quem) => {
+      const resposta = await fetch(`${base}/relatorios/${gerado.corpo.id}/xlsx`, {
+        headers: { Authorization: `Bearer ${tokens[quem]}` },
+      });
+      const pasta = new ExcelJS.Workbook();
+      await pasta.xlsx.load(Buffer.from(await resposta.arrayBuffer()));
+      const aba = pasta.worksheets.find((folha) => /apontamentos/i.test(folha.name));
+      const valores = [];
+      aba.eachRow((linha) => valores.push(...linha.values.filter((v) => typeof v === "string")));
+      return valores;
+    };
+    assert.ok((await colunasDoGerado("financeiro")).includes("Custo"));
+    assert.ok(!(await colunasDoGerado("gestor")).includes("Custo"));
+    const geradoNaTela = (await chamar("gestor", `/relatorios/${gerado.corpo.id}`)).corpo;
+    assert.doesNotMatch(JSON.stringify(geradoNaTela.conteudo.dados.APONTAMENTOS), /"custo"/);
+    assert.match(JSON.stringify(geradoNaTela.conteudo.dados.PROJETOS), /"custo"/);
     assert.equal(
       (
         await chamar("admin", "/usuarios", "POST", {

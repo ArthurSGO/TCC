@@ -36,6 +36,8 @@ const emptyFilters = { dataInicio: "", dataFim: "", projetoIds: [], sprintId: ""
 export function DashboardEntidadePage({ type }) {
   const user = useAutenticacao()?.user;
   const verSalarios = podeVerSalarios(user);
+  // Gestor: sem custo por pessoa nem por lançamento (a API já não manda esses valores).
+  const verCustoPessoal = verSalarios;
   const { id } = useParams();
   const navigate = useNavigate();
   const individual = type === "colaboradores";
@@ -113,8 +115,7 @@ export function DashboardEntidadePage({ type }) {
   function update(event) {
     setFilters((current) => ({ ...current, [event.target.name]: event.target.value }));
   }
-  const cards = [
-    ["Horas registradas", summary ? `${number(summary.horas)} h` : "—", "Apontamentos no recorte"],
+  const cardsDeCusto = [
     [
       "Custo total",
       summary ? money(summary.custo) : "—",
@@ -124,6 +125,11 @@ export function DashboardEntidadePage({ type }) {
     ],
     ["Custo base", summary ? money(summary.custoBase) : "—", "Sem incluir benefícios mensais"],
     ["Bonificação", summary ? money(summary.bonificacao) : "—", "Conforme papel e data das horas"],
+  ];
+  const cards = [
+    ["Horas registradas", summary ? `${number(summary.horas)} h` : "—", "Apontamentos no recorte"],
+    // No dashboard de uma pessoa, o Gestor não vê custos.
+    ...(individual && !verCustoPessoal ? [] : cardsDeCusto),
     individual
       ? ["Projetos no recorte", summary?.projetos ?? "—", "Participação, tarefas ou horas"]
       : [
@@ -374,7 +380,7 @@ export function DashboardEntidadePage({ type }) {
               ...(individual ? [] : [["evolucao", "Evolução"]]),
               ["tarefas", "Tarefas"],
               ["apontamentos", "Apontamentos"],
-              ["equipe", "Participação e custos"],
+              ["equipe", verCustoPessoal ? "Participação e custos" : "Participação"],
               ["auditoria", `Auditoria (${summary.totalOcorrencias})`],
             ].map(([key, label]) => (
               <button
@@ -409,7 +415,7 @@ export function DashboardEntidadePage({ type }) {
               </>
             ) : section === "apontamentos" ? (
               <>
-                <h2>Apontamentos e composição do custo</h2>
+                <h2>{verCustoPessoal ? "Apontamentos e composição do custo" : "Apontamentos"}</h2>
                 <div className="dashboard-table">
                   <table>
                     <thead>
@@ -421,17 +427,21 @@ export function DashboardEntidadePage({ type }) {
                         <th>Horas</th>
                         <th>Papel</th>
                         {verSalarios && <th>Valor/hora</th>}
-                        <th>Bônus</th>
-                        <th>Custo base</th>
-                        <th>Bonificação</th>
-                        <th>Custo total</th>
+                        {verCustoPessoal && (
+                          <>
+                            <th>Bônus</th>
+                            <th>Custo base</th>
+                            <th>Bonificação</th>
+                            <th>Custo total</th>
+                          </>
+                        )}
                         <th>Registro</th>
                       </tr>
                     </thead>
                     <tbody>
                       {!data.apontamentos.length ? (
                         <tr>
-                          <td colSpan={verSalarios ? 12 : 11} className="empty-cell">
+                          <td colSpan={verSalarios ? 12 : 7} className="empty-cell">
                             Sem apontamentos no recorte.
                           </td>
                         </tr>
@@ -455,10 +465,14 @@ export function DashboardEntidadePage({ type }) {
                                 {row.valorHora == null ? "Sem remuneração" : money(row.valorHora)}
                               </td>
                             )}
-                            <td>{number(row.percentual)}%</td>
-                            <td>{money(row.custoBase)}</td>
-                            <td>{money(row.bonificacao)}</td>
-                            <td>{row.semCusto ? "Indisponível" : money(row.custo)}</td>
+                            {verCustoPessoal && (
+                              <>
+                                <td>{number(row.percentual)}%</td>
+                                <td>{money(row.custoBase)}</td>
+                                <td>{money(row.bonificacao)}</td>
+                                <td>{row.semCusto ? "Indisponível" : money(row.custo)}</td>
+                              </>
+                            )}
                             <td>
                               <Link to={`/apontamentos?editar=${row.id}`}>Conferir</Link>
                               <small className="dashboard-detail-note">
@@ -483,27 +497,33 @@ export function DashboardEntidadePage({ type }) {
               </>
             ) : (
               <>
-                <h2>Participação e custos</h2>
+                <h2>{verCustoPessoal ? "Participação e custos" : "Participação"}</h2>
                 {individual ? (
                   <>
                     <div className="dashboard-table">
                       <table>
                         <caption>
-                          Custos individuais por projeto, sem atribuir orçamento integral à pessoa.
+                          {verCustoPessoal
+                            ? "Custos individuais por projeto, sem atribuir orçamento integral à pessoa."
+                            : "Horas da pessoa em cada projeto do recorte."}
                         </caption>
                         <thead>
                           <tr>
                             <th>Projeto</th>
                             <th>Horas próprias</th>
-                            <th>Custo base</th>
-                            <th>Bonificação</th>
-                            <th>Custo total</th>
+                            {verCustoPessoal && (
+                              <>
+                                <th>Custo base</th>
+                                <th>Bonificação</th>
+                                <th>Custo total</th>
+                              </>
+                            )}
                           </tr>
                         </thead>
                         <tbody>
                           {!data.projetos.length ? (
                             <tr>
-                              <td colSpan={5} className="empty-cell">
+                              <td colSpan={verCustoPessoal ? 5 : 2} className="empty-cell">
                                 Sem projetos neste recorte.
                               </td>
                             </tr>
@@ -514,16 +534,20 @@ export function DashboardEntidadePage({ type }) {
                                   <Link to={`/dashboard/projetos/${row.id}`}>{row.nome}</Link>
                                 </td>
                                 <td>{number(row.horas)} h</td>
-                                <td>{money(row.custoBase)}</td>
-                                <td>{money(row.bonificacao)}</td>
-                                <td>
-                                  {money(row.custo)}
-                                  {row.horasSemCusto > 0 && (
-                                    <small className="dashboard-detail-note">
-                                      Parcial · {number(row.horasSemCusto)} h sem custo
-                                    </small>
-                                  )}
-                                </td>
+                                {verCustoPessoal && (
+                                  <>
+                                    <td>{money(row.custoBase)}</td>
+                                    <td>{money(row.bonificacao)}</td>
+                                    <td>
+                                      {money(row.custo)}
+                                      {row.horasSemCusto > 0 && (
+                                        <small className="dashboard-detail-note">
+                                          Parcial · {number(row.horasSemCusto)} h sem custo
+                                        </small>
+                                      )}
+                                    </td>
+                                  </>
+                                )}
                               </tr>
                             ))
                           )}
@@ -544,20 +568,28 @@ export function DashboardEntidadePage({ type }) {
                   <>
                     <div className="dashboard-table">
                       <table>
-                        <caption>Custos por colaborador no recorte.</caption>
+                        <caption>
+                          {verCustoPessoal
+                            ? "Custos por colaborador no recorte."
+                            : "Horas por colaborador no recorte."}
+                        </caption>
                         <thead>
                           <tr>
                             <th>Colaborador</th>
                             <th>Horas</th>
-                            <th>Custo base</th>
-                            <th>Bonificação</th>
-                            <th>Custo total</th>
+                            {verCustoPessoal && (
+                              <>
+                                <th>Custo base</th>
+                                <th>Bonificação</th>
+                                <th>Custo total</th>
+                              </>
+                            )}
                           </tr>
                         </thead>
                         <tbody>
                           {!data.colaboradores.length ? (
                             <tr>
-                              <td colSpan={5} className="empty-cell">
+                              <td colSpan={verCustoPessoal ? 5 : 2} className="empty-cell">
                                 Sem horas registradas.
                               </td>
                             </tr>
@@ -568,16 +600,20 @@ export function DashboardEntidadePage({ type }) {
                                   <Link to={`/dashboard/colaboradores/${row.id}`}>{row.nome}</Link>
                                 </td>
                                 <td>{number(row.horas)} h</td>
-                                <td>{money(row.custoBase)}</td>
-                                <td>{money(row.bonificacao)}</td>
-                                <td>
-                                  {money(row.custo)}
-                                  {row.horasSemCusto > 0 && (
-                                    <small className="dashboard-detail-note">
-                                      Parcial · {number(row.horasSemCusto)} h sem custo
-                                    </small>
-                                  )}
-                                </td>
+                                {verCustoPessoal && (
+                                  <>
+                                    <td>{money(row.custoBase)}</td>
+                                    <td>{money(row.bonificacao)}</td>
+                                    <td>
+                                      {money(row.custo)}
+                                      {row.horasSemCusto > 0 && (
+                                        <small className="dashboard-detail-note">
+                                          Parcial · {number(row.horasSemCusto)} h sem custo
+                                        </small>
+                                      )}
+                                    </td>
+                                  </>
+                                )}
                               </tr>
                             ))
                           )}

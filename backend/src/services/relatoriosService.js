@@ -266,17 +266,24 @@ export async function montarPlanilhaIndicadores(relatorio, { geradoEm, ocultarSa
     colunas: colunasClientes,
     linhas: relatorio.clientes,
   });
+  // [SEGURANCA] Perfil Gestor: sem valor/hora e sem custos por pessoa ou por lançamento.
+  const semCustoPessoal = (colunas) =>
+    ocultarSalarios
+      ? colunas.filter(
+          (coluna) =>
+            !["valorHora", "custoBase", "percentual", "bonificacao", "custo"].includes(
+              coluna.chave,
+            ),
+        )
+      : colunas;
   escreverTabela(pasta.addWorksheet("Colaboradores"), {
     nome: "Colaboradores",
-    colunas: colunasColaboradores,
+    colunas: semCustoPessoal(colunasColaboradores),
     linhas: agregarColaboradores(relatorio.apontamentos),
   });
   escreverTabela(pasta.addWorksheet("Apontamentos"), {
     nome: "Apontamentos",
-    // [SEGURANCA] Perfil Gestor: sem a coluna de valor/hora.
-    colunas: ocultarSalarios
-      ? colunasApontamentos.filter((coluna) => coluna.chave !== "valorHora")
-      : colunasApontamentos,
+    colunas: semCustoPessoal(colunasApontamentos),
     linhas: relatorio.apontamentos.map((linha) => ({
       ...linha,
       data: dia(linha.data),

@@ -4,6 +4,7 @@
  * fica guardado.
  */
 
+import { podeVerSalarios } from "../http/middlewares/permitirPerfis.js";
 import PDFDocument from "pdfkit";
 import { relatoriosGeradosService } from "./relatoriosGeradosService.js";
 import { relatoriosGeradosRepository } from "../repositories/relatoriosGeradosRepository.js";
@@ -359,6 +360,12 @@ const formatoIndicador = (bloco, rotulo) =>
 // Tabelas do bloco; nas de projetos e clientes, só as colunas escolhidas (o nome sempre aparece).
 function tabelasDoBloco(bloco, conteudo) {
   const listas = tabelas[bloco](conteudo.dados[bloco]);
+  // [SEGURANCA] Perfil Gestor: o custo de cada lançamento sai do arquivo.
+  if (bloco === "APONTAMENTOS" && conteudo.ocultarCustosPessoais)
+    return listas.map((tabela) => ({
+      ...tabela,
+      colunas: tabela.colunas.filter((coluna) => coluna.chave !== "custo"),
+    }));
   const colunas =
     bloco === "PROJETOS"
       ? conteudo.opcoes?.colunasProjetos
@@ -736,16 +743,22 @@ async function registrar(relatorioId, formato, usuario) {
     });
 }
 
+// Quem não vê dados salariais recebe o arquivo sem o custo de cada lançamento.
+function paraOPerfil(relatorio, usuario) {
+  if (podeVerSalarios(usuario)) return relatorio;
+  return { ...relatorio, conteudo: { ...relatorio.conteudo, ocultarCustosPessoais: true } };
+}
+
 export const relatoriosArquivosService = {
   // [SERVICE] Busca o relatório, confere a versão, monta o PDF e registra o download.
   async pdf(id, usuario) {
-    const relatorio = await relatoriosGeradosService.buscar(id);
+    const relatorio = paraOPerfil(await relatoriosGeradosService.buscar(id), usuario);
     const arquivo = await montarPdfRelatorio(relatorio);
     await registrar(relatorio.id, "PDF", usuario);
     return { arquivo, nome: nomeArquivo(relatorio, "pdf") };
   },
   async xlsx(id, usuario) {
-    const relatorio = await relatoriosGeradosService.buscar(id);
+    const relatorio = paraOPerfil(await relatoriosGeradosService.buscar(id), usuario);
     const arquivo = await montarExcelRelatorio(relatorio);
     await registrar(relatorio.id, "XLSX", usuario);
     return { arquivo, nome: nomeArquivo(relatorio, "xlsx") };

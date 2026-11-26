@@ -103,21 +103,50 @@ test("/health/pronto informa se o banco responde", async () => {
   }
 });
 
-test("Gestor não recebe valor/hora em nenhum nível da resposta", async () => {
+test("Gestor não recebe valor/hora nem custo por pessoa ou por lançamento", async () => {
   const { semSalarios } = await import("../src/http/middlewares/ocultarSalarios.js");
   assert.deepEqual(
     semSalarios({
-      custo: 120,
-      valorHora: 80,
-      linhas: [{ valorHora: 80, horas: 1.5, itemTabela: { valorHora: 80 } }],
-      configuracoesFinanceiras: [{ nivelAplicado: "Pleno I", valorHoraAplicado: 80 }],
-      vazio: null,
+      resumo: { custo: 500, horas: 10 },
+      projetos: [{ id: 1, nome: "P", custo: 500, custoBase: 450 }],
+      apontamentos: [
+        {
+          id: 9,
+          colaboradorId: 3,
+          horas: 1.5,
+          valorHora: 80,
+          custoBase: 120,
+          percentual: 10,
+          custo: 132,
+        },
+      ],
+      colaboradores: [{ id: 3, nome: "Ana", horas: 1.5, custo: 132, bonificacao: 12 }],
+      configuracoesFinanceiras: [
+        { nivelAplicado: "Pleno I", valorHoraAplicado: 80, itemTabela: {} },
+      ],
+      ocorrencias: [{ tipo: "SEM_TAREFA", colaborador: "Ana" }],
     }),
     {
-      custo: 120,
-      linhas: [{ horas: 1.5 }],
+      resumo: { custo: 500, horas: 10 },
+      projetos: [{ id: 1, nome: "P", custo: 500, custoBase: 450 }],
+      apontamentos: [{ id: 9, colaboradorId: 3, horas: 1.5 }],
+      colaboradores: [{ id: 3, nome: "Ana", horas: 1.5 }],
       configuracoesFinanceiras: [{ nivelAplicado: "Pleno I" }],
-      vazio: null,
+      ocorrencias: [{ tipo: "SEM_TAREFA", colaborador: "Ana" }],
+    },
+  );
+  // No dashboard de uma pessoa, nenhum custo, bônus, orçamento ou assertividade.
+  assert.deepEqual(
+    semSalarios(
+      {
+        resumo: { horas: 10, custo: 500, assertividade: 90, totalOcorrencias: 2 },
+        projetos: [{ id: 1, nome: "P", horas: 10, custo: 500, orcamento: 9000 }],
+      },
+      { tudo: true },
+    ),
+    {
+      resumo: { horas: 10, totalOcorrencias: 2 },
+      projetos: [{ id: 1, nome: "P", horas: 10 }],
     },
   );
 });

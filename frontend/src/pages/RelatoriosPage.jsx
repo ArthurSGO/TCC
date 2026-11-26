@@ -1109,11 +1109,16 @@ const conteudoDoBloco = {
         { titulo: "Colaborador", valor: (row) => row.colaborador, largura: 120 },
         { titulo: "Horas", valor: (row) => `${number(row.horas)} h` },
         { titulo: "Status", valor: (row) => ROTULO_STATUS_HORAS[row.status] ?? row.status },
-        {
-          titulo: "Custo",
-          valor: (row) =>
-            row.semCusto ? `${money(row.custo)} (sem valor/hora)` : money(row.custo),
-        },
+        // Para o Gestor a API não manda o custo de cada lançamento: a coluna some.
+        ...(dados.linhas.some((row) => "custo" in row)
+          ? [
+              {
+                titulo: "Custo",
+                valor: (row) =>
+                  row.semCusto ? `${money(row.custo)} (sem valor/hora)` : money(row.custo),
+              },
+            ]
+          : []),
         { titulo: "Descrição", valor: (row) => row.descricao || "—", largura: 200 },
       ]}
     />
