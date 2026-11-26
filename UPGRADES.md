@@ -9,12 +9,13 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Erros 500 sem detalhes internos.** `tratamentoErros.js` devolve `error.message` e `stack` de erros inesperados, e o `NODE_ENV` padrão é `development`. Em produção, responder só uma mensagem genérica e registrar o erro no log.
 - [x] **`JWT_SECRET` obrigatório.** A API sobe sem o segredo e o `.env.example` sugere `"dev-secret"`. Recusar subir sem segredo (e com segredo fraco em produção).
 - [x] **Cabeçalhos de segurança HTTP** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` etc.).
-- [ ] **Salário e valor/hora visíveis para qualquer usuário logado** — resolvido junto com perfis (item 2).
+- [ ] **Salário e valor/hora visíveis para qualquer gestor:** hoje o Gestor vê remuneração e financeiro do colaborador; um perfil Financeiro (ou esconder esses dados do Gestor) resolveria.
 
 ## 2. Produto
 
-- [ ] **Perfis e tela de usuários.** Hoje as contas só são criadas pelo seed ou pelo terminal. Mínimo: admin, gestor e colaborador, com cada usuário ligado ao seu cadastro de colaborador.
-- [ ] **Colaborador lançando as próprias horas**, com envio para aprovação, lembretes e fechamento do mês (o fluxo Pendente → Aprovado → Faturado já existe).
+- [x] **Perfis e tela de usuários.** Administrador, Gestor e Colaborador; contas criadas na tela Usuários com convite por e-mail; vínculo do usuário com o colaborador.
+- [x] **Colaborador lançando as próprias horas** (Minhas horas, só nos projetos da equipe e só pendentes).
+- [ ] **Aprovação em lote, lembretes e fechamento do mês** para as horas lançadas pelos colaboradores.
 - [ ] **Configurações da empresa:** fuso (`America/Sao_Paulo` e `-03:00` fixos no código), moeda e remetente dos e-mails (`MAIL_FROM` padrão ainda diz "CODE BI").
 - [ ] **Listas editáveis:** cargos, níveis e departamentos estão fixos em `backend/src/schemas/opcoesCadastro.js`.
 - [ ] **Avisos por e-mail:** horas aprovadas/rejeitadas e lembrete semanal de lançamento.
