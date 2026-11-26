@@ -818,6 +818,7 @@ async function main() {
     ...extra,
   });
   const historico = [];
+  const limiteHistorico = data(HOJE).getTime();
   for (let k = 0; k < 32; k++) {
     const a = pick(apontamentos.filter((x) => x.status !== "FATURADO"));
     const excluido = k % 4 === 3;
@@ -844,7 +845,7 @@ async function main() {
       dadosAnteriores: anterior,
       dadosNovos: novo,
       usuarioId: pick([1, 2]),
-      createdAt: new Date(a.createdAt.getTime() + int(1, 5) * DIA),
+      createdAt: new Date(Math.min(a.createdAt.getTime() + int(1, 5) * DIA, limiteHistorico)),
     });
   }
   await inserir("historicoApontamento", historico);
