@@ -16,7 +16,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Perfis e tela de usuários.** Administrador, Gestor e Colaborador; contas criadas na tela Usuários com convite por e-mail; vínculo do usuário com o colaborador.
 - [x] **Colaborador lançando as próprias horas** (Minhas horas, só nos projetos da equipe e só pendentes).
 - [x] **Aprovação em lote** das horas pendentes (marcadas ou pelo filtro), com histórico de quem aprovou.
-- [ ] **Lembretes por e-mail** para quem não lançou horas na semana e aviso ao colaborador quando as horas são aprovadas.
+- [x] **Lembretes por e-mail:** lembrete semanal (automático às segundas e manual) para quem não lançou horas e aviso ao colaborador quando as horas são aprovadas.
 - [x] **Fechamento do mês:** mês terminado e sem pendentes é fechado; o banco trava lançar, alterar e excluir horas nele; só o administrador reabre.
 - [ ] **Configurações da empresa:** fuso (`America/Sao_Paulo` e `-03:00` fixos no código), moeda e remetente dos e-mails (`MAIL_FROM` padrão ainda diz "CODE BI").
 - [ ] **Listas editáveis:** cargos, níveis e departamentos estão fixos em `backend/src/schemas/opcoesCadastro.js`.

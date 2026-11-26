@@ -50,6 +50,18 @@ O faturamento é recusado quando falta algum parâmetro ou há mais de um possí
 
 Cada faturamento acrescenta uma versão em `historicoCustos`; versões anteriores nunca são apagadas. O cálculo e a gravação ficam em gatilhos do PostgreSQL, então valem para a tela, a importação, a API e escritas diretas no banco.
 
+### Avisos por e-mail
+
+- **Horas aprovadas:** quando horas Pendentes viram Aprovadas (em lote ou uma a uma), cada colaborador com conta ativa recebe um único e-mail com quantos lançamentos e quantas horas foram aprovados e por quem. Quem aprova as próprias horas não recebe.
+- **Lembrete semanal:** às segundas, a partir de `LEMBRETE_HORA` (padrão 9h, horário de Brasília), quem tem conta ativa, está na equipe de algum projeto ativo e lançou menos que `LEMBRETE_META_HORAS` na semana anterior (padrão 0: só quem não lançou nada) recebe um lembrete com o link de Minhas horas.
+- Na tela Aprovação de horas, gestores e administradores veem quem recebe o lembrete da semana anterior e podem enviar na hora. A tabela `lembretes_envios` garante um lembrete por pessoa e semana, mesmo com o envio automático e o manual; se o e-mail falha, a pessoa volta para a lista.
+- Os e-mails saem depois da resposta e falhas de envio só vão para o log do servidor. `EMAIL_AVISOS=false` desliga os dois avisos; `LEMBRETE_AUTOMATICO=false` deixa o lembrete só manual.
+
+```txt
+GET    /api/lembretes/semana   quem recebe o lembrete da semana anterior e quem já recebeu
+POST   /api/lembretes/semana   envia para quem ainda não recebeu; responde { enviados, jaEnviados, falhas }
+```
+
 ### Fechamento do mês
 
 - Na tela **Fechamento do mês**, gestores e administradores fecham um mês já terminado e sem horas Pendentes (aprove-as antes em Aprovação de horas). A tela mostra os últimos 12 meses com as horas por status e quem fechou ou reabriu cada um.

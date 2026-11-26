@@ -632,6 +632,8 @@ FRONTEND_URL="http://localhost:5173"
 # CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 ```
 
+Opcionais dos avisos por e-mail (ver [docs/apontamentos.md](docs/apontamentos.md)): `EMAIL_AVISOS=false` desliga o aviso de horas aprovadas e o lembrete semanal; `LEMBRETE_AUTOMATICO=false` deixa o lembrete só manual; `LEMBRETE_HORA` (padrão 9) e `LEMBRETE_META_HORAS` (padrão 0, avisa só quem não lançou nada).
+
 `JWT_SECRET` é obrigatório: sem ele a API não sobe. Em produção (`NODE_ENV=production`), use pelo menos 32 caracteres aleatórios.
 
 Front-end:
