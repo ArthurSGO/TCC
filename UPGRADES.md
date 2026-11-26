@@ -31,7 +31,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 
 ## 4. Código
 
-- [ ] **Dividir telas e serviços grandes:** `CadastroPage.jsx` (~1600 linhas), `PremiacaoPage.jsx` (~1450), `RelatoriosPage.jsx` (~1200), `importacaoApontamentosService.js` (~1250).
+- [x] **Dividir telas e serviços grandes:** `CadastroPage.jsx` (1636 → ~1130 linhas, com `CampoCadastro`, `TabelaCadastro` e `AjudaCadastro`), `PremiacaoPage.jsx` (1446 → ~1025), `RelatoriosPage.jsx` (1212 → ~760, com `RelatorioPrevia`) e `importacaoApontamentosService.js` (1271 → ~690, com `importacaoModelo.js` e `importacaoDefinicoes.js`).
 - [x] **Autenticação no mesmo padrão do resto:** `autenticacaoController`, `autenticacaoService` e `autenticacaoSchemas`; a rota só liga os limites de tentativas ao controller.
 - [x] **Atualizar dependências:** nodemailer 9 → 10, pdfkit 0.17 → 0.21 e as versões compatíveis de todas as outras.
 - [ ] **Prisma 6 → 7** (muda a conexão com o banco para adaptadores e a configuração do client).

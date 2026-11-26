@@ -4,17 +4,13 @@
  * config/cadastros.jsx. Formulário de cadastro/edição no topo e tabela com busca e filtro embaixo.
  */
 
-import { TextoAutoAjustavel } from "../components/comum/TextoAutoAjustavel.jsx";
 import { DialogoExclusaoProjeto } from "../components/projetos/DialogoExclusaoProjeto.jsx";
-import { DialogoAjuda } from "../components/comum/DialogoAjuda.jsx";
+import { AjudaCadastro } from "../components/cadastro/AjudaCadastro.jsx";
+import { TabelaCadastro } from "../components/cadastro/TabelaCadastro.jsx";
 import { DialogoConfirmacao } from "../components/comum/DialogoConfirmacao.jsx";
-import {
-  ITENS_POR_PAGINA,
-  PaginacaoTabela,
-  usePaginacao,
-} from "../components/comum/PaginacaoTabela.jsx";
+import { ITENS_POR_PAGINA, usePaginacao } from "../components/comum/PaginacaoTabela.jsx";
 import { HistoricoApontamentos } from "../components/apontamentos/HistoricoApontamentos.jsx";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import React from "react";
 import { useAutenticacao } from "../autenticacao/AutenticacaoContext.jsx";
 import { podeVerSalarios } from "../autenticacao/perfis.js";
@@ -24,100 +20,27 @@ import {
   UserRound,
   Check,
   Clock3,
-  Edit3,
   History,
   Plus,
   RotateCcw,
   Save,
-  Search,
-  Trash2,
-  Archive,
-  UsersRound,
-  WalletCards,
   X,
-  BarChart3,
 } from "lucide-react";
 import { api } from "../api/conexao.js";
 import { FinanceiroColaborador } from "../components/financeiro/FinanceiroColaborador.jsx";
 import { EquipeProjeto } from "../components/projetos/EquipeProjeto.jsx";
-import { SelecaoComBusca } from "../components/comum/SelecaoComBusca.jsx";
 import { AcoesPagina } from "../components/comum/AcoesPagina.jsx";
 import { BonificacaoPapeis } from "../components/financeiro/BonificacaoPapeis.jsx";
 import { useValorMaisRecente, useEscopoRequisicao } from "../hooks/useEscopoRequisicao.js";
 import { EquipeInicialProjeto } from "../components/projetos/EquipeInicialProjeto.jsx";
 import { temNomeESobrenome } from "../utils/formatosCadastro.js";
-
-// Formulário vazio a partir da lista de campos do cadastro.
-function getInitialForm(fields, isEditing = false) {
-  return fields.reduce((accumulator, field) => {
-    if (field.hiddenOnCreate && !isEditing) {
-      return accumulator;
-    }
-
-    accumulator[field.name] = field.defaultValue ?? "";
-    return accumulator;
-  }, {});
-}
-
-function toInputDate(value) {
-  if (!value) {
-    return "";
-  }
-
-  return String(value).slice(0, 10);
-}
-
-function readValue(item, column) {
-  if (column.render) {
-    return column.render(item);
-  }
-
-  return item[column.key] ?? "-";
-}
-
-// Monta o corpo enviado à API: converte números e datas e, na edição, manda só os
-// campos alterados.
-// Projetos finalizados: voltar para Ativo pede confirmação (Pausado volta direto).
-const PROJETO_FINALIZADO = { CANCELADO: "cancelado", ENCERRADO: "encerrado" };
-
-function buildPayload(fields, formData, isEditing, originalRecord) {
-  return fields.reduce((payload, field) => {
-    if (field.hiddenOnCreate && !isEditing) {
-      return payload;
-    }
-
-    const value = formData[field.name];
-
-    if (
-      field.clearable &&
-      isEditing &&
-      (value === "" || value === null) &&
-      originalRecord?.[field.name]
-    ) {
-      payload[field.name] = null;
-      return payload;
-    }
-
-    if (value !== "" && value !== null && value !== undefined) {
-      const parsedValue = field.parse ? field.parse(value) : value;
-      if (isEditing && originalRecord) {
-        const previous =
-          field.type === "date"
-            ? toInputDate(originalRecord[field.name])
-            : originalRecord[field.name];
-        if (
-          field.parse
-            ? Number(parsedValue) === Number(previous ?? NaN)
-            : String(parsedValue) === String(previous ?? "")
-        )
-          return payload;
-      }
-      payload[field.name] = parsedValue;
-    }
-
-    return payload;
-  }, {});
-}
+import { CampoCadastro } from "../components/cadastro/CampoCadastro.jsx";
+import {
+  PROJETO_FINALIZADO,
+  buildPayload,
+  getInitialForm,
+  toInputDate,
+} from "../utils/formularioCadastro.js";
 
 // Componente da tela; config = item de cadastros.jsx do cadastro aberto.
 export function CadastroPage({ config }) {
@@ -783,251 +706,32 @@ export function CadastroPage({ config }) {
   }
 
   // Desenha cada tipo de campo (texto, número, data, seleção, CEP, CNPJ...).
-  function renderField(field) {
-    const commonProps = {
-      id: field.name,
-      name: field.name,
-      inputMode: field.inputMode,
-      pattern: field.pattern,
-      value: formData[field.name] ?? "",
-      required: field.required || (field.requiredOnCreate && !isEditing),
-      "aria-invalid": Boolean(fieldErrors[field.name]),
-      "aria-describedby": fieldErrors[field.name] ? `${field.name}-error` : undefined,
-      disabled: consultingCnpj || saving,
-      onChange: (event) => {
-        const raw = field.noNumbers
-          ? event.target.value.replace(/\p{N}/gu, "")
-          : event.target.value;
-        const value = field.format ? field.format(raw) : raw;
-        setFieldErrors((current) => ({ ...current, [field.name]: "" }));
-        setFormData((current) => ({ ...current, [field.name]: value }));
-        if (isClient && field.name === "cep") handleCepChange(value);
-      },
-    };
-
-    if (field.name === "cnpj" && config.cnpjLookup) {
-      return (
-        <div className="cnpj-input-row">
-          <input
-            {...commonProps}
-            type="text"
-            maxLength={field.maxLength}
-            placeholder={field.placeholder}
-          />
-          <button
-            type="button"
-            className="secondary-button"
-            onClick={handleCnpjLookup}
-            disabled={consultingCnpj || saving}
-            aria-label="Consultar CNPJ"
-          >
-            {consultingCnpj ? "Consultando…" : "Consultar CNPJ"}
-          </button>
-        </div>
-      );
-    }
-
-    if (isClient && field.name === "cep") {
-      return (
-        <div className="cep-input">
-          <input
-            {...commonProps}
-            type="text"
-            maxLength={field.maxLength}
-            placeholder={field.placeholder}
-            aria-describedby={cepFeedback ? "cep-feedback" : undefined}
-            aria-busy={consultingCep}
-          />
-          {cepFeedback && (
-            <small id="cep-feedback" className="field-help" role="status">
-              {cepFeedback}
-            </small>
-          )}
-        </div>
-      );
-    }
-
-    if (field.type === "catalog-select") {
-      const options = catalog[field.catalog] || [];
-      const original = isEditing ? String(originalRecord?.[field.name] ?? "") : "";
-      const legacy = original && !options.includes(original) ? [original] : [];
-      return (
-        <select
-          {...commonProps}
-          disabled={
-            commonProps.disabled ||
-            loadingOptions.catalog ||
-            Boolean(optionErrors.catalog) ||
-            (options.length === 0 && !legacy.length)
-          }
-        >
-          <option value="">Selecione...</option>
-          {legacy.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-          {options.map((option) => (
-            <option key={option} value={option}>
-              {option}
-            </option>
-          ))}
-        </select>
-      );
-    }
-
-    if (field.type === "select") {
-      return (
-        <select {...commonProps}>
-          {field.options.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      );
-    }
-
-    if (field.type === "cliente") {
-      const clienteOptions = clientes
-        .filter((cliente) => cliente.status === "ATIVO")
-        .map((cliente) => ({
-          value: String(cliente.id),
-          label: cliente.nome,
-        }));
-      if (
-        originalRecord?.clienteId &&
-        !clienteOptions.some((option) => option.value === String(originalRecord.clienteId))
-      )
-        clienteOptions.push({
-          value: String(originalRecord.clienteId),
-          label: `${originalRecord.cliente?.nome || "Cliente do projeto"}${originalRecord.cliente?.status === "INATIVO" ? " (inativo)" : " (vínculo atual)"}`,
-        });
-
-      return (
-        <SelecaoComBusca
-          id={field.name}
-          name={field.name}
-          options={clienteOptions}
-          value={formData[field.name] ?? ""}
-          onChange={commonProps.onChange}
-          placeholder="Buscar cliente..."
-          required={field.required}
-          error={fieldErrors[field.name]}
-          disabled={saving || loadingOptions.clientes || Boolean(optionErrors.clientes)}
-        />
-      );
-    }
-
-    if (field.type === "projeto") {
-      const projetoOptions = projetos.map((projeto) => ({
-        value: String(projeto.id),
-        label: projeto.nome,
-      }));
-      if (
-        originalRecord?.projetoId &&
-        !projetoOptions.some((option) => option.value === String(originalRecord.projetoId))
-      )
-        projetoOptions.push({
-          value: String(originalRecord.projetoId),
-          label: originalRecord.projeto?.nome || "Projeto do registro",
-        });
-
-      return (
-        <SelecaoComBusca
-          id={field.name}
-          name={field.name}
-          options={projetoOptions}
-          value={formData[field.name] ?? ""}
-          onChange={(event) => {
-            commonProps.onChange(event);
-            setFormData((current) => ({ ...current, tarefaId: "" }));
-          }}
-          placeholder="Buscar projeto..."
-          required={field.required}
-          error={fieldErrors[field.name]}
-          disabled={saving || loadingOptions.projetos || Boolean(optionErrors.projetos)}
-        />
-      );
-    }
-
-    if (field.type === "tarefa") {
-      const tarefaOptions = [
-        { value: "", label: "Sem tarefa" },
-        ...tarefas
-          .filter((task) => task.statusRegistro === "ATIVO" || task.id === originalRecord?.tarefaId)
-          .map((task) => ({
-            value: String(task.id),
-            label: `${task.titulo}${task.statusRegistro === "INATIVO" ? " (arquivada)" : ""}`,
-          })),
-      ];
-
-      return (
-        <SelecaoComBusca
-          id={field.name}
-          name={field.name}
-          options={tarefaOptions}
-          value={formData[field.name] ?? ""}
-          onChange={commonProps.onChange}
-          placeholder={loadingTarefas ? "Carregando tarefas…" : "Sem tarefa"}
-          required={field.required}
-          error={fieldErrors[field.name]}
-          disabled={saving || loadingTarefas || !formData.projetoId || Boolean(taskLoadError)}
-        />
-      );
-    }
-
-    if (field.type === "colaborador") {
-      const colaboradorOptions = colaboradores.map((colaborador) => ({
-        value: String(colaborador.id),
-        label: colaborador.nomeCompleto,
-      }));
-      if (
-        originalRecord?.colaboradorId &&
-        !colaboradorOptions.some((option) => option.value === String(originalRecord.colaboradorId))
-      )
-        colaboradorOptions.push({
-          value: String(originalRecord.colaboradorId),
-          label: originalRecord.colaborador?.nomeCompleto || "Colaborador do registro",
-        });
-
-      return (
-        <SelecaoComBusca
-          id={field.name}
-          name={field.name}
-          options={colaboradorOptions}
-          value={formData[field.name] ?? ""}
-          onChange={commonProps.onChange}
-          placeholder="Buscar colaborador..."
-          required={field.required}
-          error={fieldErrors[field.name]}
-          disabled={saving || loadingOptions.colaboradores || Boolean(optionErrors.colaboradores)}
-        />
-      );
-    }
-
-    if (field.type === "texto-longo") {
-      return (
-        <TextoAutoAjustavel
-          {...commonProps}
-          className="texto-auto"
-          maxLength={field.maxLength}
-          placeholder={field.placeholder}
-        />
-      );
-    }
-
-    return (
-      <input
-        {...commonProps}
-        type={field.type}
-        maxLength={field.maxLength || (config.cnpjLookup ? 255 : undefined)}
-        min={field.min}
-        step={field.step}
-        placeholder={field.placeholder}
-      />
-    );
-  }
+  const contextoCampo = {
+    formData,
+    setFormData,
+    isEditing,
+    fieldErrors,
+    setFieldErrors,
+    consultingCnpj,
+    saving,
+    isClient,
+    handleCepChange,
+    config,
+    handleCnpjLookup,
+    cepFeedback,
+    consultingCep,
+    catalog,
+    originalRecord,
+    loadingOptions,
+    optionErrors,
+    clientes,
+    projetos,
+    tarefas,
+    loadingTarefas,
+    taskLoadError,
+    colaboradores,
+  };
+  const renderField = (field) => <CampoCadastro field={field} contexto={contextoCampo} />;
 
   // Link vindo do Dashboard Geral com uma pendência: `?equipe=<projeto>&colaborador=<id>&data=`
   // ou `?financeiro=<colaborador>&data=`. Só vale para o registro que o link abriu.
@@ -1082,74 +786,11 @@ export function CadastroPage({ config }) {
           <span className="eyebrow">Cadastro</span>
           <div className="dashboard-title-row">
             <h1>{config.title}</h1>
-            <DialogoAjuda title={`Ajuda — ${config.title}`}>
-              {config.fields
-                .filter((field) => field.help)
-                .map((field) => (
-                  <section key={field.name}>
-                    <h3>{field.label}</h3>
-                    <p>{field.help}</p>
-                  </section>
-                ))}
-              {isClient && (
-                <section>
-                  <h3>Cadastro de clientes</h3>
-                  <p>
-                    Escolha Pessoa Física ou Pessoa Jurídica para abrir o cadastro. Para empresas,
-                    informe o CNPJ e consulte para preencher os dados, ou preencha manualmente.
-                    Confira os dados antes de salvar.
-                  </p>
-                  <p>
-                    E-mail e telefone não podem se repetir entre pessoas físicas. Contatos sem
-                    preenchimento continuam opcionais.
-                  </p>
-                </section>
-              )}
-              {gerenciaFinanceiro && (
-                <section>
-                  <h3>Configuração financeira</h3>
-                  <p>
-                    Use a ação Financeiro na lista para definir o nível, valor/hora e benefícios
-                    (informativos, fora do custo) de cada colaborador. Cargo e papel no projeto são
-                    definidos separadamente. A ajuda do painel financeiro explica as vigências e o
-                    histórico.
-                  </p>
-                </section>
-              )}
-              {config.teamManager && (
-                <section>
-                  <h3>Equipe do projeto</h3>
-                  <p>
-                    Na criação, selecione vários colaboradores e preencha papel e entrada. O projeto
-                    pode ser salvo sem equipe para planejamento; novas horas exigem ao menos um
-                    colaborador ativo com participação válida na data trabalhada.
-                  </p>
-                  <p>
-                    Use a ação Equipe na lista para vincular colaboradores, definir o papel e as
-                    datas de participação. A ajuda do painel de equipe explica as alterações de
-                    papel.
-                  </p>
-                </section>
-              )}
-              {config.key === "remuneracoes" && (
-                <section>
-                  <h3>Bonificação por papel</h3>
-                  <p>
-                    Os percentuais são definidos na seção Bonificação por papel no projeto, que
-                    possui sua própria ajuda.
-                  </p>
-                </section>
-              )}
-              {!isClient && (
-                <section>
-                  <h3>Cadastro e consulta</h3>
-                  <p>
-                    Preencha os campos e clique em Salvar. Use a busca e o filtro de status para
-                    localizar registros; a ação Editar carrega os dados no formulário.
-                  </p>
-                </section>
-              )}
-            </DialogoAjuda>
+            <AjudaCadastro
+              config={config}
+              isClient={isClient}
+              gerenciaFinanceiro={gerenciaFinanceiro}
+            />
           </div>
         </div>
         <AcoesPagina
@@ -1391,170 +1032,20 @@ export function CadastroPage({ config }) {
             </div>
           </div>
 
-          <div className="table-panel">
-            <div className="table-toolbar">
-              <label className="search-field">
-                <Search size={18} />
-                <input
-                  value={filters.busca}
-                  onChange={(event) => mudarFiltro("busca", event.target.value)}
-                  placeholder="Buscar"
-                />
-              </label>
-
-              <select
-                value={filters.status}
-                onChange={(event) => mudarFiltro("status", event.target.value)}
-                title="Filtrar por status"
-              >
-                <option value="">Todos</option>
-                {config.fields
-                  .find((field) => field.name === "status")
-                  ?.options.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-              </select>
-            </div>
-
-            <div className="table-wrap">
-              <table className={isClient ? "clients-table" : undefined}>
-                <thead>
-                  <tr>
-                    {config.columns.map((column) => (
-                      <th key={column.key}>{column.label}</th>
-                    ))}
-                    <th>Ações</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {records.length === 0 ? (
-                    <tr>
-                      <td className="empty-cell" colSpan={config.columns.length + 1}>
-                        {loading
-                          ? "Carregando registros"
-                          : filters.busca || filters.status
-                            ? "Nenhum registro encontrado"
-                            : (config.emptyMessage ?? "Nenhum registro encontrado")}
-                      </td>
-                    </tr>
-                  ) : (
-                    paginacaoRegistros.itensPaginados.map((record) => (
-                      <tr key={record.id}>
-                        {config.columns.map((column) => {
-                          const content = readValue(record, column);
-                          const textTitle =
-                            typeof content === "string" || typeof content === "number"
-                              ? String(content)
-                              : undefined;
-                          return (
-                            <td key={column.key} title={textTitle}>
-                              {column.limitarLinhas ? (
-                                <span className="celula-limitada">{content}</span>
-                              ) : (
-                                content
-                              )}
-                            </td>
-                          );
-                        })}
-                        <td>
-                          <div className="row-actions">
-                            {(config.key === "projetos" || config.key === "colaboradores") && (
-                              <Link
-                                className="icon-button"
-                                to={`/dashboard/${config.key}/${record.id}`}
-                                title="Dashboard"
-                                aria-label={`Dashboard de ${record.nome || record.nomeCompleto}`}
-                              >
-                                <BarChart3 size={17} />
-                              </Link>
-                            )}
-                            <button
-                              type="button"
-                              className="icon-button"
-                              onClick={() => handleEdit(record)}
-                              title="Editar"
-                            >
-                              <Edit3 size={17} />
-                            </button>
-                            {config.teamManager ? (
-                              <button
-                                type="button"
-                                className="icon-button"
-                                onClick={() => openDetailSection(record)}
-                                title="Equipe"
-                              >
-                                <UsersRound size={17} />
-                              </button>
-                            ) : null}
-                            {gerenciaFinanceiro ? (
-                              <button
-                                type="button"
-                                className="icon-button"
-                                onClick={() => openDetailSection(record)}
-                                title="Financeiro"
-                              >
-                                <WalletCards size={17} />
-                              </button>
-                            ) : null}
-                            {(() => {
-                              const isDeleting = config.deleteMode === "delete";
-                              const isReactivating =
-                                !isDeleting && !config.teamManager && record.status === "INATIVO";
-                              const actionLabel = isDeleting
-                                ? "Excluir"
-                                : isReactivating
-                                  ? "Ativar"
-                                  : config.inactivateLabel || "Inativar";
-                              return (
-                                <button
-                                  type="button"
-                                  className={`icon-button${isReactivating ? "" : " danger"}`}
-                                  onClick={() => handleInactivate(record)}
-                                  title={actionLabel}
-                                  aria-label={`${actionLabel} ${record.nome || record.nomeCompleto || record.nivel || record.descricao || config.singular}`}
-                                  disabled={config.teamManager && record.status === "ENCERRADO"}
-                                >
-                                  {config.teamManager ? (
-                                    <Archive size={17} />
-                                  ) : isReactivating ? (
-                                    <RotateCcw size={17} />
-                                  ) : (
-                                    <Trash2 size={17} />
-                                  )}
-                                </button>
-                              );
-                            })()}
-                            {config.key === "projetos" && (
-                              <button
-                                type="button"
-                                className="icon-button danger"
-                                title="Excluir definitivamente"
-                                aria-label={`Excluir definitivamente o projeto ${record.nome}`}
-                                onClick={() => setDeletingProject(record)}
-                              >
-                                <Trash2 size={17} />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <PaginacaoTabela
-              pagina={paginacaoRegistros.pagina}
-              totalPaginas={paginacaoRegistros.totalPaginas}
-              totalItens={paginacaoRegistros.totalItens}
-              inicio={paginacaoRegistros.inicio}
-              fim={paginacaoRegistros.fim}
-              onPageChange={paginacaoRegistros.setPagina}
-              rotulo={`Páginas de ${config.title}`}
-            />
-          </div>
+          <TabelaCadastro
+            config={config}
+            isClient={isClient}
+            filters={filters}
+            mudarFiltro={mudarFiltro}
+            records={records}
+            loading={loading}
+            paginacaoRegistros={paginacaoRegistros}
+            gerenciaFinanceiro={gerenciaFinanceiro}
+            handleEdit={handleEdit}
+            openDetailSection={openDetailSection}
+            handleInactivate={handleInactivate}
+            setDeletingProject={setDeletingProject}
+          />
         </>
       )}
 
