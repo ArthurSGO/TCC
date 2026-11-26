@@ -36,6 +36,20 @@ app.use((request, response, next) => {
 // conseguem chamar a API pelo navegador. Expõe Content-Disposition para o navegador ler o nome dos
 // arquivos baixados.
 app.use(cors({ origin: env.corsOrigins, exposedHeaders: ["Content-Disposition"] }));
+// [LOG] Uma linha por requisição ao terminar: método, caminho (sem a query string, que pode ter
+// termos de busca), status, duração e usuário logado.
+if (env.logRequisicoes)
+  app.use((request, response, next) => {
+    const inicio = process.hrtime.bigint();
+    response.on("finish", () => {
+      const ms = Number(process.hrtime.bigint() - inicio) / 1e6;
+      const usuario = request.user ? ` usuario=${request.user.id}` : "";
+      console.log(
+        `${new Date().toISOString()} ${request.method} ${request.originalUrl.split("?")[0]} ${response.statusCode} ${ms.toFixed(0)}ms${usuario}`,
+      );
+    });
+    next();
+  });
 // Lê o corpo JSON das requisições para request.body.
 app.use(express.json());
 

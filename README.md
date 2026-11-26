@@ -47,6 +47,8 @@ http://localhost:3333
 http://localhost:3333/api/health
 ```
 
+`/api/health/pronto` também confere a conexão com o banco (503 quando o PostgreSQL não responde). Cada requisição aparece no terminal da API com método, caminho, status e duração; para desligar, use `LOG_REQUISICOES=false` no `.env`.
+
 ### 4. Configurar e rodar o front-end
 
 Em outro terminal:

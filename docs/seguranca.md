@@ -21,7 +21,7 @@ No navegador, o token fica no `sessionStorage`: sobrevive a recargas da aba, mas
 
 ## Rotas protegidas
 
-Somente `GET /api/health`, `POST /api/auth/login`, `POST /api/auth/esqueci-senha`, `POST /api/auth/redefinir-senha/validar` e `POST /api/auth/redefinir-senha` são públicas. Todas as demais exigem `Authorization: Bearer <token>`, inclusive opções de cadastro, consultas de CNPJ/CEP, relatórios e importações. No front, as páginas internas redirecionam para o login e voltam à página pedida depois da autenticação.
+Somente `GET /api/health`, `GET /api/health/pronto`, `POST /api/auth/login`, `POST /api/auth/esqueci-senha`, `POST /api/auth/redefinir-senha/validar` e `POST /api/auth/redefinir-senha` são públicas. Todas as demais exigem `Authorization: Bearer <token>`, inclusive opções de cadastro, consultas de CNPJ/CEP, relatórios e importações. No front, as páginas internas redirecionam para o login e voltam à página pedida depois da autenticação.
 
 Não existem perfis ou permissões por função: qualquer conta ativa acessa e altera todos os módulos.
 
@@ -62,6 +62,7 @@ A API não confia no cabeçalho `X-Forwarded-For`: atrás de um proxy reverso, t
 
 ## Dados e serviços externos
 
+- O log de requisições registra método, caminho sem a query string (que pode ter termos de busca), status, duração e o id do usuário logado; nunca corpo, token ou senha.
 - Todas as respostas trazem cabeçalhos de proteção (`X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Content-Security-Policy` restritiva e, em produção, `Strict-Transport-Security`) e não anunciam o Express (`X-Powered-By`).
 - O CORS só libera os endereços do front: `CORS_ORIGINS` (lista separada por vírgula) ou, sem ela, `FRONTEND_URL`. Outros sites não conseguem chamar a API pelo navegador.
 - As consultas de CNPJ (ReceitaWS) e de CEP (ViaCEP) saem do backend e enviam apenas o documento ou o CEP consultado.

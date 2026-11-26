@@ -33,6 +33,11 @@ export const env = {
   // [SEGURANCA] Segredo que assina os tokens de sessão (JWT_SECRET). Nunca versionar o .env.
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiration: process.env.JWT_EXPIRATION || "1d",
+  // Registro de cada requisição no terminal (método, caminho, status e duração). Desligado nos
+  // testes do node --test e com LOG_REQUISICOES=false.
+  logRequisicoes: process.env.LOG_REQUISICOES
+    ? process.env.LOG_REQUISICOES !== "false"
+    : !process.env.NODE_TEST_CONTEXT,
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
   // [SEGURANCA] Endereços do front que podem chamar a API pelo navegador (CORS). Lista separada por
   // vírgula em CORS_ORIGINS; sem ela, vale só o FRONTEND_URL.

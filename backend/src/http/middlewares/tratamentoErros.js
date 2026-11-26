@@ -68,6 +68,6 @@ export function tratarErros(error, request, response, _next) {
 
   // [ERRO][SEGURANCA] Erro inesperado: o detalhe (mensagem e stack) vai só para o log do servidor; a
   // resposta não revela nada da implementação.
-  console.error(`Erro em ${request.method} ${request.originalUrl}:`, error);
+  console.error(`Erro em ${request.method} ${request.originalUrl.split("?")[0]}:`, error);
   return response.status(500).json({ message: "Erro interno do servidor." });
 }
