@@ -11,6 +11,7 @@ import { DialogoAjuda } from "../components/comum/DialogoAjuda.jsx";
 import { DialogoConfirmacao } from "../components/comum/DialogoConfirmacao.jsx";
 import { PaginacaoTabela } from "../components/comum/PaginacaoTabela.jsx";
 import { SelecaoComBusca } from "../components/comum/SelecaoComBusca.jsx";
+import { LembreteSemanal } from "../components/apontamentos/LembreteSemanal.jsx";
 
 const POR_PAGINA = 50;
 const FILTRO_VAZIO = { colaboradorId: "", projetoId: "", dataInicio: "", dataFim: "", busca: "" };
@@ -389,6 +390,8 @@ export function AprovacaoHorasPage() {
           rotulo="Páginas de horas pendentes"
         />
       </div>
+
+      <LembreteSemanal />
 
       {confirmando && (
         <DialogoConfirmacao

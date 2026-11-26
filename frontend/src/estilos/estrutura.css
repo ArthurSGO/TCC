@@ -727,3 +727,27 @@ tr.is-selected td {
 .closing-table td .secondary-button {
   white-space: nowrap;
 }
+
+/* Lembrete semanal (Aprovação de horas): lista de quem recebe. */
+.reminder-panel {
+  margin-top: 1rem;
+}
+.reminder-list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.reminder-list li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+  justify-content: space-between;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.reminder-list small {
+  color: var(--muted);
+}
