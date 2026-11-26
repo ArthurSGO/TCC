@@ -34,6 +34,12 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET,
   jwtExpiration: process.env.JWT_EXPIRATION || "1d",
   frontendUrl: process.env.FRONTEND_URL || "http://localhost:5173",
+  // [SEGURANCA] Endereços do front que podem chamar a API pelo navegador (CORS). Lista separada por
+  // vírgula em CORS_ORIGINS; sem ela, vale só o FRONTEND_URL.
+  corsOrigins: (process.env.CORS_ORIGINS || process.env.FRONTEND_URL || "http://localhost:5173")
+    .split(",")
+    .map((origem) => origem.trim().replace(/\/+$/, ""))
+    .filter(Boolean),
   // [SEGURANCA] Limites de tentativas de login por origem (IP) e por usuário, dentro de uma janela
   // de tempo.
   authLoginLimit: {
@@ -63,3 +69,12 @@ export const env = {
     windowMs: positiveInteger("AUTH_RESET_WINDOW_MS", 15 * 60 * 1000),
   },
 };
+
+// [SEGURANCA] Confere o segredo do JWT antes de a API subir (server.js). Sem segredo a API não
+// sobe; em produção, também recusa segredo curto ou o valor de exemplo do .env.example.
+export function problemaSegredoJwt({ jwtSecret, nodeEnv } = env) {
+  if (!jwtSecret) return "Configure JWT_SECRET no .env do backend.";
+  if (nodeEnv === "production" && (jwtSecret.length < 32 || jwtSecret === "dev-secret"))
+    return "Em produção, JWT_SECRET precisa ter pelo menos 32 caracteres aleatórios.";
+  return null;
+}

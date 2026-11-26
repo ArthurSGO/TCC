@@ -598,7 +598,11 @@ PORT=3333
 JWT_SECRET="dev-secret"
 JWT_EXPIRATION="1d"
 FRONTEND_URL="http://localhost:5173"
+# Opcional: endereços do front aceitos pelo CORS (padrão: FRONTEND_URL)
+# CORS_ORIGINS="http://localhost:5173,http://127.0.0.1:5173"
 ```
+
+`JWT_SECRET` é obrigatório: sem ele a API não sobe. Em produção (`NODE_ENV=production`), use pelo menos 32 caracteres aleatórios.
 
 Front-end:
 

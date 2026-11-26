@@ -4,7 +4,13 @@
  */
 
 import { app } from "./app.js";
-import { env } from "./config/env.js";
+import { env, problemaSegredoJwt } from "./config/env.js";
+
+const problema = problemaSegredoJwt();
+if (problema) {
+  console.error(`A API não foi iniciada: ${problema}`);
+  process.exit(1);
+}
 
 app.listen(env.port, () => {
   console.log(`API do Sistema de Indicadores rodando em http://localhost:${env.port}`);

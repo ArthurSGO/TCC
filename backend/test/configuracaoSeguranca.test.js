@@ -1,0 +1,72 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+process.env.JWT_SECRET = "test-secret-only";
+process.env.CORS_ORIGINS = "http://localhost:5173, http://127.0.0.1:5173/";
+const { app } = await import("../src/app.js");
+const { problemaSegredoJwt } = await import("../src/config/env.js");
+const { tratarErros } = await import("../src/http/middlewares/tratamentoErros.js");
+const { ErroHttp } = await import("../src/utils/ErroHttp.js");
+
+async function servidor(fn) {
+  const server = app.listen(0);
+  await new Promise((resolve) => server.once("listening", resolve));
+  try {
+    return await fn(`http://127.0.0.1:${server.address().port}`);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+test("CORS libera só os endereços configurados do front", async () => {
+  await servidor(async (base) => {
+    const liberado = await fetch(`${base}/api/health`, {
+      headers: { Origin: "http://127.0.0.1:5173" },
+    });
+    assert.equal(liberado.headers.get("access-control-allow-origin"), "http://127.0.0.1:5173");
+    const outro = await fetch(`${base}/api/health`, { headers: { Origin: "https://outro.site" } });
+    assert.equal(outro.headers.get("access-control-allow-origin"), null);
+  });
+});
+
+test("segredo do JWT é obrigatório e forte em produção", () => {
+  assert.match(problemaSegredoJwt({ jwtSecret: undefined, nodeEnv: "development" }), /JWT_SECRET/);
+  assert.equal(problemaSegredoJwt({ jwtSecret: "dev-secret", nodeEnv: "development" }), null);
+  assert.match(problemaSegredoJwt({ jwtSecret: "dev-secret", nodeEnv: "production" }), /32/);
+  assert.match(problemaSegredoJwt({ jwtSecret: "curto", nodeEnv: "production" }), /32/);
+  assert.equal(problemaSegredoJwt({ jwtSecret: "x".repeat(32), nodeEnv: "production" }), null);
+});
+
+function responder(error) {
+  const resposta = {};
+  const response = {
+    status(code) {
+      resposta.status = code;
+      return this;
+    },
+    json(body) {
+      resposta.body = body;
+      return this;
+    },
+  };
+  const original = console.error;
+  console.error = () => {};
+  try {
+    tratarErros(error, { method: "GET", originalUrl: "/api/teste" }, response);
+  } finally {
+    console.error = original;
+  }
+  return resposta;
+}
+
+test("erro inesperado responde 500 sem mensagem interna nem stack", () => {
+  const { status, body } = responder(new TypeError("Cannot read properties of undefined (x)"));
+  assert.equal(status, 500);
+  assert.deepEqual(body, { message: "Erro interno do servidor." });
+});
+
+test("erro de regra de negócio mantém status e mensagem", () => {
+  const { status, body } = responder(new ErroHttp(422, "Período inválido.", { campo: "data" }));
+  assert.equal(status, 422);
+  assert.deepEqual(body, { message: "Período inválido.", details: { campo: "data" } });
+});

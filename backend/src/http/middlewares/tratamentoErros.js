@@ -6,7 +6,6 @@
 import prismaPackage from "@prisma/client";
 const { Prisma } = prismaPackage;
 import { ZodError } from "zod";
-import { env } from "../../config/env.js";
 import { conflitoCusto } from "../../utils/conflitoCusto.js";
 
 // [ERRO] Rota que não existe: 404 "Rota não encontrada."
@@ -58,13 +57,17 @@ export function tratarErros(error, request, response, _next) {
     });
   }
 
-  // [ERRO] Erros de regra de negócio (ErroHttp) trazem o próprio status; qualquer outro vira 500.
-  // [SEGURANCA] O stack só aparece em desenvolvimento (NODE_ENV).
-  const statusCode = error.statusCode || 500;
+  // [ERRO] Erros de regra de negócio (ErroHttp) e de leitura da requisição trazem o próprio status
+  // e uma mensagem feita para o usuário.
+  if (error.statusCode) {
+    return response.status(error.statusCode).json({
+      message: error.message || "Erro interno do servidor.",
+      details: error.details || undefined,
+    });
+  }
 
-  return response.status(statusCode).json({
-    message: error.message || "Erro interno do servidor.",
-    details: error.details || undefined,
-    stack: env.nodeEnv === "development" ? error.stack : undefined,
-  });
+  // [ERRO][SEGURANCA] Erro inesperado: o detalhe (mensagem e stack) vai só para o log do servidor; a
+  // resposta não revela nada da implementação.
+  console.error(`Erro em ${request.method} ${request.originalUrl}:`, error);
+  return response.status(500).json({ message: "Erro interno do servidor." });
 }

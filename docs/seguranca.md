@@ -9,7 +9,7 @@
 
 ## Sessões
 
-Cada login cria uma sessão no banco (`sessoes`) e devolve um JWT assinado com `JWT_SECRET` (HS256) que carrega o identificador dessa sessão. A validade vem de `JWT_EXPIRATION` (padrão `1d`). Sem `JWT_SECRET`, o login responde 503.
+Cada login cria uma sessão no banco (`sessoes`) e devolve um JWT assinado com `JWT_SECRET` (HS256) que carrega o identificador dessa sessão. A validade vem de `JWT_EXPIRATION` (padrão `1d`). Sem `JWT_SECRET`, a API não sobe; com `NODE_ENV=production`, ela também recusa segredos com menos de 32 caracteres ou o `dev-secret` do exemplo.
 
 A cada requisição, a API confere a assinatura e também a sessão: ela precisa existir, não estar revogada nem expirada, e a conta precisa continuar ativa. Por isso:
 
@@ -58,11 +58,11 @@ A API não confia no cabeçalho `X-Forwarded-For`: atrás de um proxy reverso, t
 - Dados inválidos: 400 com a lista de campos e mensagens.
 - Registro duplicado: 409. Registro inexistente: 404. Banco indisponível: 503.
 - Conflitos de custo faturado são traduzidos para mensagens de orientação, sem expor o texto interno do banco.
-- Com `NODE_ENV=development` (o padrão quando a variável não é definida), as demais respostas de erro incluem também o stack trace. Fora do ambiente local, defina `NODE_ENV=production`.
+- Erros de regra de negócio respondem com o próprio status e mensagem. Qualquer erro inesperado responde 500 com "Erro interno do servidor.", sem mensagem interna nem stack; o detalhe fica só no log do servidor.
 
 ## Dados e serviços externos
 
-- A API aceita chamadas de qualquer origem (CORS padrão); o controle de acesso é feito pelo token.
+- O CORS só libera os endereços do front: `CORS_ORIGINS` (lista separada por vírgula) ou, sem ela, `FRONTEND_URL`. Outros sites não conseguem chamar a API pelo navegador.
 - As consultas de CNPJ (ReceitaWS) e de CEP (ViaCEP) saem do backend e enviam apenas o documento ou o CEP consultado.
 - A planilha exportada contém custos internos e valor/hora e é marcada como de uso interno.
 - O seed principal usa clientes, pessoas, valores e horas fictícios. O seed mínimo `seed:demo` mantém dois CNPJs públicos de empresas, usados sem relação com os projetos de exemplo.

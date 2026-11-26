@@ -9,13 +9,15 @@ import cors from "cors";
 import express from "express";
 import { tratarErros, rotaNaoEncontrada } from "./http/middlewares/tratamentoErros.js";
 import { routes } from "./http/routes/index.js";
+import { env } from "./config/env.js";
 
 export const app = express();
 
 // O front lê o nome do arquivo baixado (planilhas) pelo Content-Disposition.
-// [SEGURANCA] CORS liberado para o front em outro endereço (porta 5173); expõe Content-Disposition
-// para o navegador ler o nome dos arquivos baixados.
-app.use(cors({ exposedHeaders: ["Content-Disposition"] }));
+// [SEGURANCA] CORS só para os endereços do front (CORS_ORIGINS ou FRONTEND_URL); outros sites não
+// conseguem chamar a API pelo navegador. Expõe Content-Disposition para o navegador ler o nome dos
+// arquivos baixados.
+app.use(cors({ origin: env.corsOrigins, exposedHeaders: ["Content-Disposition"] }));
 // Lê o corpo JSON das requisições para request.body.
 app.use(express.json());
 
