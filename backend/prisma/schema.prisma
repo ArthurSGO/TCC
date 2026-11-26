@@ -95,6 +95,8 @@ model Usuario {
   exportacoesRelatorios RelatorioExportacao[]
   importacoesApontamentos ImportacaoApontamentos[]
   historicosApontamentos HistoricoApontamento[]
+  mesesFechados        FechamentoMes[] @relation("FechamentoAutor")
+  mesesReabertos       FechamentoMes[] @relation("ReaberturaAutor")
 
   @@map("usuarios")
 }
@@ -529,4 +531,19 @@ model HistoricoApontamento {
   @@index([colaboradorId])
   @@index([projetoId])
   @@map("historico_apontamentos")
+}
+
+// [BANCO][REGRA] Fechamento do mês: com o mês fechado (reabertoEm vazio), o gatilho
+// mes_fechado_trava recusa lançar, alterar ou excluir horas com data nele; mudar só o status
+// (aprovar, faturar) continua liberado. competencia = "AAAA-MM".
+model FechamentoMes {
+  competencia   String    @id @db.VarChar(7)
+  fechadoEm     DateTime  @default(now())
+  fechadoPorId  Int?
+  fechadoPor    Usuario?  @relation("FechamentoAutor", fields: [fechadoPorId], references: [id], onDelete: SetNull)
+  reabertoEm    DateTime?
+  reabertoPorId Int?
+  reabertoPor   Usuario?  @relation("ReaberturaAutor", fields: [reabertoPorId], references: [id], onDelete: SetNull)
+
+  @@map("fechamentos_mes")
 }

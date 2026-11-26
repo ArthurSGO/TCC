@@ -1,6 +1,6 @@
 /**
  * [ERRO][BANCO] Traduz os erros lançados pelos gatilhos do PostgreSQL que protegem o custo de
- * apontamentos faturados em respostas 409 com orientação ao usuário.
+ * apontamentos faturados e os meses fechados em respostas 409 com orientação ao usuário.
  */
 
 import { ErroHttp } from "./ErroHttp.js";
@@ -12,6 +12,12 @@ class CustoConflict extends ErroHttp {}
 export function conflitoCusto(error) {
   if (error instanceof CustoConflict) return error;
   const message = String(error.message ?? "");
+  const fechado = message.match(/CODEBI_MES_FECHADO: (\d{4})-(\d{2})/);
+  if (fechado)
+    return new CustoConflict(
+      409,
+      `O mês ${fechado[2]}/${fechado[1]} está fechado: não é possível lançar, alterar ou excluir horas nele. Um administrador pode reabrir o mês em Fechamento do mês.`,
+    );
   if (message.includes("CODEBI_CUSTO_PENDENTE:"))
     return new CustoConflict(
       409,

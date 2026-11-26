@@ -4,6 +4,7 @@
  */
 
 import prisma from "../config/prisma.js";
+import { fechamentosRepository } from "./fechamentosRepository.js";
 import { projetosRepository } from "./projetosRepository.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
 import { financeDate } from "../utils/datasFinanceiras.js";
@@ -39,7 +40,9 @@ export const importacaoApontamentosRepository = {
         select: { colaboradorId: true, dataInicio: true, dataFim: true },
       }),
     ]);
-    return { colaboradores, projetos, tarefas, equipes, vigencias };
+    // Meses fechados: as linhas com data neles voltam com erro (o banco também recusa).
+    const mesesFechados = await fechamentosRepository.mesesFechados(db);
+    return { colaboradores, projetos, tarefas, equipes, vigencias, mesesFechados };
   },
 
   // Apontamentos já gravados desses colaboradores nos dias da planilha: servem para o

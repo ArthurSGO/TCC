@@ -462,6 +462,20 @@ export function conferirCustos(linhas, { equipes = [], vigencias = [], colaborad
   return linhas;
 }
 
+// [REGRA] Horas com data num mês fechado não entram (o banco também recusa).
+export function conferirMesesFechados(linhas, fechados) {
+  for (const item of linhas) {
+    if (!item.data || !fechados.has(item.data.slice(0, 7))) continue;
+    const [ano, mes] = item.data.split("-");
+    item.erros.push({
+      campo: "data",
+      coluna: TITULO.data,
+      mensagem: `O mês ${mes}/${ano} está fechado. Um administrador pode reabrir o mês em Fechamento do mês.`,
+    });
+  }
+  return linhas;
+}
+
 function resumir(aba, linhas) {
   const validas = linhas.filter((item) => !item.erros.length);
   const dias = validas.map((item) => item.data).sort();
@@ -512,6 +526,7 @@ async function analisar(planilha, cadastros, db) {
   const datas = [...new Set(linhas.filter((i) => i.data).map((i) => i.data))].map(dataUtc);
   const existentes = await repositorio.existentes(colaboradorIds, datas, db);
   conferirCustos(linhas, cadastros);
+  conferirMesesFechados(linhas, cadastros.mesesFechados ?? new Set());
   return resumir(planilha.aba, conferirConflitos(linhas, existentes));
 }
 
