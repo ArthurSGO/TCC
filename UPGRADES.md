@@ -19,27 +19,26 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Aprovação em lote** das horas pendentes (marcadas ou pelo filtro), com histórico de quem aprovou.
 - [x] **Lembretes por e-mail:** lembrete semanal (automático às segundas e manual) para quem não lançou horas e aviso ao colaborador quando as horas são aprovadas.
 - [x] **Fechamento do mês:** mês terminado e sem pendentes é fechado; o banco trava lançar, alterar e excluir horas nele; só o administrador reabre.
-- [ ] **Configurações da empresa:** fuso (`America/Sao_Paulo` e `-03:00` fixos no código), moeda e remetente dos e-mails (`MAIL_FROM` padrão ainda diz "CODE BI").
+- [x] **Configurações da empresa:** `NOME_SISTEMA`, `EMPRESA_FUSO` e `EMPRESA_MOEDA` no `.env` valem para a API, os e-mails, os PDFs, as planilhas e o front (lido em `GET /api/configuracoes`); nada de fuso ou moeda fixo no código.
 - [ ] **Listas editáveis:** cargos, níveis e departamentos estão fixos em `backend/src/schemas/opcoesCadastro.js`.
-- [ ] **Avisos por e-mail:** horas aprovadas/rejeitadas e lembrete semanal de lançamento.
 - [ ] **Integração com ClickUp ou Jira** (tarefas e sprints já têm os campos `origem` e `externalId`).
 
 ## 3. Desempenho
 
 - [x] **Índices por data nos apontamentos:** `(projetoId, data)` e `(colaboradorId, data)`, já que dashboard e relatórios filtram por período.
-- [ ] **Paginação no dashboard individual e no histórico de alterações:** a lista de apontamentos, o histórico de importações e o de relatórios já são paginados no servidor; o dashboard por projeto/colaborador e o histórico de apontamentos alterados ainda trazem tudo e paginam só na tela.
+- [x] **Paginação no dashboard individual e no histórico de alterações:** os apontamentos dos dashboards de projeto e de colaborador e o histórico de apontamentos alterados chegam do servidor uma página por vez.
 - [x] **Telas carregadas sob demanda:** o bundle principal tem ~580 kB e o dos gráficos ~385 kB; usar `React.lazy` nas rotas.
 
 ## 4. Código
 
 - [ ] **Dividir telas e serviços grandes:** `CadastroPage.jsx` (~1600 linhas), `PremiacaoPage.jsx` (~1450), `RelatoriosPage.jsx` (~1200), `importacaoApontamentosService.js` (~1250).
-- [ ] **Autenticação no mesmo padrão do resto** (controller → service → repository), em vez de lógica e Prisma direto em `autenticacaoRoutes.js`.
+- [x] **Autenticação no mesmo padrão do resto:** `autenticacaoController`, `autenticacaoService` e `autenticacaoSchemas`; a rota só liga os limites de tentativas ao controller.
 - [x] **Atualizar dependências:** nodemailer 9 → 10, pdfkit 0.17 → 0.21 e as versões compatíveis de todas as outras.
 - [ ] **Prisma 6 → 7** (muda a conexão com o banco para adaptadores e a configuração do client).
-- [ ] **Imagem da API menor:** hoje tem ~1,3 GB porque leva as dependências de desenvolvimento (a CLI do Prisma é usada nas migrações ao iniciar).
+- [x] **Imagem da API menor:** de ~1,35 GB para ~760 MB, com duas etapas no Dockerfile e só as dependências de produção (a CLI do Prisma passou para elas, porque as migrações rodam ao iniciar).
 - [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
 - [x] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
-- [ ] **Enxugar os comentários acadêmicos** (`[SEGURANCA]`, `[ROTA]` etc.).
+- [x] **Enxugar os comentários acadêmicos:** as etiquetas (`[SEGURANCA]`, `[ROTA]` etc.) saíram dos comentários; o guia do código explica as camadas pelo nome dos arquivos.
 
 ## 5. Infraestrutura
 
