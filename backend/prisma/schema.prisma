@@ -511,7 +511,7 @@ model HistoricoApontamento {
   usuario         Usuario?  @relation(fields: [usuarioId], references: [id], onDelete: Restrict, onUpdate: NoAction)
   createdAt       DateTime  @default(now())
 
-  @@index([situacao, createdAt])
+  @@index([situacao, createdAt(sort: Desc)])
   @@index([apontamentoId])
   @@index([colaboradorId])
   @@index([projetoId])
