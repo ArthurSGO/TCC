@@ -88,6 +88,8 @@ jobs:
         run: pnpm run test:profiles-db
       - name: Testes de integração com banco (fechamento do mês)
         run: pnpm run test:closing-db
+      - name: Testes de integração com banco (listas de cadastro)
+        run: pnpm run test:lists-db
 
   frontend:
     name: Frontend (build)

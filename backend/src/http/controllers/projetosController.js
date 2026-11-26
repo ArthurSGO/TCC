@@ -11,11 +11,12 @@ import {
 import {
   equipeProjetoCreateSchema,
   equipeProjetoUpdateSchema,
-  papeisProjeto,
 } from "../../schemas/equipeProjetoSchemas.js";
 import { projetosService } from "../../services/projetosService.js";
 import { lerId } from "../../utils/lerId.js";
 import { exclusaoProjetosRepository } from "../../repositories/exclusaoProjetosRepository.js";
+
+import { opcoesCadastroService } from "../../services/opcoesCadastroService.js";
 
 export const projetosController = {
   // Mostra o que impede a exclusão definitiva (horas, tarefas, avaliações...).
@@ -32,8 +33,8 @@ export const projetosController = {
   },
 
   // Catálogo de papéis no projeto.
-  roles(request, response) {
-    return response.json(papeisProjeto);
+  async roles(request, response) {
+    return response.json(await opcoesCadastroService.papeisAtivos());
   },
 
   // Lista os registros. Os filtros da URL (?busca=&status=) passam pelo schema Zod de

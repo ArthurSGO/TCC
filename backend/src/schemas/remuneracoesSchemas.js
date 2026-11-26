@@ -5,7 +5,7 @@
 
 import { z } from "zod";
 import { optionalStatusSchema, paginationQuerySchema } from "./comunsSchemas.js";
-import { niveisRemuneracao } from "./opcoesCadastro.js";
+import { opcaoSchema } from "../utils/catalogoCadastro.js";
 import { formatarMoeda } from "../utils/empresa.js";
 
 // As colunas bonificacao e tipoBonificacao continuam no banco como legado, mas não
@@ -14,7 +14,7 @@ import { formatarMoeda } from "../utils/empresa.js";
 export const remuneracaoQuerySchema = paginationQuerySchema;
 
 export const remuneracaoCreateSchema = z.object({
-  nivel: z.enum(niveisRemuneracao, { message: "Selecione um nível de remuneração válido." }),
+  nivel: opcaoSchema("NIVEL", "Selecione um nível de remuneração válido."),
   valorHora: z.coerce
     .number()
     .finite()

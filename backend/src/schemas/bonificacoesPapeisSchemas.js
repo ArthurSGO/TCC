@@ -4,10 +4,10 @@
  */
 
 import { z } from "zod";
-import { papeisProjeto } from "./equipeProjetoSchemas.js";
+import { opcaoSchema } from "../utils/catalogoCadastro.js";
 
 export const bonificacaoPapelCreateSchema = z.object({
-  papel: z.enum(papeisProjeto, { message: "Selecione um papel válido." }),
+  papel: opcaoSchema("PAPEL", "Selecione um papel válido."),
   percentual: z.preprocess(
     (value) => (value === "" || value === null ? undefined : value),
     z.coerce

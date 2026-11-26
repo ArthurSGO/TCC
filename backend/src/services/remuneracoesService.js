@@ -5,7 +5,7 @@
 
 import { remuneracoesRepository } from "../repositories/remuneracoesRepository.js";
 import { ErroHttp } from "../utils/ErroHttp.js";
-import { niveisRemuneracao } from "../schemas/opcoesCadastro.js";
+import { catalogo } from "../utils/catalogoCadastro.js";
 
 async function ensureRemuneracaoExists(id) {
   const remuneracao = await remuneracoesRepository.findById(id);
@@ -40,7 +40,7 @@ export const remuneracoesService = {
     const current = await ensureRemuneracaoExists(id);
 
     if (data.nivel) {
-      if (data.nivel !== current.nivel && !niveisRemuneracao.includes(data.nivel)) {
+      if (data.nivel !== current.nivel && !catalogo.conhece("NIVEL", data.nivel)) {
         throw new ErroHttp(
           400,
           "Selecione um nível de remuneração válido. O nome antigo só pode ser mantido no próprio registro.",

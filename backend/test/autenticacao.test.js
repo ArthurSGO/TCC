@@ -9,6 +9,7 @@ const { default: prisma } = await import("../src/config/prisma.js");
 const { sessoesRepository } = await import("../src/repositories/sessoesRepository.js");
 const { limitesAutenticacaoRepository } =
   await import("../src/repositories/limitesAutenticacaoRepository.js");
+const { LISTAS_INICIAIS } = await import("../src/utils/catalogoCadastro.js");
 
 test("protected API rejects missing, forged, expired and inactive sessions", async () => {
   const user = {
@@ -38,6 +39,12 @@ test("protected API rejects missing, forged, expired and inactive sessions", asy
   };
   const originalFindFirst = prisma.usuario.findFirst;
   const originalFindUnique = prisma.usuario.findUnique;
+  const originalOpcoes = prisma.opcaoCadastro.findMany;
+  // Listas de cadastro como a migração deixa no banco.
+  prisma.opcaoCadastro.findMany = async () =>
+    Object.entries(LISTAS_INICIAIS).flatMap(([tipo, nomes]) =>
+      nomes.map((nome, indice) => ({ tipo, nome, ordem: indice + 1, ativo: true })),
+    );
   prisma.usuario.findFirst = async ({ where }) =>
     where.OR.some(
       (condition) => condition.email === user.email || condition.nomeUsuario === user.nomeUsuario,
@@ -162,6 +169,7 @@ test("protected API rejects missing, forged, expired and inactive sessions", asy
     Object.assign(limitesAutenticacaoRepository, originalLimites);
     prisma.usuario.findFirst = originalFindFirst;
     prisma.usuario.findUnique = originalFindUnique;
+    prisma.opcaoCadastro.findMany = originalOpcoes;
     await new Promise((resolve) => server.close(resolve));
     await prisma.$disconnect();
   }

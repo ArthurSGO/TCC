@@ -420,6 +420,11 @@ Opções e dashboards:
 
 ```txt
 GET    /opcoes-cadastro
+GET    /opcoes-cadastro/gestao          (Administrador)
+POST   /opcoes-cadastro                 (Administrador)
+PUT    /opcoes-cadastro/:id             (Administrador)
+POST   /opcoes-cadastro/:id/mover       (Administrador)
+DELETE /opcoes-cadastro/:id             (Administrador)
 GET    /dashboard
 GET    /dashboard/opcoes
 GET    /dashboard/projetos/:id

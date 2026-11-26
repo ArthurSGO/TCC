@@ -46,6 +46,7 @@ As fórmulas estão em [indicadores.md](indicadores.md), os filtros em [filtros.
 - **Tarefas e sprints**: escolha do projeto, abas de tarefas e sprints, formulário, filtros e arquivamento ([tarefas-sprints.md](tarefas-sprints.md)).
 - **Premiação**: publicação de regras e avaliação mensal por categoria ([premiacao.md](premiacao.md)).
 - **Importar horas**: download do modelo, conferência linha a linha, importação da planilha e histórico das importações (README, seção "Importação e exportação em Excel").
+- **Listas de cadastro** (Administração, só Administrador): as opções de cargo, departamento, nível de remuneração e papel no projeto dos formulários. Cada lista mostra a ordem, a situação e quantos cadastros usam cada opção. Dá para incluir, mudar a ordem, desativar (a opção sai dos formulários, e os cadastros que já a usam continuam válidos) e, só para opções que nenhum cadastro usa, renomear e excluir. Papéis novos entram na categoria Dev da premiação.
 - **Login** e **Redefinir senha**: telas públicas ([login.md](login.md), [seguranca.md](seguranca.md)).
 
 ## Testes da interface

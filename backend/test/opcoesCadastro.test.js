@@ -107,3 +107,22 @@ test("legacy remuneration names remain editable only on their own record without
     Object.assign(remuneracoesRepository, original);
   }
 });
+
+test("o catálogo em memória valida pelas listas do banco, inclusive opções desativadas", async () => {
+  const { catalogo, opcaoSchema } = await import("../src/utils/catalogoCadastro.js");
+  const cargo = opcaoSchema("CARGO", "Selecione um cargo válido.");
+  try {
+    assert.equal(cargo.parse(" QA "), "QA");
+    catalogo.substituir([
+      { tipo: "CARGO", nome: "Analista de Testes", ordem: 2, ativo: true },
+      { tipo: "CARGO", nome: "QA", ordem: 1, ativo: false },
+    ]);
+    assert.deepEqual(catalogo.ativos("CARGO"), ["Analista de Testes"]);
+    assert.equal(cargo.parse("QA"), "QA");
+    assert.throws(() => cargo.parse("DevOps"), /Selecione um cargo válido/);
+    assert.deepEqual(catalogo.ativos("PAPEL"), []);
+  } finally {
+    catalogo.restaurarIniciais();
+  }
+  assert.ok(catalogo.conhece("CARGO", "DevOps"));
+});

@@ -1,6 +1,8 @@
 /**
- * Listas fixas dos formulários: cargos, papéis no projeto, níveis de remuneração e
- * departamentos. A API devolve em GET /api/opcoes-cadastro e os schemas usam para validar.
+ * Valores iniciais das listas dos formulários: cargos, papéis no projeto, níveis de remuneração e
+ * departamentos. A migração opcoes_cadastro grava estas listas no banco, onde o administrador as
+ * edita (tela Listas de cadastro); daqui em diante elas só servem de padrão quando o banco ainda
+ * não tem nenhuma opção (utils/catalogoCadastro.js).
  */
 
 // Cargo descreve a atuação profissional, sem definir remuneração ou papel no projeto.

@@ -297,7 +297,8 @@ async function main() {
   const [{ schema }] = await prisma.$queryRaw`SELECT current_schema() AS schema`;
   const tabelas = await prisma.$queryRaw`
     SELECT tablename FROM pg_tables
-    WHERE schemaname = current_schema() AND tablename <> '_prisma_migrations'`;
+    WHERE schemaname = current_schema()
+      AND tablename NOT IN ('_prisma_migrations', 'opcoes_cadastro')`;
   if (!tabelas.length) throw new Error("Aplique as migrações antes de executar o seed.");
   const identificador = (nome) => `"${nome.replaceAll('"', '""')}"`;
   const tabela = (nome) => `${identificador(schema)}.${identificador(nome)}`;

@@ -31,7 +31,8 @@
     "test:reports-db": "node integracao/relatorios.mjs",
     "test:profiles-db": "node integracao/perfis.mjs",
     "test:closing-db": "node integracao/fechamento.mjs",
-    "check:invoiced-costs": "node scripts/conferir-custos-faturados.mjs"
+    "check:invoiced-costs": "node scripts/conferir-custos-faturados.mjs",
+    "test:lists-db": "node integracao/listas.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

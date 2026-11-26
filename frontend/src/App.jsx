@@ -19,6 +19,7 @@ import {
   FileChartColumn,
   Clock3,
   UserCog,
+  ListChecks,
   CheckCheck,
   CalendarCheck,
 } from "lucide-react";
@@ -55,6 +56,10 @@ const RelatoriosHistoricoPage = pagina(
 );
 const CadastroPage = pagina(() => import("./pages/CadastroPage.jsx"), "CadastroPage");
 const UsuariosPage = pagina(() => import("./pages/UsuariosPage.jsx"), "UsuariosPage");
+const ListasCadastroPage = pagina(
+  () => import("./pages/ListasCadastroPage.jsx"),
+  "ListasCadastroPage",
+);
 const AprovacaoHorasPage = pagina(
   () => import("./pages/AprovacaoHorasPage.jsx"),
   "AprovacaoHorasPage",
@@ -116,7 +121,10 @@ function gruposDoMenu(user) {
   if (user.perfil === "ADMINISTRADOR")
     grupos.push({
       title: "Administração",
-      links: [{ to: "/usuarios", label: "Usuários", icon: UserCog }],
+      links: [
+        { to: "/usuarios", label: "Usuários", icon: UserCog },
+        { to: "/listas-cadastro", label: "Listas de cadastro", icon: ListChecks },
+      ],
     });
   return grupos;
 }
@@ -184,6 +192,14 @@ function AppRoutes() {
           element={
             <SomentePerfis perfis={["ADMINISTRADOR"]}>
               <UsuariosPage />
+            </SomentePerfis>
+          }
+        />
+        <Route
+          path="/listas-cadastro"
+          element={
+            <SomentePerfis perfis={["ADMINISTRADOR"]}>
+              <ListasCadastroPage />
             </SomentePerfis>
           }
         />

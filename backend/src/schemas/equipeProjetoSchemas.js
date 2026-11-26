@@ -4,12 +4,13 @@
  */
 
 import { z } from "zod";
-import { papeisProjeto } from "./opcoesCadastro.js";
-export { papeisProjeto } from "./opcoesCadastro.js";
+import { opcaoSchema } from "../utils/catalogoCadastro.js";
+
+const papelSchema = opcaoSchema("PAPEL", "Papel do colaborador inválido.");
 
 export const equipeProjetoCreateSchema = z.object({
   colaboradorId: z.coerce.number().int().positive("Colaborador é obrigatório."),
-  papel: z.enum(papeisProjeto, { message: "Papel do colaborador inválido." }),
+  papel: papelSchema,
   dataEntrada: z.coerce.date(),
 });
 
@@ -31,7 +32,7 @@ export const equipeInicialSchema = z
 
 export const equipeProjetoUpdateSchema = z
   .object({
-    papel: z.enum(papeisProjeto, { message: "Papel do colaborador inválido." }).optional(),
+    papel: papelSchema.optional(),
     dataVigencia: z.coerce.date().optional(),
     dataEntrada: z.coerce.date().optional(),
     dataSaida: z.coerce.date().nullable().optional(),

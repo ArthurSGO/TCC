@@ -565,3 +565,28 @@ model LembreteEnvio {
   @@unique([semana, colaboradorId])
   @@map("lembretes_envios")
 }
+
+// Listas dos formulários editáveis pelo administrador (tela Listas de cadastro): cargos,
+// departamentos, níveis de remuneração e papéis no projeto. Os cadastros guardam o nome; por isso
+// uma opção em uso não pode ser renomeada nem excluída, só desativada (sai das listas novas, mas
+// os registros que já a usam continuam válidos).
+enum TipoOpcaoCadastro {
+  CARGO
+  DEPARTAMENTO
+  NIVEL
+  PAPEL
+}
+
+model OpcaoCadastro {
+  id        Int               @id @default(autoincrement())
+  tipo      TipoOpcaoCadastro
+  nome      String            @db.VarChar(255)
+  ordem     Int
+  ativo     Boolean           @default(true)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([tipo, nome])
+  @@index([tipo, ordem])
+  @@map("opcoes_cadastro")
+}

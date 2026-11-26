@@ -13,12 +13,6 @@ import { colaboradoresRoutes } from "./colaboradoresRoutes.js";
 import { remuneracoesRoutes } from "./remuneracoesRoutes.js";
 import { projetosRoutes } from "./projetosRoutes.js";
 import { apontamentosRoutes } from "./apontamentosRoutes.js";
-import {
-  departamentosTi,
-  cargosTi,
-  niveisRemuneracao,
-  papeisProjeto,
-} from "../../schemas/opcoesCadastro.js";
 import { autenticacaoRoutes } from "./autenticacaoRoutes.js";
 import { autenticar } from "../middlewares/autenticar.js";
 import { bonificacoesPapeisRoutes } from "./bonificacoesPapeisRoutes.js";
@@ -30,6 +24,7 @@ import { permitirPerfis, PERFIS_SALARIOS } from "../middlewares/permitirPerfis.j
 import { ocultarSalarios } from "../middlewares/ocultarSalarios.js";
 import { fechamentosRoutes } from "./fechamentosRoutes.js";
 import { lembretesRoutes } from "./lembretesRoutes.js";
+import { opcoesCadastroRoutes } from "./opcoesCadastroRoutes.js";
 import { env } from "../../config/env.js";
 
 export const routes = Router();
@@ -75,17 +70,8 @@ routes.use(ocultarSalarios);
 routes.use("/dashboard", dashboardRoutes);
 // Tabela de remuneração e bonificações: só Administrador e Financeiro.
 routes.use("/bonificacoes-papeis", permitirPerfis(...PERFIS_SALARIOS), bonificacoesPapeisRoutes);
-// Listas fixas dos formulários (cargos, papéis no projeto, níveis, departamentos).
-routes.get("/opcoes-cadastro", (request, response) => {
-  // `funcoes` é apenas um alias de compatibilidade para clientes antigos da API.
-  response.json({
-    cargos: cargosTi,
-    niveisRemuneracao,
-    papeisProjeto,
-    departamentos: departamentosTi,
-    funcoes: cargosTi,
-  });
-});
+// Listas dos formulários (cargos, departamentos, níveis e papéis); o Administrador as edita.
+routes.use("/opcoes-cadastro", opcoesCadastroRoutes);
 // Cadastros e operação; cada arquivo *Routes.js liga o caminho ao método do controller.
 routes.use("/clientes", clientesRoutes);
 routes.use("/colaboradores", colaboradoresRoutes);
