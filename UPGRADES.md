@@ -21,7 +21,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **Fechamento do mês:** mês terminado e sem pendentes é fechado; o banco trava lançar, alterar e excluir horas nele; só o administrador reabre.
 - [x] **Configurações da empresa:** `NOME_SISTEMA`, `EMPRESA_FUSO` e `EMPRESA_MOEDA` no `.env` valem para a API, os e-mails, os PDFs, as planilhas e o front (lido em `GET /api/configuracoes`); nada de fuso ou moeda fixo no código.
 - [x] **Listas editáveis:** cargos, departamentos, níveis e papéis ficam no banco e são editados na tela Listas de cadastro (Administração); opção em uso só pode ser desativada.
-- [ ] **Integração com ClickUp ou Jira** (tarefas e sprints já têm os campos `origem` e `externalId`).
+- [ ] **Integração com ClickUp ou Jira** (tarefas e sprints já têm os campos `origem` e `externalId`). **Adiada em 26/11/2026:** sem acesso a um workspace real de empresa para servir de modelo, o mapeamento de campos, status e sprints seria feito às cegas. Retomar quando houver uma conta de teste com dados reais da ferramenta escolhida.
 
 ## 3. Desempenho
 
