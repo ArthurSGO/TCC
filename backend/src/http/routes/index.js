@@ -26,7 +26,8 @@ import { relatoriosRoutes } from "./relatoriosRoutes.js";
 import { importacoesRoutes } from "./importacoesRoutes.js";
 import { usuariosRoutes } from "./usuariosRoutes.js";
 import { minhasHorasRoutes } from "./minhasHorasRoutes.js";
-import { permitirPerfis } from "../middlewares/permitirPerfis.js";
+import { permitirPerfis, PERFIS_SALARIOS } from "../middlewares/permitirPerfis.js";
+import { ocultarSalarios } from "../middlewares/ocultarSalarios.js";
 import { fechamentosRoutes } from "./fechamentosRoutes.js";
 import { lembretesRoutes } from "./lembretesRoutes.js";
 
@@ -60,10 +61,13 @@ routes.use("/minhas-horas", minhasHorasRoutes);
 // [SEGURANCA] Contas de acesso: só administradores.
 routes.use("/usuarios", permitirPerfis("ADMINISTRADOR"), usuariosRoutes);
 // [SEGURANCA] Daqui para baixo (dashboards, cadastros, financeiro, relatórios...): só
-// administradores e gestores. O perfil Colaborador recebe 403.
-routes.use(permitirPerfis("ADMINISTRADOR", "GESTOR"));
+// administradores, financeiro e gestores. O perfil Colaborador recebe 403.
+routes.use(permitirPerfis("ADMINISTRADOR", "GESTOR", "FINANCEIRO"));
+// [SEGURANCA] Gestor não recebe o valor/hora em nenhuma resposta JSON.
+routes.use(ocultarSalarios);
 routes.use("/dashboard", dashboardRoutes);
-routes.use("/bonificacoes-papeis", bonificacoesPapeisRoutes);
+// [SEGURANCA] Tabela de remuneração e bonificações: só Administrador e Financeiro.
+routes.use("/bonificacoes-papeis", permitirPerfis(...PERFIS_SALARIOS), bonificacoesPapeisRoutes);
 // [ROTA] Listas fixas dos formulários (cargos, papéis no projeto, níveis, departamentos).
 routes.get("/opcoes-cadastro", (request, response) => {
   // `funcoes` é apenas um alias de compatibilidade para clientes antigos da API.
@@ -78,7 +82,7 @@ routes.get("/opcoes-cadastro", (request, response) => {
 // [ROTA] Cadastros e operação; cada arquivo *Routes.js liga o caminho ao método do controller.
 routes.use("/clientes", clientesRoutes);
 routes.use("/colaboradores", colaboradoresRoutes);
-routes.use("/remuneracoes", remuneracoesRoutes);
+routes.use("/remuneracoes", permitirPerfis(...PERFIS_SALARIOS), remuneracoesRoutes);
 routes.use("/projetos", projetosRoutes);
 routes.use("/apontamentos", apontamentosRoutes);
 

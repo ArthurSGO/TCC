@@ -6,8 +6,8 @@
 import { z } from "zod";
 import { statusSchema } from "./comunsSchemas.js";
 
-export const perfilSchema = z.enum(["ADMINISTRADOR", "GESTOR", "COLABORADOR"], {
-  message: "Perfil deve ser Administrador, Gestor ou Colaborador.",
+export const perfilSchema = z.enum(["ADMINISTRADOR", "GESTOR", "FINANCEIRO", "COLABORADOR"], {
+  message: "Perfil deve ser Administrador, Financeiro, Gestor ou Colaborador.",
 });
 
 const nomeUsuarioSchema = z

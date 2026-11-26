@@ -28,12 +28,19 @@ export function enviarPlanilha(response, { arquivo, nome }) {
   enviarArquivo(response, { arquivo, nome, tipo: XLSX_MIME });
 }
 
+import { podeVerSalarios } from "../middlewares/permitirPerfis.js";
+
 export const relatoriosController = {
   // [CONTROLLER] Excel do Dashboard Geral. [VALIDACAO] Mesmos filtros da tela
   // (dashboardQuerySchema).
   indicadores: tratarAssincrono(async (request, response) => {
     const filtros = dashboardQuerySchema.parse(request.query);
-    enviarPlanilha(response, await relatoriosService.indicadoresXlsx(filtros));
+    enviarPlanilha(
+      response,
+      await relatoriosService.indicadoresXlsx(filtros, new Date(), {
+        ocultarSalarios: !podeVerSalarios(request.user),
+      }),
+    );
   }),
   // [CONTROLLER] Gera e grava o relatório. [VALIDACAO] relatorioCreateSchema exige ao menos um
   // filtro e um bloco.

@@ -245,7 +245,7 @@ const colunasOcorrencias = [
 
 /** Monta a pasta de trabalho a partir do retorno de `dashboardService.report`. */
 // Monta as seis abas como Tabelas do Excel (o Power BI reconhece direto).
-export async function montarPlanilhaIndicadores(relatorio, { geradoEm }) {
+export async function montarPlanilhaIndicadores(relatorio, { geradoEm, ocultarSalarios = false }) {
   const pasta = novaPasta();
   abaResumo(pasta, relatorio, geradoEm);
 
@@ -273,7 +273,10 @@ export async function montarPlanilhaIndicadores(relatorio, { geradoEm }) {
   });
   escreverTabela(pasta.addWorksheet("Apontamentos"), {
     nome: "Apontamentos",
-    colunas: colunasApontamentos,
+    // [SEGURANCA] Perfil Gestor: sem a coluna de valor/hora.
+    colunas: ocultarSalarios
+      ? colunasApontamentos.filter((coluna) => coluna.chave !== "valorHora")
+      : colunasApontamentos,
     linhas: relatorio.apontamentos.map((linha) => ({
       ...linha,
       data: dia(linha.data),
@@ -306,9 +309,12 @@ const formatarAgora = (agora) =>
 
 // [SERVICE] Chamado pelo relatoriosController (GET /relatorios/indicadores.xlsx).
 export const relatoriosService = {
-  async indicadoresXlsx(filtros, agora = new Date()) {
+  async indicadoresXlsx(filtros, agora = new Date(), { ocultarSalarios = false } = {}) {
     const relatorio = await dashboardService.report(filtros);
-    const arquivo = await montarPlanilhaIndicadores(relatorio, { geradoEm: formatarAgora(agora) });
+    const arquivo = await montarPlanilhaIndicadores(relatorio, {
+      geradoEm: formatarAgora(agora),
+      ocultarSalarios,
+    });
     const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(agora);
     return { arquivo, nome: `indicadores-codebi-${hoje}.xlsx` };
   },

@@ -6,6 +6,7 @@
 import { Router } from "express";
 import { colaboradoresController } from "../controllers/colaboradoresController.js";
 import { configuracoesFinanceirasController } from "../controllers/configuracoesFinanceirasController.js";
+import { permitirPerfis, PERFIS_SALARIOS } from "../middlewares/permitirPerfis.js";
 import { tratarAssincrono } from "../../utils/tratarAssincrono.js";
 
 export const colaboradoresRoutes = Router();
@@ -14,18 +15,22 @@ export const colaboradoresRoutes = Router();
 colaboradoresRoutes.get("/", tratarAssincrono(colaboradoresController.index));
 colaboradoresRoutes.get(
   "/:id/configuracoes-financeiras",
+  permitirPerfis(...PERFIS_SALARIOS),
   tratarAssincrono(configuracoesFinanceirasController.index),
 );
 colaboradoresRoutes.post(
   "/:id/configuracoes-financeiras",
+  permitirPerfis(...PERFIS_SALARIOS),
   tratarAssincrono(configuracoesFinanceirasController.store),
 );
 colaboradoresRoutes.put(
   "/:id/configuracoes-financeiras/:configuracaoId",
+  permitirPerfis(...PERFIS_SALARIOS),
   tratarAssincrono(configuracoesFinanceirasController.update),
 );
 colaboradoresRoutes.delete(
   "/:id/configuracoes-financeiras/:configuracaoId",
+  permitirPerfis(...PERFIS_SALARIOS),
   tratarAssincrono(configuracoesFinanceirasController.destroy),
 );
 // [ROTA] CRUD do colaborador (DELETE inativa).

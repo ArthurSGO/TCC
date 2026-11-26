@@ -59,12 +59,14 @@ enum StatusTarefa {
   CANCELADA
 }
 
-// [SEGURANCA] Perfil de acesso: ADMINISTRADOR vê tudo e gerencia usuários; GESTOR vê tudo menos a
-// gestão de usuários; COLABORADOR só lança e consulta as próprias horas ("Minhas horas").
+// [SEGURANCA] Perfil de acesso: ADMINISTRADOR vê tudo e gerencia usuários; FINANCEIRO vê tudo,
+// inclusive remuneração e valor/hora, menos a gestão de usuários; GESTOR vê o mesmo sem os dados
+// salariais; COLABORADOR só lança e consulta as próprias horas ("Minhas horas").
 enum PerfilUsuario {
   ADMINISTRADOR
   GESTOR
   COLABORADOR
+  FINANCEIRO
 }
 
 // [BANCO][SEGURANCA] Contas de acesso. senhaHash guarda o bcrypt; resetToken guarda só o hash do

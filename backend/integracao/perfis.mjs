@@ -464,11 +464,66 @@ try {
     const deNovo = await chamar("admin", "/lembretes/semana", "POST");
     assert.deepEqual([deNovo.corpo.enviados, deNovo.corpo.jaEnviados], [0, 1]);
     assert.ok((await chamar("gestor", "/lembretes/semana")).corpo.pessoas[0].enviadoEm);
+
+    // Perfil Financeiro: só ele e o Administrador veem remuneração e valor/hora.
+    const financeiro = await conta("fin-teste", { perfil: "FINANCEIRO" });
+    tokens.financeiro = await createTestSession(client, financeiro, env.jwtSecret);
+    assert.equal((await chamar("gestor", "/remuneracoes")).status, 403);
+    assert.equal((await chamar("gestor", "/bonificacoes-papeis")).status, 403);
+    assert.equal((await chamar("financeiro", "/usuarios")).status, 403);
+    const faixa = await chamar("financeiro", "/remuneracoes", "POST", {
+      nivel: "Pleno I",
+      valorHora: 80,
+    });
+    assert.equal(faixa.status, 201);
+    const vigencia = await chamar(
+      "financeiro",
+      `/colaboradores/${ana.id}/configuracoes-financeiras`,
+      "POST",
+      { itemTabelaId: faixa.corpo.id, dataInicio: "2026-09-01" },
+    );
+    assert.equal(vigencia.status, 201);
+    assert.equal(
+      (await chamar("gestor", `/colaboradores/${ana.id}/configuracoes-financeiras`)).status,
+      403,
+    );
+    const vigenteDa = async (quem) =>
+      (await chamar(quem, "/colaboradores")).corpo.find((pessoa) => pessoa.id === ana.id)
+        .configuracoesFinanceiras[0];
+    const paraGestor = await vigenteDa("gestor");
+    assert.equal(paraGestor.nivelAplicado, "Pleno I");
+    assert.ok(!("valorHoraAplicado" in paraGestor) && !("itemTabela" in paraGestor));
+    assert.equal(Number((await vigenteDa("financeiro")).valorHoraAplicado), 80);
+    const painel = async (quem) =>
+      JSON.stringify((await chamar(quem, `/dashboard/colaboradores/${ana.id}`)).corpo);
+    assert.doesNotMatch(await painel("gestor"), /valorHora/);
+    assert.match(await painel("financeiro"), /"valorHora":80/);
+    const ExcelJS = (await import("exceljs")).default;
+    const cabecalhos = async (quem) => {
+      const resposta = await fetch(`${base}/relatorios/indicadores.xlsx`, {
+        headers: { Authorization: `Bearer ${tokens[quem]}` },
+      });
+      const pasta = new ExcelJS.Workbook();
+      await pasta.xlsx.load(Buffer.from(await resposta.arrayBuffer()));
+      return pasta.getWorksheet("Apontamentos").getRow(1).values.filter(Boolean);
+    };
+    assert.ok(!(await cabecalhos("gestor")).includes("Valor/hora (R$)"));
+    assert.ok((await cabecalhos("financeiro")).includes("Valor/hora (R$)"));
+    assert.equal(
+      (
+        await chamar("admin", "/usuarios", "POST", {
+          nomeUsuario: "fin2",
+          email: "fin2@example.local",
+          perfil: "FINANCEIRO",
+        })
+      ).status,
+      201,
+    );
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
   console.log(
-    "OK: perfis por rota, aprovação em lote (marcadas e por filtro, com histórico e aviso por e-mail), lembrete semanal sem repetição, vínculo obrigatório no banco, Minhas horas só do próprio colaborador e só pendentes, convite com senha criada pela pessoa, conflitos e travas do administrador.",
+    "OK: perfis por rota (inclusive Financeiro e valor/hora oculto do Gestor), aprovação em lote (marcadas e por filtro, com histórico e aviso por e-mail), lembrete semanal sem repetição, vínculo obrigatório no banco, Minhas horas só do próprio colaborador e só pendentes, convite com senha criada pela pessoa, conflitos e travas do administrador.",
   );
 } finally {
   await client?.$disconnect();

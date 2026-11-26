@@ -102,3 +102,22 @@ test("/health/pronto informa se o banco responde", async () => {
     prisma.$queryRaw = original;
   }
 });
+
+test("Gestor não recebe valor/hora em nenhum nível da resposta", async () => {
+  const { semSalarios } = await import("../src/http/middlewares/ocultarSalarios.js");
+  assert.deepEqual(
+    semSalarios({
+      custo: 120,
+      valorHora: 80,
+      linhas: [{ valorHora: 80, horas: 1.5, itemTabela: { valorHora: 80 } }],
+      configuracoesFinanceiras: [{ nivelAplicado: "Pleno I", valorHoraAplicado: 80 }],
+      vazio: null,
+    }),
+    {
+      custo: 120,
+      linhas: [{ horas: 1.5 }],
+      configuracoesFinanceiras: [{ nivelAplicado: "Pleno I" }],
+      vazio: null,
+    },
+  );
+});
