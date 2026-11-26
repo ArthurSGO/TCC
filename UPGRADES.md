@@ -8,7 +8,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [x] **CORS restrito ao front.** `cors()` em `backend/src/app.js` aceita qualquer origem; limitar a `FRONTEND_URL`.
 - [x] **Erros 500 sem detalhes internos.** `tratamentoErros.js` devolve `error.message` e `stack` de erros inesperados, e o `NODE_ENV` padrão é `development`. Em produção, responder só uma mensagem genérica e registrar o erro no log.
 - [x] **`JWT_SECRET` obrigatório.** A API sobe sem o segredo e o `.env.example` sugere `"dev-secret"`. Recusar subir sem segredo (e com segredo fraco em produção).
-- [ ] **Cabeçalhos de segurança HTTP** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` etc.).
+- [x] **Cabeçalhos de segurança HTTP** (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy` etc.).
 - [ ] **Salário e valor/hora visíveis para qualquer usuário logado** — resolvido junto com perfis (item 2).
 
 ## 2. Produto
@@ -22,9 +22,9 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 
 ## 3. Desempenho
 
-- [ ] **Índices por data nos apontamentos:** `(projetoId, data)` e `(colaboradorId, data)`, já que dashboard e relatórios filtram por período.
+- [x] **Índices por data nos apontamentos:** `(projetoId, data)` e `(colaboradorId, data)`, já que dashboard e relatórios filtram por período.
 - [ ] **Paginação nas listagens:** há dezenas de consultas `findMany` sem limite.
-- [ ] **Telas carregadas sob demanda:** o bundle principal tem ~580 kB e o dos gráficos ~385 kB; usar `React.lazy` nas rotas.
+- [x] **Telas carregadas sob demanda:** o bundle principal tem ~580 kB e o dos gráficos ~385 kB; usar `React.lazy` nas rotas.
 
 ## 4. Código
 
@@ -32,6 +32,7 @@ Marque `[x]` quando o item estiver concluído e integrado na `develop`.
 - [ ] **Autenticação no mesmo padrão do resto** (controller → service → repository), em vez de lógica e Prisma direto em `autenticacaoRoutes.js`.
 - [ ] **Atualizar dependências:** Prisma 6 → 7, nodemailer 9 → 10, pdfkit 0.17 → 0.21.
 - [ ] **Testes de ponta a ponta no navegador** (Playwright): login, lançamento, aprovação e relatório.
+- [ ] **Índice do histórico de apontamentos:** a migração cria `(situacao, createdAt DESC)`, mas o `schema.prisma` declara sem ordem; alinhar o schema para o Prisma não acusar diferença.
 - [ ] **Enxugar os comentários acadêmicos** (`[SEGURANCA]`, `[ROTA]` etc.).
 
 ## 5. Infraestrutura
